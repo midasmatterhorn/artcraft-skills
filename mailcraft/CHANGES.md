@@ -1,5 +1,13 @@
 # MailCraft — changes: 2026-11-28 round and earlier rounds
 
+## 2026-11-28b — description trim (issue #3)
+
+The frontmatter `description` of every skill was tightened so a parser that caps
+`description` at 1,024 characters (ZCode, and some other agents) loads all 19 skills instead of
+dropping the over-limit ones. Measured with folded-YAML semantics, every description now sits
+between 891 and 950 characters; the trigger content (file formats, CLI/MCP/control-channel terms,
+job phrases) was kept and the enumerations were compressed — the cut detail lives in the `SKILL.md`
+bodies, which did not change. `pdfcraft`'s description was already under the cap and is untouched.
 ## 2026-11-28 — v0.15.0 refresh (two releases; repo moved to UCSLabs)
 
 Re-pinned: v0.13.0 (`240d1d4`) → **v0.15.0** (`448ad7a`, "Merge pull request #1840 from UCS-Care-Group/release/0.15.0", 2026-11-22), covering v0.14.0 (2026-11-19) and v0.15.0. 1 266 files (+319 377 / −19 721). **The repository moved to github.com/UCSLabs/mailcraft** (v0.15.0 finds updates under either name; old links redirect); every repo-home reference in this skill now points at UCSLabs.

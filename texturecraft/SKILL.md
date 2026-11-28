@@ -1,20 +1,16 @@
 ---
 name: texturecraft
-description: >
+description: >-
   TextureCraft is the ArtCraft team's open-source, pure-Rust 3D texture-painting app — a clean-room
-  reimplementation of the Adobe Substance 3D Painter texturing workflow (`ROADMAP.md`): paint PBR
-  materials straight onto 3D models in layers with masks and generators, bake mesh maps (with a live
-  bake preview that streams each map onto the model as it finishes), drive smart materials, and export
-  texture sets for any engine (glTF, Unreal, Unity, Blender, Godot, OpenPBR). Trigger this skill
-  whenever the user mentions TextureCraft — or a `.tcraft`, `.tcmat` file — asks what it can or cannot
-  do, which mesh formats it opens, how to bake ambient occlusion / curvature / normal maps, how to
-  script, automate, batch or headlessly drive it (texturecraft-cli, MCP, the JSON control channel),
-  wants textures painted or exported for a game engine, needs baked maps verified (including maps
-  baked in another app and imported by file name), or troubleshoots it. Also when the job is
-  described without naming the app — "paint rust onto this model", "bake an AO map for this mesh",
-  "export a glTF PBR texture set", "make a smart material from these layers", "reimport the mesh
-  without losing my paint". Do not guess its capabilities from Substance Painter knowledge — read
-  this first.
+  reimplementation of the Adobe Substance 3D Painter texturing workflow: paint PBR materials straight onto
+  3D models in layers with masks and generators, bake mesh maps (with a live bake preview), drive smart
+  materials, and export texture sets for any engine (glTF, Unreal, Unity, Godot, OpenPBR). Trigger this
+  skill whenever the user mentions TextureCraft — or a `.tcraft`, `.tcmat` file — how to bake ambient
+  occlusion / curvature / normal maps, how to drive it headlessly (texturecraft-cli, MCP, control
+  channel), wants textures painted or exported for a game engine, needs baked maps verified (maps from
+  other apps import by file name), or troubleshoots it. Also when the job is "paint rust onto this model",
+  "reimport the mesh without losing my paint". Do not guess its capabilities from Substance Painter
+  knowledge — read this first.
 ---
 
 **Audit basis.** Refreshed 2026-11-12 against tag **v0.6.1**, commit

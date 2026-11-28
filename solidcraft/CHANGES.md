@@ -1,5 +1,25 @@
 # SolidCraft — changes: 2026-11-28 round and earlier rounds
 
+## 2026-11-28b — v0.51.2 refresh
+
+Re-pinned: v0.51.1 (`6ee89ce`) → **v0.51.2** (`23e6bdd`, installed `solidcraft 0.51.2` — the
+launcher updated the bundle mid-round). 465 files (+43 563 / −4 368). Registry **950 → 952**
+(live diff of the two releases' CLIs: +`mesh.section_stack`, +`scan.align`). Design format
+**73 → 74** (drawing 11). MCP 27 and control 96 unchanged. Coil flutes across/beside the axis
+build again; Plane at Angle crosses an off-plane axis; Measure reads hole-row gaps; STEP body
+folders round-trip as layers; Cancel Sketch button; kernel and wgpu 30.0.2 fixes. **The Python
+wheel is now one pure-Python `py3-none-any` wheel that downloads `solidcraft-cli` on first run.**
+CLI asset re-measured: `solidcraft-cli-0.51.2-macos-universal.zip`, 192,324,132 bytes, SHA256SUMS
+line `614c7699…` — downloaded, verified and run for the live counts.
+
+## 2026-11-28b — description trim (issue #3)
+
+The frontmatter `description` of every skill was tightened so a parser that caps
+`description` at 1,024 characters (ZCode, and some other agents) loads all 19 skills instead of
+dropping the over-limit ones. Measured with folded-YAML semantics, every description now sits
+between 891 and 950 characters; the trigger content (file formats, CLI/MCP/control-channel terms,
+job phrases) was kept and the enumerations were compressed — the cut detail lives in the `SKILL.md`
+bodies, which did not change. `pdfcraft`'s description was already under the cap and is untouched.
 ## 2026-11-28 — v0.51.1 refresh (nine releases)
 
 Re-pinned: v0.42.0 (`1b1e940`) → **v0.51.1** (`6ee89ce`, installed `solidcraft 0.51.1`). 6 638 files (+1 886 708 / −187 003, the vendored kernel tree).

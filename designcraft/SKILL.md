@@ -1,6 +1,16 @@
 ---
 name: designcraft
-description: DesignCraft is the ArtCraft team's clean-room, open-source InDesign-class page-layout app (pure Rust; `.designcraft` project format; IDML/INDD/INDT import; PDF/X-4 and PDF/X-1a export, PDF/A-2b, EPUB with Split Document, editable PPTX, HTML, PNG and JPEG export; batch export of layouts and versions; preflight; headless CLI, MCP server and JSON control channel). Trigger this skill whenever the user mentions DesignCraft — or a `.designcraft`, `.idml`, `.indd`, `.indt`, `.dcbook`, `.dclib`, `.ase` or command-script file — asks what it can or cannot do, which formats it opens or writes, its keyboard shortcuts, how to automate or script it, how to prepare or convert assets for it, how to place PDFs and choose their layers, how to thread text or target a table by id, how to check links, how to verify or repair its output, or how to troubleshoot it. Also trigger when the job is described without naming the app — "lay out a magazine", "thread this story across three columns", "set this on a baseline grid", "export a PDF/X-4", "export a press-ready PDF/X-1a", "export every layout and version at once", "make an EPUB from these pages", "split the EPUB into chapters", "batch-export every page to PNG", "place these photos in a brochure", "hide a layer of this placed PDF", "convert these text variables to text", "import my InDesign shortcuts", "why did my white object vanish on press". Do not guess its capabilities from InDesign knowledge — read this first.
+description: >-
+  DesignCraft is the ArtCraft team's clean-room, open-source InDesign-class page-layout app (pure Rust;
+  `.designcraft` project format; IDML/INDD/INDT import; PDF/X-4 and PDF/X-1a export, PDF/A-2b, EPUB with
+  Split Document, editable PPTX, HTML, PNG and JPEG export; preflight; headless CLI, MCP server and JSON
+  control channel). Trigger this skill whenever the user mentions DesignCraft — or a
+  `.designcraft`/`.idml` file — asks what it can or cannot do, which formats it opens or writes, its
+  keyboard shortcuts, how to automate or script it, or how to verify, repair or troubleshoot its output.
+  Also trigger when the job is described without naming the app — "lay out a magazine", "thread this story
+  across three columns", "export a PDF/X-4", "export a press-ready PDF/X-1a", "batch-export every page to
+  PNG", "why did my white object vanish on press". Do not guess its capabilities from InDesign knowledge —
+  read this first.
 ---
 
 # DesignCraft

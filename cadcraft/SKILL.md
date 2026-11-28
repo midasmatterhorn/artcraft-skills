@@ -1,19 +1,16 @@
 ---
 name: cadcraft
 description: >-
-  CADCraft is an open-source, clean-room AutoCAD-style 2D CAD and drafting app (pure Rust, egui)
-  for macOS, Windows, Linux, FreeBSD and the browser, with DXF/DWG file support, clipped block and
-  xref references (XCLIP), attached raster images (IMAGEATTACH: PNG/JPEG/BMP/TIFF), SHX shape-font
-  reading, proxy-preserving DWG saves, editable MTEXT and multileader text, a user keyboard-shortcut
-  dialog, and first-class agent control over MCP, a JSON control channel, a browser page API and a
-  headless CLI. Trigger this skill whenever the user mentions CADCraft (or "the CAD app"), asks what
-  it can or cannot do, which file formats it opens or writes, its keyboard shortcuts or commands,
-  wants to draw, edit, dimension, hatch, block, xref, clip, attach an image, lay out, plot or export
-  a drawing, convert/inspect/verify/round-trip a DXF or DWG, measure what a save loses, script or
-  automate drafting (AutoLISP, .scr scripts, .pgp aliases, MCP, control channel, window.cadcraft,
-  cadcraft-cli), prepare assets for it, or troubleshoot it — and also when they describe the job
-  without naming the app ("draw a floor plan", "edit this DXF", "convert this DWG to PDF/PNG", "put
-  dimensions on this drawing", "check this drawing opens elsewhere").
+  CADCraft is an open-source, clean-room AutoCAD-style 2D CAD app (pure Rust, egui) for macOS, Windows,
+  Linux, FreeBSD and the browser: DXF/DWG support, clipped block and xref references (XCLIP), attached
+  raster images (IMAGEATTACH), SHX shape fonts, proxy-preserving DWG saves, editable MTEXT, and agent
+  control over MCP, a JSON control channel, a browser page API and a headless CLI. Trigger this skill
+  whenever the user mentions CADCraft (or "the CAD app"), asks what it can or cannot do, which file
+  formats it opens or writes, its shortcuts or commands, wants to draw, edit, dimension, hatch, block,
+  xref, clip, attach an image, plot or export a drawing, convert/inspect/verify/round-trip a DXF or DWG,
+  script or automate drafting (AutoLISP, .scr, .pgp, MCP, control channel, cadcraft-cli), or troubleshoot
+  it — and when they describe the job without naming the app ("draw a floor plan", "edit this DXF",
+  "convert this DWG to PDF/PNG").
 ---
 
 # CADCraft

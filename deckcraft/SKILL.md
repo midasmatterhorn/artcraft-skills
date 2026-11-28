@@ -1,18 +1,16 @@
 ---
 name: deckcraft
 description: >-
-  DeckCraft is the ArtCraft open-source, clean-room PowerPoint-compatible presentation app for
-  macOS (also Windows, Linux, FreeBSD and the web): slides, masters and layouts, shapes, 3-D,
-  text, tables, charts, SmartArt, media, transitions, animations, slide shows, and `.deckcraft`,
-  `.pptx`/`.potx`/`.ppsx`, outline text, Markdown and `.rtf`, PDF/PNG/JPEG/GIF files — driven by 329
-  scriptable commands, a 12-subcommand CLI, a JSON control channel, a 25-tool MCP server and, in
-  the web build, a `window.deckcraft` page API. Trigger this skill whenever the user mentions
-  DeckCraft, `.deckcraft`, `deckcraft-cli`, asks what DeckCraft can or cannot do, which formats or
-  shortcuts it supports, wants to build, edit, inspect, convert, render, present, export, verify,
-  repair or troubleshoot a deck, wants assets prepared for it, or wants it automated or scripted —
-  even if the app is not named but the job is presentation work ("make a deck", "turn this outline
-  into slides", "export these slides to PDF", "why did my PPTX lose its animations?", "drive a
-  presentation app with an agent"). Do not use it for Microsoft PowerPoint itself.
+  DeckCraft is the ArtCraft open-source, clean-room PowerPoint-compatible presentation app for macOS (also
+  Windows, Linux, FreeBSD and the web): slides, masters and layouts, shapes, 3-D, text, tables, charts,
+  SmartArt, media, transitions, animations, `.pptx`/`.potx`/`.ppsx` files, PDF/PNG/JPEG/GIF export —
+  driven by 329 scriptable commands, a 12-subcommand CLI, a JSON control channel, a 25-tool MCP server and
+  the web build's `window.deckcraft` page API. Trigger this skill whenever the user mentions DeckCraft,
+  `.deckcraft`, `deckcraft-cli`, asks what it can or cannot do, wants to build, edit, render, present,
+  export, verify, repair or troubleshoot a deck, or wants it automated or scripted — even if the app is
+  not named but the job is presentation work ("make a deck", "turn this outline into slides", "export
+  these slides to PDF", "why did my PPTX lose its animations?"). Do not use it for Microsoft PowerPoint
+  itself.
 ---
 
 **Audit basis.** Refreshed 2026-11-28 against tag **v0.19.1**, commit **`4a980c33ddf37eb64157777fcaeab6d19baa5878`** — `git rev-parse HEAD` in the pinned checkout confirms it, and the installed DeckCraft bundle matches (its binary prints `deckcraft 0.19.1`). The previous release this skill described was **v0.18.1** (`7cc73ab1895ed2e30c8afbcada20c70b9ea0a440`).

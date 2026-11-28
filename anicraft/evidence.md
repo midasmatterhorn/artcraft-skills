@@ -5,6 +5,22 @@ Audit basis: tag **v0.2.1**, commit `d0beaf253274948b55ee9e1107749f9491bff880`, 
 Live replies: `AniCraft --version` → `AniCraft 0.2.1 (early alpha)`; `anicraft-cli --version`
 → `anicraft-cli 0.2.1`. Previous skill: **none** (first audit).
 
+## Round 2026-11-28 (refresh)
+
+- Re-pinned v0.2.1 -> **v0.3.0** = `e2e8a68d6791d088553fb295d6820f2eb72015b7` ("Release: AniCraft
+  v0.3.0 (main b24cbcdd39)", 2026-11-28); installed bundle 0.3.0, bundled CLI `anicraft-cli 0.3.0`.
+- Live battery on the installed bundle: `commands` = **406 ids / 42 namespaces / 65 shortcuts /
+  270 mutating**; MCP `tools/list` = same 5 tools; `--help` enumerates **16 subcommands**
+  (`Command` enum in `crates/cli/src/args.rs`, incl. `fla-dump`, `apng`, `webp`, `export`,
+  `formats`, `guide`).
+- Static: 720 files (+156 633 / −8 803); `FORMAT_VERSION = 4` with `BASE_VERSION` from
+  `craft_anicraft_format`; crates 13 -> 16 (`fla`, `flamedia`, `guide`, `xml` among the new);
+  `#[test]` attributes 1 088 -> 2 278; ADRs 59 -> 124; four craft-libs revs in `Cargo.toml`.
+- Verified in code: `PublishFormat::ALL` is now 11 variants (+Apng, +Webp); `plugin.*` commands
+  present (`crates/engine/src/cmds_plugin.rs`).
+- CLI asset re-measured: `anicraft-cli-0.3.0-macos-universal.zip`, `content-length: 24326370`,
+  `SHA256SUMS.txt` line `98cad0029ea455448c737bcefa0abac257dd8728fb25147d349a2af52e688607`.
+
 ## CLI availability (measured 2026-11-15)
 
 - Release asset: `anicraft-cli-0.2.1-macos-universal.zip` — **9.5 MB** (9,476,078 bytes, HTTP

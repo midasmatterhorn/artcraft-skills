@@ -9,6 +9,18 @@ notarized Developer ID; its binaries print `solidcraft 0.42.0` and `solidcraft-c
 was never launched. The previous round audited v0.41.0
 (`3c8efdb51952ed9a5f3ebc722c2bad1454fe6d80`).
 
+## Round 2026-11-28b (refresh, v0.51.1 -> v0.51.2)
+
+- Re-pinned to **v0.51.2** = `23e6bdd82ca01af9eef4c38c78473ea1e7b0b1d2`; the launcher updated the
+  installed bundle to 0.51.2 mid-round (binaries print `solidcraft 0.51.2` / `solidcraft-cli 0.51.2`).
+- The release's `solidcraft-cli-0.51.2-macos-universal.zip` was downloaded, SHA-verified
+  (`614c7699…`, `content-length: 192324132`) and run: `commands` = **952**; `tools/list` = 27.
+- Registry delta derived by diffing the downloaded 0.51.1 and 0.51.2 CLI command lists:
+  +`mesh.section_stack`, +`scan.align`, none removed.
+- Static at the tag: 465 files (+43 563 / −4 368); `crates/doc/src/format/v74/` exists (design
+  format 74, drawing 11); control ids 96 (unchanged).
+- Python wheel changed: one pure-Python `py3-none-any` wheel that downloads the CLI on first run.
+
 ## Round 2026-11-28 (refresh, v0.42.0 -> v0.51.1)
 
 - Re-pinned to **v0.51.1** = `6ee89ceddea77553728b3faca50fb51dbcc6ba46` ("Merge main into release

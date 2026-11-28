@@ -1,20 +1,16 @@
 ---
 name: wordcraft
 description: >-
-  WordCraft is an open-source, clean-room reimplementation of Microsoft Word in Rust (alpha,
-  v0.19.1): a ribbon word processor that reads and writes .docx (password-protected and
-  AES-encrypted included), opens legacy .doc, reads .mht/.mhtml, reads and writes .odt/.ott/.fodt,
-  exports PDF/PNG (optionally with a strict check that refuses a silently incomplete render),
-  runs several documents and several windows, plus a CLI (wordcraft-cli), an 18-tool MCP server,
-  a localhost JSON control channel and a headless screenshot harness for agents. Trigger this
-  skill whenever the user mentions WordCraft, .docx/.doc/.odt/.rtf/.html/.md/.tex documents in a
-  WordCraft context, wordcraft-cli, WordCraft's MCP tools or control channel, personal templates,
-  mail merge, macros, track changes, or asks what WordCraft can or cannot do, which formats it
-  opens or saves, how to script, automate, batch-convert, verify, repair or troubleshoot it — even
-  if the app is not named but the job is word-processor work ("write a .docx", "convert this .doc
-  to PDF", "check nothing is missing from this PDF", "decrypt this .docx", "add comments and track
-  changes", "mail-merge a letter", "make a report from Markdown"). Do not use it for Microsoft
-  Word itself or other word processors.
+  WordCraft is an open-source, clean-room reimplementation of Microsoft Word in Rust (alpha, v0.19.1): a
+  ribbon word processor that reads and writes .docx (password-protected and AES-encrypted), opens legacy
+  .doc, reads/writes .odt/.ott/.fodt, exports PDF/PNG with a strict check that refuses a silently
+  incomplete render, plus a CLI (wordcraft-cli), an 18-tool MCP server, a localhost control channel and a
+  screenshot harness for agents. Trigger this skill whenever the user mentions WordCraft,
+  .docx/.doc/.odt/.rtf/.html/.md/.tex documents, wordcraft-cli, WordCraft's MCP tools or control channel,
+  templates, mail merge, macros, track changes, or asks what WordCraft can or cannot do, how to script,
+  automate, batch-convert, verify, repair or troubleshoot it — even when the job is word-processor work
+  ("write a .docx", "convert this .doc to PDF", "mail-merge a letter"). Do not use it for Microsoft Word
+  itself or other word processors.
 ---
 
 # WordCraft

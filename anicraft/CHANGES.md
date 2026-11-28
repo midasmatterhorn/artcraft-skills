@@ -1,5 +1,34 @@
 # AniCraft — round 2026-11-12 changes
 
+## 2026-11-28 — v0.3.0 refresh
+
+Re-pinned: v0.2.1 (`d0beaf2`) → **v0.3.0** (`e2e8a68`, installed `AniCraft 0.3.0`; bundled
+`anicraft-cli` prints `anicraft-cli 0.3.0`). 720 files (+156 633 / −8 803). Registry: **406
+engine commands in 42 namespaces** (240/33), 65 shortcuts (52), 270 mutating (165) — live
+`anicraft-cli commands` on the installed bundle; new namespaces `align`, `ease`, `brush`,
+`swatch`, `warp`, `data`, `element`, `modify`, `motion`, `macro`, `prefs`, `desktop`, `control`.
+MCP stays 5 tools (live `tools/list`). CLI **11 → 16 subcommands** (+`fla-dump`, `apng`, `webp`,
+`export`, `formats`, `guide`; `export` drives exporter plug-ins). Native format **v3 → v4**
+(shared with craft-libs). Workspace 13 → **16 crates**; tests 1 088 → **2 278**; ADRs 59 → **124**;
+audio/xml/xfl/zip/raster codecs moved to craft-libs. Landed and written in: animated PNG/WebP
+export, dynamic/input text fields, brush library, shape armatures + Bind tool, groups + Combine
+Objects, dockable panels/workspaces, gradient editor, rulers/guides, Swatches + GIMP palettes,
+Asset Warp, camera depth, ease presets + saved eases + Motion-Editor retiming + Split/Join Motion,
+bone springs + painted weights, XFL sound/video items + self-extracting .fla, exporter/easing
+plug-ins, Lottie keyframes, filter presets, audio output, light theme, Help › User Guide.
+Limitation bullets updated: motion-tween and XFL-fidelity lists trimmed to what is still missing.
+Publish formats 9 → **11** (+APNG, +WebP, `PublishFormat::ALL`).
+CLI asset re-measured: `anicraft-cli-0.3.0-macos-universal.zip`, 24,326,370 bytes, SHA256SUMS
+line `98cad002…`.
+
+## 2026-11-28b — description trim (issue #3)
+
+The frontmatter `description` of every skill was tightened so a parser that caps
+`description` at 1,024 characters (ZCode, and some other agents) loads all 19 skills instead of
+dropping the over-limit ones. Measured with folded-YAML semantics, every description now sits
+between 891 and 950 characters; the trigger content (file formats, CLI/MCP/control-channel terms,
+job phrases) was kept and the enumerations were compressed — the cut detail lives in the `SKILL.md`
+bodies, which did not change. `pdfcraft`'s description was already under the cap and is untouched.
 ## 2026-11-15b — CLI availability and install
 
 Round **2026-11-15b** (skills release v2.1.0) closes the launcher/CLI gap: the ArtCraft Launcher installs `AniCraft.app`, and `anicraft-cli` ships both inside that bundle and as its own release asset, so `## How to operate` now carries one canonical *Getting the CLI* block — `command -v anicraft-cli` → the bundle copy at `/Applications/AniCraft.app/Contents/MacOS/anicraft-cli` (link it into `~/.local/bin`) → otherwise download `anicraft-cli-0.2.1-macos-universal.zip` (9.5 MB) from `storytold/anicraft` v0.2.1, compare it against `SHA256SUMS.txt`, `unzip`, `install -m 0755` into `~/.local/bin`, put that on `PATH`. It replaces the old one-liner "the release ZIP installs the same CLI separately". Measured 2026-11-15 end to end on this app (the round's proof case): checksum `3fb12429…ebb06` matched, the unzipped top level is `anicraft-cli-0.2.1-macos-universal/`, `install -m 0755` produced a mode-0755 universal binary, and `anicraft-cli --version` prints `anicraft-cli 0.2.1`; the bundled copy prints the same.

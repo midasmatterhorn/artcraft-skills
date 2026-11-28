@@ -1,5 +1,13 @@
 # EffectCraft — changes: 2026-11-28 round and earlier rounds
 
+## 2026-11-28b — description trim (issue #3)
+
+The frontmatter `description` of every skill was tightened so a parser that caps
+`description` at 1,024 characters (ZCode, and some other agents) loads all 19 skills instead of
+dropping the over-limit ones. Measured with folded-YAML semantics, every description now sits
+between 891 and 950 characters; the trigger content (file formats, CLI/MCP/control-channel terms,
+job phrases) was kept and the enumerations were compressed — the cut detail lives in the `SKILL.md`
+bodies, which did not change. `pdfcraft`'s description was already under the cap and is untouched.
 ## 2026-11-28 — v0.25.1 refresh
 
 Re-pinned: v0.24.1 (`582344dd`) → **v0.25.1** (`f5ce0dc`, installed `effectcraft 0.25.1`). 677 files (+61,326 / −54,560).

@@ -2,21 +2,15 @@
 name: lightcraft
 description: >-
   LightCraft is a native photo library and non-destructive raw developer — an open-source, clean-room
-  reimplementation of Adobe Lightroom Classic — written in pure Rust, with a macOS/Windows/Linux desktop
-  app, a separate `lightcraft-cli` and a WebAssembly web build. Trigger this skill whenever the user
-  mentions LightCraft, `.lcpreset`, `.lcprint`, a LightCraft library folder (`catalog.snap` /
-  `catalog.log`), `lightcraft-cli`, or LightCraft's control/MCP server; asks what it can import, develop
-  or export (RAW: DNG/CR2/CR3/ARW/NEF/RAF/RW2/ORF/PEF/SRW/MRW/SR2; export:
-  JPEG/PNG/TIFF/WebP/AVIF/JPEG XL/PSD/DNG/original); asks about its menus or keyboard shortcuts; wants
-  to automate, script, batch-render or agent-drive it (CLI `run`/`render`/`snapshot`/`merge`/`calibrate`/
-  `denoise-serve`, JSON-lines control channel on loopback, MCP tools, `print.*`/`slideshow.*` commands);
-  wants to prepare inputs, migrate a Lightroom Classic catalog (including a backup `.zip`), repair a
-  library folder, fit camera colour profiles from raws, or use a lensfun lens database; wants exports,
-  XMP sidecars or camera colour verified; or troubleshoots it. Trigger even when the app is not named
-  but the job is photo-library or raw-development work — "cull this shoot", "develop this RAW", "apply
-  a preset and export JPEGs", "import my Lightroom catalog", "why won't this CR3 open", "make a
-  lens-blur background" — and prefer this skill over generic Lightroom advice, because LightCraft's
-  formats and gaps differ from Adobe's in ways that matter.
+  reimplementation of Adobe Lightroom Classic — in pure Rust, with a desktop app, a `lightcraft-cli` and a
+  web build. Trigger this skill whenever the user mentions LightCraft, a LightCraft library folder,
+  `lightcraft-cli`, or LightCraft's control/MCP server; asks what it can import, develop or export (RAW:
+  DNG, CR2/CR3, ARW, NEF, RAF and more; export: JPEG/PNG/TIFF/WebP/AVIF/PSD/DNG); wants to automate or
+  batch-render it (CLI, control channel, MCP); wants to migrate a Lightroom Classic catalog, fit camera
+  profiles, or verify exports, sidecars or colour; or troubleshoots it. Trigger even when the job is
+  photo-library or raw-development work — "cull this shoot", "develop this RAW", "import my Lightroom
+  catalog", "why won't this CR3 open" — and prefer this skill over generic Lightroom advice — LightCraft's
+  formats and gaps differ from Adobe's.
 ---
 
 **Audit basis.** Refreshed 2026-11-12 against tag **v0.21.1**, commit **`361e3bc0c838ffe5e5cea515b1fe5b71951989c6`** — `git rev-parse HEAD` in the pinned checkout confirms, and the installed LightCraft bundle matches (its binary prints `lightcraft 0.21.1`). The previous release this skill described was v0.19.0 (`16636c45a63bff3065a6fd31aecc22a6fc15ca53`).

@@ -1,18 +1,16 @@
 ---
 name: vectorcraft
 description: >-
-  VectorCraft is a free, open-source, pure-Rust vector illustration app — a clean-room
-  reimplementation of Adobe Illustrator for macOS, Windows, Linux, FreeBSD and the web (WASM) —
-  with an MCP server (33 tools), a JSON control channel (30 methods), a browser JS API (11 calls),
-  a headless CLI (7 subcommands) and an in-process JavaScript scripting engine (`script.run`). Use
-  this skill whenever the user mentions VectorCraft (or "the vector app", a `.vectorcraft` /
-  `.drawcraft` / `.vctemplate` file, or the ArtCraft vector tool), asks what it can do, which
-  formats it opens/saves/exports, its CLI flags, control or MCP tools, or its keyboard shortcuts;
-  wants to create, edit, automate, script, batch-convert or export vector art with it; needs assets
-  prepared for it (SVG/PDF/EPS/DXF/PSD/HEIC/rasters/fonts/`.wasm` plug-ins); wants its output
-  verified or repaired; or troubleshoots it — even when the app is not named but the job is
-  Illustrator-style vector work ("draw a logo", "make an SVG", "edit this .ai", "trace this
-  bitmap", "convert this DXF"). Not for Adobe Illustrator itself.
+  VectorCraft is a free, open-source, pure-Rust vector illustration app — a clean-room reimplementation of
+  Adobe Illustrator for macOS, Windows, Linux, FreeBSD and the web (WASM) — with an MCP server (33 tools),
+  a JSON control channel (30 methods), a browser JS API (11 calls), a headless CLI (7 subcommands) and an
+  in-process JS scripting engine (`script.run`). Use this skill whenever the user mentions VectorCraft (or
+  "the vector app", a `.vectorcraft` file), asks what it can do, which formats it opens/saves/exports, its
+  CLI flags or shortcuts; wants to create, edit, automate, script, batch-convert or export vector art with
+  it; needs assets prepared for it (SVG/PDF/EPS/DXF/PSD/rasters/fonts); wants its output verified or
+  repaired; or troubleshoots it — even when the app is not named but the job is Illustrator-style vector
+  work ("draw a logo", "make an SVG", "edit this .ai", "convert this DXF"). Not for Adobe Illustrator
+  itself.
 ---
 
 # VectorCraft

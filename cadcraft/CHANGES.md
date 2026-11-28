@@ -1,5 +1,13 @@
 # CADCraft — round 2026-11-12 changes
 
+## 2026-11-28b — description trim (issue #3)
+
+The frontmatter `description` of every skill was tightened so a parser that caps
+`description` at 1,024 characters (ZCode, and some other agents) loads all 19 skills instead of
+dropping the over-limit ones. Measured with folded-YAML semantics, every description now sits
+between 891 and 950 characters; the trigger content (file formats, CLI/MCP/control-channel terms,
+job phrases) was kept and the enumerations were compressed — the cut detail lives in the `SKILL.md`
+bodies, which did not change. `pdfcraft`'s description was already under the cap and is untouched.
 ## 2026-11-15b — CLI availability and install
 
 Round **2026-11-15b** (skills release v2.1.0) closes the launcher/CLI gap: the ArtCraft Launcher installs `CADCraft.app` only, and the bundle holds no `cadcraft-cli`, so `## How to operate` now carries one canonical *Getting the CLI* block — `command -v cadcraft-cli` → bundle check (`find` finds nothing) → download `cadcraft-cli-0.20.1-macos-universal.zip` (63.0 MB) from `storytold/cadcraft` v0.20.1, compare it against `SHA256SUMS.txt`, `unzip`, `install -m 0755` into `~/.local/bin`, put that on `PATH`. It replaces the old one-line "install `cadcraft-cli` from the CLI zip" sentence in the launch paragraph. Measured 2026-11-15: the `SHA256SUMS.txt` entry `2754055a…8fb3b` matches the download, `find "/Applications/CADCraft.app" -name 'cadcraft-cli'` returns nothing, and the downloaded CLI prints `cadcraft-cli 0.20.1 (7526dc6…)` and lists 457 commands.

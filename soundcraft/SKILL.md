@@ -1,17 +1,16 @@
 ---
 name: soundcraft
 description: >-
-  SoundCraft is an open-source, pure-Rust digital audio workstation (a clean-room Pro Tools-style
-  DAW) for macOS, Windows, Linux, FreeBSD and the browser: multitrack audio and MIDI editing, a
-  full mixer with built-in and CLAP/VST3/AU plug-ins, automation, recording, bounce/export, video
-  and surround — and every action is a command reachable from the CLI, a JSON control channel and
-  an MCP server. Trigger this skill whenever the user mentions SoundCraft (or `.scraft`, `.scraftz`,
-  `.scgrp`, `soundcraft-cli`, its control channel/MCP server, or "the SoundCraft app"), asks what it
-  can or cannot do, which audio/session/MIDI formats it reads or writes, its keyboard shortcuts, or
-  how to launch, script, automate, inspect or troubleshoot it — and equally when they never name it
-  but describe the job ("edit this multitrack session", "bounce a mix to WAV", "record takes from my
-  interface", "convert audio", "drive a DAW from an agent"). Do not infer SoundCraft behaviour from
-  Pro Tools knowledge: read this first.
+  SoundCraft is an open-source, pure-Rust digital audio workstation (a clean-room Pro Tools-style DAW) for
+  macOS, Windows, Linux, FreeBSD and the browser: multitrack audio and MIDI editing, a full mixer with
+  built-in and CLAP/VST3/AU plug-ins, automation, recording, bounce, video, surround — and every action is
+  a command reachable from the CLI, a JSON control channel and an MCP server. Trigger this skill whenever
+  the user mentions SoundCraft (or `.scraft`, `.scraftz`, `.scgrp`, `soundcraft-cli`, its control
+  channel/MCP server, or "the SoundCraft app"), asks what it can or cannot do, which audio/MIDI formats it
+  reads or writes, its keyboard shortcuts, or how to script, automate, inspect or troubleshoot it — and
+  equally when they never name it but describe the job ("edit this multitrack session", "bounce a mix to
+  WAV", "drive a DAW from an agent"). Do not infer SoundCraft behaviour from Pro Tools knowledge: read
+  this first.
 ---
 
 # SoundCraft

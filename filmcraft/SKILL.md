@@ -1,6 +1,16 @@
 ---
 name: filmcraft
-description: FilmCraft is an open-source, professional non-linear video editor (editing, multicam, Color Grading, effects, titles, captions, audio mixing, export) written in pure Rust, mirroring Adobe Premiere Pro's workflow, for macOS/Windows/Linux and the web. Trigger this skill whenever the user mentions FilmCraft (or "fcproj"/".fcproj", "filmcraft-cli", the FilmCraft control channel or MCP server, "window.filmcraft", a `.prfpset` effect preset), asks what it can or cannot do, which formats it reads or writes, how to script or automate it, how to prepare or convert media for it, how to verify or repair its exports and project files, or how to troubleshoot it — and also when they never name the app but describe the job — "cut this footage", "make a rough cut", "export an H.264 MP4", "grade this clip", "bake this grade to a LUT", "add captions to this video", "hand an EDL/AAF to an editor", "drive a video editor from an agent". Prefer this skill over generic NLE knowledge for anything FilmCraft touches; do not assume Premiere-only capabilities (`.prproj` import, plug-ins, upload destinations) exist here.
+description: >-
+  FilmCraft is an open-source, professional non-linear video editor (editing, colour grading, effects,
+  captions, mixing, export) in pure Rust, mirroring Adobe Premiere Pro's workflow, for desktop and web.
+  Trigger this skill whenever the user mentions FilmCraft (or ".fcproj", "filmcraft-cli", the FilmCraft
+  control channel or MCP server, "window.filmcraft", a `.prfpset` effect preset), asks what it can or
+  cannot do, which formats it reads or writes, how to script or automate it, how to prepare or convert
+  media for it, how to verify or repair its exports and project files, or how to troubleshoot it — and
+  also when they never name the app but describe the job — "cut this footage", "export an H.264 MP4",
+  "bake this grade to a LUT", "hand an EDL/AAF to an editor". Prefer this skill over generic NLE knowledge
+  for anything FilmCraft touches; do not assume Premiere-only capabilities (`.prproj` import, plug-ins,
+  upload destinations) exist here.
 ---
 
 # FilmCraft

@@ -1,19 +1,16 @@
 ---
 name: materialcraft
-description: >
+description: >-
   MaterialCraft is the ArtCraft team's open-source, pure-Rust node-based procedural material designer —
-  build tileable PBR materials from native primitives, functions and a 171-function SBS library in a node
-  graph, watch them cook in 2D and on a displaced 3D model, and export the maps for any engine. Its native
-  documents are SBS XML packages (`.sbs`) and self-contained MaterialCraft Project archives (`.mcraft`);
-  portable `.mcmat` materials let TextureCraft paint with the result. Trigger this skill whenever the user
-  mentions MaterialCraft — or an `.sbs`, `.mcraft` or `.mcmat` material — asks what it can or cannot do,
-  which primitives or bundled functions exist, how to script, automate, batch or headlessly drive it
+  build tileable PBR materials from primitives and a 171-function SBS library in a node graph, preview in
+  2D and on a displaced 3D model, and export the maps for any engine. Native documents are `.sbs` packages
+  and self-contained `.mcraft` archives; portable `.mcmat` materials let TextureCraft paint with the
+  result. Trigger this skill whenever the user mentions MaterialCraft — or an `.sbs`, `.mcraft` or
+  `.mcmat` material — asks what it can or cannot do, how to script, automate, batch or headlessly drive it
   (`materialcraft-cli`, MCP, the JSON control channel), wants a tileable PBR material built or exported,
-  wants an SBS graph imported or a material handed to TextureCraft, needs exported maps or a project
-  archive verified, or troubleshoots it. Also when the job is described without naming the app — "make me
-  a tileable brick material", "export base color/normal/roughness maps", "build this material as a node
-  graph", "open this SBS file", "package this project as one file", "share this material with my texturing
-  app". Do not guess its node library, command ids or parameters — read this, then ask the app.
+  an SBS graph imported, or a material handed to TextureCraft. Also when the job is "make me a tileable
+  brick material", "export base color/normal/roughness maps". Do not guess its node library or command ids
+  — read this first.
 ---
 
 **Audit basis.** Re-pinned 2026-11-12 against tag **v0.4.1**, commit

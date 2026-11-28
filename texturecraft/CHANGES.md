@@ -1,5 +1,13 @@
 # TextureCraft — round 2026-11-12 changes
 
+## 2026-11-28b — description trim (issue #3)
+
+The frontmatter `description` of every skill was tightened so a parser that caps
+`description` at 1,024 characters (ZCode, and some other agents) loads all 19 skills instead of
+dropping the over-limit ones. Measured with folded-YAML semantics, every description now sits
+between 891 and 950 characters; the trigger content (file formats, CLI/MCP/control-channel terms,
+job phrases) was kept and the enumerations were compressed — the cut detail lives in the `SKILL.md`
+bodies, which did not change. `pdfcraft`'s description was already under the cap and is untouched.
 ## 2026-11-15b — CLI availability and install
 
 Round **2026-11-15b** (skills release v2.1.0) closes the launcher/CLI gap: the ArtCraft Launcher installs `TextureCraft.app`, and the bundle holds no `texturecraft-cli` at all, so `## How to operate` now carries one canonical *Getting the CLI* block — `command -v texturecraft-cli` → bundle check (`find` finds nothing) → download `texturecraft-cli-0.6.1-macos-universal.zip` (16.9 MB) from `storytold/texturecraft` v0.6.1, compare it against `SHA256SUMS.txt`, `unzip`, `install -m 0755` into `~/.local/bin`, put that on `PATH`. The limitations bullet that said "get the CLI from the release's separate macOS CLI zip … or build it" is now just the bundle fact plus a pointer to that block. Measured 2026-11-15: checksum `80a65494…33bdc` matched, `find "/Applications/TextureCraft.app" -name 'texturecraft-cli'` returns nothing, and the downloaded CLI prints `TextureCraft 0.6.1 (34a1961 2026-11-12)`.
