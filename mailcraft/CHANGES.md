@@ -1,5 +1,16 @@
-# MailCraft — skill change log
+# MailCraft — changes: 2026-11-28 round and earlier rounds
 
+## 2026-11-28 — v0.15.0 refresh (two releases; repo moved to UCSLabs)
+
+Re-pinned: v0.13.0 (`240d1d4`) → **v0.15.0** (`448ad7a`, "Merge pull request #1840 from UCS-Care-Group/release/0.15.0", 2026-11-22), covering v0.14.0 (2026-11-19) and v0.15.0. 1 266 files (+319 377 / −19 721). **The repository moved to github.com/UCSLabs/mailcraft** (v0.15.0 finds updates under either name; old links redirect); every repo-home reference in this skill now points at UCSLabs.
+
+Registry: **390** engine commands (343; +47), **99** window commands (89; +10), MCP stays **20** tools, control methods **20 → 21** (+`ui.fonts`), CLI stays **14** subcommands / 18 flags.
+
+New surfaces written in: Send later / Undo Send / follow-up reminders (`compose.delay`, `compose.sendLater`, `compose.undoSend`, `compose.followUp`, `mail.cancelSend`, the `mail.reminder*` set); rules with Outlook-grade conditions, exceptions and actions incl. desktop alerts and the server-vs-this-computer split; calendar multi-select clipboard ops; subscribed calendars (CalDAV/`sync.dav*`); `mail.react`; bulk unsubscribe; `account.senderAddresses`/`setSenderAddresses`, device storage limits; `folder.reorder`/`reorderFavorite`; `format.align`; `view.shadeRows`; `people.addressBook`; `category.addToOutlook`.
+
+Security, from three advisories: agent-visible text is framed as untrusted in every MCP answer and error (hidden text in its own field, GHSA-78v3-fvm2-qhjx); a reply quotes only what the reading pane shows (GHSA-fj8q-crrw-7mxc); on Linux/BSD an attachment opens only when the desktop confirms its kind (gio/kmimetypefinder, GHSA-2669-rh8f-mcw8). Also: look-alike-recipient warnings, byte-exact Save Message As, `winmail.dat` listing, system-dictionary spelling, all installed fonts in the Font menu, picture resize, custom accent colour (`customAccent`), Polish/Czech/Georgian/Hungarian preview languages.
+
+## Earlier rounds
 ## 2026-11-15b — CLI availability and install
 
 Round v2.1.0: every ArtCraft skill must teach an agent to find the headless CLI and install it when

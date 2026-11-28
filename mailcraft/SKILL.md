@@ -2,12 +2,12 @@
 name: mailcraft
 description: >-
   MailCraft is an open-source, clean-room Outlook-shaped mail, calendar, contacts and tasks
-  program written in Rust (public beta, v0.13.0): IMAP/SMTP accounts with IDLE new-mail push,
+  program written in Rust (public beta, v0.15.0): IMAP/SMTP accounts with IDLE new-mail push,
   Microsoft 365 and Outlook.com through Graph with OAuth, Exchange Web Services accounts
   (Exchange 2010 and newer), JMAP in the browser build (read, and since v0.13.0 send, flag,
   move and delete), a native .mailcraft mailbox, import/export of .eml, .mbox, .ics and .vcf,
-  Outlook .pst import, and an automation surface of 343 engine commands, 89 window commands, a
-  20-tool MCP server, a loopback JSON control channel with 20 method names and a 14-subcommand
+  Outlook .pst import, and an automation surface of 390 engine commands, 99 window commands, a
+  20-tool MCP server, a loopback JSON control channel with 21 method names and a 14-subcommand
   CLI (mailcraft-cli). Trigger this skill whenever the user mentions MailCraft, a .mailcraft
   mailbox, mailcraft-cli, MailCraft's MCP tools, its control channel or its control-key file, or
   asks to read, search, file, flag, snooze or send mail, work a calendar, contacts or to-dos from
@@ -21,17 +21,47 @@ description: >-
 
 # MailCraft
 
-**Audit basis.** Second audit, **2026-11-15**, against tag **v0.13.0**, commit
-**`240d1d42fe394cf3274402b180663ba9b43ca180`** ("Merge pull request #1419 from
-UCS-Care-Group/release/0.13.0") — `git rev-parse HEAD` in the pinned checkout confirms, and
-`git describe --tags` is `v0.13.0`. **MailCraft is not installed on this macOS authoring machine**:
+**Audit basis.** Third audit, **2026-11-28**, against tag **v0.15.0**, commit
+**`448ad7a7026d97b9dd8538bce55ff6232f9ae94c`** ("Merge pull request #1840 from
+UCS-Care-Group/release/0.15.0") — `git rev-parse HEAD` in the pinned checkout confirms, and
+`git describe --tags` is `v0.15.0`. **MailCraft is not installed on this macOS authoring machine**:
 the ArtCraft Launcher opens an existing MailCraft install but does not install its unsigned macOS
 builds, so there is no installed-bundle version line, no `--version` output from a shipped binary,
 and nothing was launched, built or run against an install. Every count below is derived from this
-tag's source, and the source's own version paths would print `mailcraft 0.13.0 (<build sha>)`
-(`apps/mailcraft/src/main.rs`) and `mailcraft-cli 0.13.0` (`apps/mailcraft-cli/src/main.rs`);
-neither was executed. The release this skill supersedes: **v0.12.0**, commit
-`92eb10c080d2da131bde71dd448bf37413a74d03`.
+tag's source, and the source's own version paths would print `mailcraft 0.15.0 (<build sha>)`
+(`apps/mailcraft/src/main.rs`) and `mailcraft-cli 0.15.0` (`apps/mailcraft-cli/src/main.rs`);
+neither was executed. The release this skill supersedes: **v0.13.0**, commit
+`240d1d42fe394cf3274402b180663ba9b43ca180` (second audit, 2026-11-15).
+
+**v0.13.0 → v0.15.0 delta.** Two releases (v0.14.0, 2026-11-19; v0.15.0, 2026-11-22), 1 266 files
+changed (+319 377/−19 721), read from the code diff; MailCraft still ships no installable macOS
+bundle on this machine, so counts are static. Registry: **390** engine commands (343; +47 — the
+send-later/undo-send/reminder family `compose.delay`/`compose.sendLater`/`compose.undoSend`/
+`compose.followUp`, `mail.cancelSend` and the `mail.reminder*` set; calendar multi-select and
+clipboard `calendar.selectAll`/`calendar.paste`, subscribed-calendar `calendar.subscribe`/
+`subscriptionSettings`/`refreshSubscribed`/`calendar.unsubscribe` with their `sync.dav*` and
+`sync.applyDav*` plumbing, `mail.react` and the bulk-unsubscribe work, `account.senderAddresses`/
+`account.setSenderAddresses`/`account.deviceLimits`/`account.davSet`/`account.davOff`/
+`account.trimDevice`, `folder.reorder`/`folder.reorderFavorite`, `format.align`, `view.shadeRows`,
+`people.addressBook`, `category.addToOutlook`, `compose.picture.set`, `compose.replaceText`);
+**99** window commands (89; +10); MCP stays **20** tools; control methods go **20 → 21** (+`ui.fonts`,
+the composer's font list over the control channel); the CLI stays **14** subcommands / 18 flags.
+Repository moved to **UCSLabs/mailcraft** (v0.15.0 finds updates under either name; UCS-Care-Group
+links redirect). Headline features, all release-notes-verified and code-cited: **Send later, Undo
+Send and follow-up reminders** (#950, #1363, #948); **rules gain Outlook's conditions, exceptions
+and actions** — people, words, size, sensitivity, category, flag, day-received, copy to folder,
+flag with due day, desktop alerts, server vs this-computer split (#566); **agent text is framed as
+untrusted in every MCP answer and error** (hidden text in its own field, GHSA-78v3-fvm2-qhjx;
+`crates/mcp/src/hidden_text*`); **replies quote only what the reading pane shows** (GHSA-fj8q-
+crrw-7mxc); on Linux/BSD an attachment opens only when the desktop confirms its kind via gio or
+kmimetypefinder (GHSA-2669-rh8f-mcw8); warnings before sending to a look-alike address or
+exposing many recipients; Save Message As keeps received bytes so signatures still verify;
+`winmail.dat` contents are listed; system-dictionary spelling as you write (Windows/macOS);
+every installed font in the Font menu; picture resize; multi-appointment copy/cut/paste/delete
+as one Undo; custom accent colour (`ui.json` `customAccent`; `ui.accent` accepts
+`{"accent": "custom", "color": "#rrggbb"}`); emoji reactions; Microsoft category sync; IMAP
+send-from addresses; webcal subscribe; Exchange address-list search; Polish, Czech, Georgian and
+Hungarian as preview languages.
 
 **v0.12.0 → v0.13.0 delta.** Read from the code diff between the two tags (405 files changed, 137
 added, 8 removed), not from the release notes. New mail now arrives without waiting for the timer:
@@ -90,7 +120,7 @@ client in pure Rust — mail, calendar, people, to-dos, notes and a journal (`RE
 **public beta** (`ROADMAP.md`), with the repository's own readiness estimates at ~25% for real work
 against a live account and ~55% as a local viewer of exported mail (`ROADMAP.md` headline table —
 the authors' estimates, not measurements; the repository's own weakest area is live
-interoperability, `docs/gaps.md` gap 1). Source: GitHub **UCS-Care-Group/mailcraft**, a community
+interoperability, `docs/gaps.md` gap 1). Source: GitHub **UCSLabs/mailcraft** (moved from UCS-Care-Group with v0.15.0), a community
 project by UCS Care Group, MIT OR Apache-2.0, website https://mailcraft.work. One codebase serves
 macOS (11.0+, universal), Windows (x64, x86, ARM64), Linux (x86_64, aarch64), FreeBSD and the
 browser through WebAssembly — egui/eframe on the GPU, no Electron and no web view (`README.md`
@@ -105,14 +135,14 @@ and an MCP server (`docs/architecture.md`).
 Every number was measured from this tag's code on 2026-11-15, with the method in `evidence.md`;
 the third column says where, and the change against the previous pin.
 
-| Surface | v0.13.0 | Measured from |
+| Surface | v0.15.0 | Measured from |
 |---|---|---|
-| Engine commands (`CommandSpec::new` with a literal id) | **343** (was 338) | `crates/engine/src/cmd/**`; 350 raw sites incl. 7 `test.*` fixture sites in engine test files |
-| Window commands (`ui.*`) | **89** (was 85) | `UI_COMMANDS`, `crates/ui-egui/src/lib.rs` |
+| Engine commands (`CommandSpec::new` with a literal id) | **390** (was 343; +47) | `crates/engine/src/cmd/**` literal-id sites; the added ids are listed in the delta above |
+| Window commands (`ui.*`) | **99** (was 89) | `UI_COMMANDS`, `crates/ui-egui/src/lib.rs` |
 | Feature-catalog coverage | **247 / 315 in scope (78.4%)** — 332 rows, 17 out of scope (was 246/331 rows = 74.3%) | `crates/engine/src/catalog.rs` rows vs the engine id set |
-| MCP tools | **20** — unchanged at v0.13.0 | `crates/mcp/src/tools.rs` |
+| MCP tools | **20** — unchanged at v0.15.0 | `crates/mcp/src/tools.rs` |
 | Control-channel method names | **20** (was 19; `ui.minimize` added) | `crates/ui-egui/src/control.rs` (17) + the `command` alias + `auth`/`auth.challenge` in `apps/mailcraft/src/control_server.rs` |
-| CLI subcommands | **14** — unchanged at v0.13.0 | `apps/mailcraft-cli/src/main.rs` |
+| CLI subcommands | **14** — unchanged at v0.15.0 | `apps/mailcraft-cli/src/main.rs` |
 | CLI long flags | **18** — unchanged at v0.13.0 (+`--help`, `--version`) | `apps/mailcraft-cli/src/main.rs` |
 | Crates / apps | **28 / 4** (was 23 / 3) | `crates/`, `apps/`; `ber`, `host`, `jmap-types`, `mime-model`, `mobile`, `apps/mailcraft-android` are new |
 | Mailbox file form | **4** (was 3); forms 1–3 read | `crates/engine/src/store_index.rs` (`VERSION = 4`, `OLDEST = 3`), `store_pack.rs` |

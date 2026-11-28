@@ -1,5 +1,16 @@
-# SolidCraft — skill change log
+# SolidCraft — changes: 2026-11-28 round and earlier rounds
 
+## 2026-11-28 — v0.51.1 refresh (nine releases)
+
+Re-pinned: v0.42.0 (`1b1e940`) → **v0.51.1** (`6ee89ce`, installed `solidcraft 0.51.1`). 6 638 files (+1 886 708 / −187 003, the vendored kernel tree).
+
+Registry: **647 → 950** command ids (+303, live-verified; `surface.fillet` still the only planned id). Typed schemas **612/647 → 882/950** (68 neither; `unconverted.txt` 16 → 6) — measured with a live `describe_command` sweep. MCP **22 → 27** tools (+`agent_cursor`, `documents`, `preferences`, `quit_app`, `version`). Control methods **82 → 96**. CLI verbs **24 → 27** (22 listed + 5 unlisted; `check` runs `drawing.check` per sheet). Format rows 20 → 26; crates 33 → 39; docs 140 → 161; the 19 agent-skill folders consolidated into 6, all embedded (reporting/sheetmetal drift resolved). Design format **57 → 73** (drawing 11); oracle 90/90 unchanged.
+
+**The drawings workspace landed** (`drawing.*` ×138), plus welds (stake/groove), thread tolerance classes (M8-6g/6H), assembly center-between-faces, KiCad blind/buried vias, organization policies, Assistant conversation export and Fast/Ultrafast, computed-length formatting, and the 1D/2D History switch. **SolveCraft naming is gone**: zip container is the default save (plain JSON via Save As JSON / `--save design.json`), `.solvecraft` opens by content only, `SOLVECRAFT_*` variables are no longer read. A **Python wheel** ships the CLI: `uvx solidcraft mcp`.
+
+CLI asset re-measured: `solidcraft-cli-0.51.1-macos-universal.zip`, 213,363,031 bytes, SHA256SUMS line `ee698e20…`.
+
+## Earlier rounds
 ## 2026-11-15b — CLI availability and install
 
 Round v2.1.0: every ArtCraft skill must teach an agent to find the headless CLI and install it when

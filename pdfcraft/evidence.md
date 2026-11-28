@@ -1,8 +1,30 @@
-# PdfCraft — evidence ledger (tag v0.21.1)
+# PdfCraft — evidence ledger (tag v0.22.0)
 
-Audit basis: this checkout is tag **`v0.21.1`**, commit **`b503b2e62dfeec5598f344e4e287d9c9cbdb34fa`** ("Merge tested main for v0.21.1", 2026-11-11); inspection **2026-11-12**. `git rev-parse HEAD` in the pinned checkout matches. The installed bundle prints `pdfcraft 0.21.1`; the GUI was never launched.
+Audit basis: this checkout is tag **`v0.22.0`**, commit **`ac140f809d554981a5276d748e6193fcf4d4bdfa`** ("Merge pull request #8111 … release-0.22.0-signing-keychain", 2026-11-22); inspection **2026-11-28**. `git rev-parse HEAD` in the pinned checkout matches. The installed bundle prints `pdfcraft 0.22.0`; the GUI was never launched.
 
 v0.19.0 → v0.21.1 delta (measured, not quoted from notes): **872 files** changed (`git diff --shortstat v0.19.0..HEAD`, +165 335 / −11 319). The round's compare API reports 1 957 commits and caps its file list at 300; the clone's tag diff is the file count used here. Automation **+13 tools, none removed**; **+7 registry command ids, none removed**; control methods 17 = 17; `apps/pdfcraft-cli/src/main.rs` zero diff. New surfaces: prepress (hairlines, colour conversion, printer marks, driver papers), find/replace inside paragraphs, grouped-text preparation, cross-document object copy/paste, Office import through LibreOffice, split view, initial-view chrome hiding, portfolio presentation, full-screen transitions, custom-stamp line, comment pop-ups, field focus/pointer scripts, redaction regex, optimizer discards, XFA milestone 12, accessibility layout-table conversion, and a web `window.pdfcraft` API.
+
+## Round 2026-11-28 (refresh)
+
+- Re-pinned v0.21.1 (`b503b2e…`) -> **v0.22.0** (`ac140f80…`, release 2026-11-22); installed
+  `pdfcraft 0.22.0`.
+- Code diff `v0.21.1..HEAD`: **695 files, +29,382 / −110,704**; the deletions are the codecs, zip
+  writer, XFA XML and export packaging that moved to craft-libs (craft-libs pin fractioned
+  `787a7a0f…` -> eleven revs; `craft-i18n.rev` `575cfdef…` -> `866aff71…`).
+- Counts re-measured at the new tag (methods unchanged): tools **208 -> 216** (+`doc_rename`,
+  `js_advance`, `js_page`, `link_run_javascript`, `page_template_set_hidden`, `page_template_spawn`,
+  `page_templates`, `print_color_profiles`; none removed); registry commands **221** (zero diff);
+  control methods **17** (unchanged); CLI subcommands **14 + check-one** (zero diff);
+  CONVERTIBLE **13**, OFFICE_EXTENSIONS **28**, redaction patterns **6**, papers **23**,
+  catalogue **152** entries / 23 groups / 29 sections — all unchanged.
+- Feature citations verified: print colour management (`print_color_profiles`, `doc_print`
+  `color_profile`), heading auto-tag by size/weight (`crates/a11y/src/autotag.rs`), LaTeX animate
+  playback (`crates/js/src/{ocg,model,globals}.rs`), arrow-key comment moves
+  (`crates/ui-egui/src/tools/comments/input.rs`).
+- `references/automation-tools.md` regenerated from `tools()` at v0.22.0 (216 rows; existing rows
+  byte-identical apart from renumbering).
+- CLI asset re-measured: `pdfcraft-cli-0.22.0-macos-universal.zip`, `content-length: 101977216`
+  (102.0 MB), `SHA256SUMS.txt` line `d9b8a880…`.
 
 ## 1. Capability claims → evidence → tier
 

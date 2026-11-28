@@ -1,16 +1,13 @@
-# MailCraft — evidence ledger (tag v0.13.0, second audit)
+# MailCraft — evidence ledger (tag v0.15.0)
 
-Audit basis: this checkout is tag **`v0.13.0`**, commit
-**`240d1d42fe394cf3274402b180663ba9b43ca180`** ("Merge pull request #1419 from
-UCS-Care-Group/release/0.13.0"), verified with `git rev-parse HEAD` and `git describe --tags`.
-Inspection date **2026-11-15**. The pinned clone is shallow with a single commit and a single tag;
-the previous pin, **v0.12.0** at `92eb10c080d2da131bde71dd448bf37413a74d03`, was cloned read-only
-into a scratch folder inside this skill's own output directory for the diff and deleted afterwards.
-**MailCraft is not installed on this macOS machine** (the ArtCraft Launcher opens an existing
-install but does not install the unsigned macOS build), so there is no installed-binary `--version`
-line and no live CLI run: every count below is derived from this tag's source. The macOS bundle
-identifier in the packaging template is `io.github.billsecond.mailcraft`, minimum macOS 11.0
-(`packaging/macos/Info.plist.in`).
+Audit basis: this checkout is tag **`v0.15.0`**, commit **`448ad7a7026d97b9dd8538bce55ff6232f9ae94c`** ("Merge pull request #1840 from UCS-Care-Group/release/0.15.0", 2026-11-22); inspection **2026-11-28**. The repo now lives at **UCSLabs/mailcraft**; the v0.13.0 pin (`240d1d42…`) is in the same shallow checkout and is the diff base. MailCraft is still not installed on this machine — every count is static, from source.
+
+## Round 2026-11-28 (refresh)
+
+- Re-pinned v0.13.0 -> **v0.15.0** (v0.14.0 + v0.15.0); diff 1 266 files, +319 377 / −19 721.
+- Re-measured with the established methods: engine ids **343 -> 390** (`CommandSpec::new` literal ids in `crates/engine/src/cmd/**`; +47, none removed), window commands **89 -> 99** (`UI_COMMANDS` rows in `crates/ui-egui/src/lib.rs`), MCP tools **20** (name set unchanged), control dispatch **17 -> 18 arms** (+`ui.fonts`) with `auth`/`auth.challenge` unchanged in `apps/mailcraft/src/control_server.rs`, CLI subcommands/flags **14 / 18** (unchanged).
+- Feature citations verified: untrusted framing (`crates/mcp/src/hidden_text*`), `format.align`, `calendar.subscribe`/`sync.dav*`, `compose.sendLater`/`undoSend`/`followUp`, `folder.reorder`, `view.shadeRows`.
+- The counts table below and the claim rows are the v0.13.0 record; the round above supersedes the moved numbers.
 
 ## 1. Capability claims → evidence → tier
 
@@ -148,7 +145,7 @@ grep -n 'LABEL\|NONCE_LEN' crates/control-key/src/proof.rs              # challe
 grep -n 'PROTOCOL_VERSION\|MAX_LINE' crates/mcp/src/server.rs           # 2025-06-18, 1 MiB
 
 # the diff that the delta paragraph rests on
-git clone --depth 1 --branch v0.12.0 https://github.com/UCS-Care-Group/mailcraft OLD
+git clone --depth 1 --branch v0.12.0 https://github.com/UCSLabs/mailcraft OLD
 diff -rq OLD <checkout> --exclude=.git                                  # 405 changed, 137 added, 8 removed
 diff -u OLD/crates/engine/src/cmd/mod.rs <checkout>/crates/engine/src/cmd/mod.rs   # +snooze, +imported_dupes
 ```
@@ -185,7 +182,7 @@ reference file was dropped, and no new one was added: no whole new automation su
 ## CLI availability (measured 2026-11-15)
 
 - Release asset: `mailcraft-cli-0.13.0-macos-universal.zip`, 20.1 MB, on
-  `https://github.com/UCS-Care-Group/mailcraft/releases/download/v0.13.0/`.
+  `https://github.com/UCSLabs/mailcraft/releases/download/v0.13.0/`.
 - `SHA256SUMS.txt` (22 lines, all plain two-field `<sha256>  <asset>` lines; `grep -F "$ASSET"`
   matches exactly the CLI-zip line):
   `8b78129c9ae9a6138767c23f3ba27900a3f9757d4379943a7fac9451d5b9b636  mailcraft-cli-0.13.0-macos-universal.zip`

@@ -1,4 +1,16 @@
-# EffectCraft — round 2026-11-12 changes
+# EffectCraft — changes: 2026-11-28 round and earlier rounds
+
+## 2026-11-28 — v0.25.1 refresh
+
+Re-pinned: v0.24.1 (`582344dd`) → **v0.25.1** (`f5ce0dc`, installed `effectcraft 0.25.1`). 677 files (+61,326 / −54,560).
+
+Registry: **706** ids (was 703; +3, none removed): `path.toggleClosed`, `scriptui.fileDialog`, `scriptui.fileDialogs`. Effects: **308 / 2,992 parameters** (2,988; +4). Everything else unchanged (UI 111, MCP 36, control 24/21, CLI 13, RQ formats 14, blend 38, styles 9, masks 7, languages 13/11, presets 76, panels 34/15, ABI 1+2).
+
+Wave: export codecs and media moved to craft-libs (in-tree `hevcenc`/`av1enc`/`vp9enc` gone; ProRes alpha, MOV timecode, Matroska, MXF, AVI, FLAC import fixes came along); caches rebuilt (one memory budget, idle caching, project close frees memory); `.aep` import keeps unmappable effects as placeholders and reads text-animator Stroke Opacity/Source Text expressions; 18 effect parameters take AE ranges; Graph Editor theming + curves through keyframes; arithmetic in number fields; Effect Controls layer lock; 1|2|4 composition views; reversed layers play audio backwards; LUT/OCIO file watching; Warp Stabilizer/3D Camera Tracker analysis keys survive offline footage.
+
+CLI asset re-measured: `effectcraft-cli-0.25.1-macos-universal.zip`, 85,214,080 bytes, SHA256SUMS line `f498e407…`.
+
+## Earlier rounds
 
 ## 2026-11-15b — CLI availability and install
 

@@ -1,12 +1,37 @@
-# SolidCraft — evidence ledger (tag v0.42.0)
+# SolidCraft — evidence ledger (tag v0.51.1)
 
-Audit basis: the source is tag **`v0.42.0`**, commit **`1b1e940cc48e4d1d5d01971a4be20e2e55647066`**
+Audit basis: the source is tag **`v0.51.1`**, commit **`6ee89ceddea77553728b3faca50fb51dbcc6ba46`**
+("Merge main into release for 0.51.1", 2026-11-27); the v0.42.0 pin (`1b1e940c…`) is the diff base
 ("Merge main into release for 0.42.0", 2026-11-14; `git rev-parse HEAD` in the pinned read-only checkout returns it and
 `git describe --tags` returns `v0.42.0`). Inspection date **2026-11-15**. The installed bundle
 matches: `CFBundleShortVersionString` 0.42.0, `CFBundleIdentifier` `io.tangencylabs.solidcraft`,
 notarized Developer ID; its binaries print `solidcraft 0.42.0` and `solidcraft-cli 0.42.0`. The GUI
 was never launched. The previous round audited v0.41.0
 (`3c8efdb51952ed9a5f3ebc722c2bad1454fe6d80`).
+
+## Round 2026-11-28 (refresh, v0.42.0 -> v0.51.1)
+
+- Re-pinned to **v0.51.1** = `6ee89ceddea77553728b3faca50fb51dbcc6ba46` ("Merge main into release
+  for 0.51.1", 2026-11-27); installed bundle 0.51.1 (`io.tangencylabs.solidcraft`, binaries print
+  `solidcraft 0.51.1` / `solidcraft-cli 0.51.1`). Diff `v0.42.0..HEAD`: 6 638 files,
+  +1 886 708 / −187 003 (vendored kernel tree).
+- **Live cross-checks ran this round** (the installed bundle's CLI): `solidcraft-cli commands`
+  → **950** ids (647; +303); `tools/list` over `mcp --headless` → **27** tools; a pipelined
+  `describe_command` sweep over all 950 ids → **882 with both typed schemas, 68 with neither**
+  (unconverted.txt 16 -> 6).
+- Static re-measures: control methods **82 -> 96** (first-column ids in docs/control-protocol.md);
+  CLI verbs **24 -> 27** (22 `Command` rows `listed: true` + 5 unlisted); format rows **20 -> 26**
+  (`id:` in the FORMATS static); crates **33 -> 39**; docs pages **140 -> 161**; skills
+  **19 folders -> 6 consolidated, all 6 embedded**; design format **57 -> 73** (drawing 11,
+  `crates/doc/src/format/v70..v73/`); oracle **90/90** unchanged.
+- SolveCraft purge verified in code: `Format::from_name("old.solvecraft")` is an error and the
+  files open by content (`crates/io/src/lib.rs` assertion); `SOLVECRAFT_*` is not read
+  (`crates/geom/src/env.rs` test `the_pre_rename_prefix_is_not_read`).
+- Drawing workspace verified live: `solidcraft-cli commands drawing` filters 139 rows
+  (138 `drawing.*` + `sketch.drawing_bounds`); the CLI `check` verb runs `drawing.check` per sheet.
+- CLI asset re-measured: `solidcraft-cli-0.51.1-macos-universal.zip`,
+  `content-length: 213363031` (213.4 MB), `SHA256SUMS.txt` line
+  `ee698e2060aa60e2b1112edd806301d4d4f640634e48b37e2cc7b791d0c0f172`.
 
 ## 1. Capability claims → evidence → tier
 

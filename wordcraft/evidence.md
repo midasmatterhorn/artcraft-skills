@@ -1,15 +1,43 @@
-# WordCraft — evidence ledger (tag v0.18.1)
+# WordCraft — evidence ledger (tag v0.19.1)
 
-Audit basis: this checkout is tag **`v0.18.1`**, commit **`079f478bd85df7bcc567e3bafa7d7219096f9c3c`**
-("Merge tested main for v0.18.1", 2026-11-11), shallow clone. Inspection date **2026-11-12**.
-The installed bundle (bundle id `ai.storyteller.wordcraft`, `CFBundleShortVersionString` 0.18.1)
-prints **`wordcraft 0.18.1 (079f478b)`** from `--version`;
+Audit basis: this checkout is tag **`v0.19.1`**, commit **`5d658dc033f3139926839bffd6ae0eef558c210c`**
+("Release: WordCraft v0.19.1 (main 09faec42ec, pre-UI-port)", 2026-11-25), shallow clone. Inspection
+date **2026-11-28**. The installed bundle (bundle id `ai.storyteller.wordcraft`,
+`CFBundleShortVersionString` 0.19.1) prints **`wordcraft 0.19.1 (5d658dc0)`** from `--version`;
 `--help` was run read-only too, and the GUI was never launched. `wordcraft-cli` is **not** inside
 the bundle and no `wordcraft-cli` artifact was installed on this machine, so every count below is
 derived from code; live evidence is limited to the app binary's `--version`/`--help` plus the
 release checksum recorded in *CLI availability* below.
 
-## Round 2026-11-12 (refresh)
+## Round 2026-11-28 (refresh)
+
+- Re-pinned v0.18.1 (`079f478bd85df7bcc567e3bafa7d7219096f9c3c`) -> **v0.19.1**
+  (`5d658dc033f3139926839bffd6ae0eef558c210c`); installed `wordcraft 0.19.1 (5d658dc0)`.
+- Code diff `v0.18.1..HEAD`: **635 files, +33,653 / −96,153** (`git diff --shortstat`); the large
+  deletion is the DOCX/binary/RTF/image-codec/zip implementation that moved to craft-libs
+  (`craft-docx`, `craft-doc-binary`, `craft-rtf`, `craft-image-codecs`, `craft-zip`, all pinned at
+  `93dac78c…`; `crates/docx` and `crates/docbin` remain as adapters).
+- Counts re-measured at the new tag: live commands **671 -> 674** (+`view.markdownSource`,
+  `view.markdownSourceText` — ids by constant in `crates/engine/src/cmd/md_source.rs` — and
+  `layout.fitOnePage`; sites 677, fixtures 3 incl. the new `test.slow`); catalog
+  **509/521 -> 510/522** (new row Layout ▸ Page Setup ▸ Fit One Page; missing rows 12 / 11
+  distinct unchanged; `docs/parity-checklist.md` now says 510 of 522 — its one-row lag is gone);
+  MCP tools **18** (name set identical) and control methods **22** (unchanged); CLI subcommands
+  **10** and flags **22** (unchanged); interface languages **28 -> 29** (+Bosnian;
+  `craft-i18n.rev` `1e515422…` -> `e56d2624…`); proofing **16** (unchanged); `.key()` sites
+  **167** (unchanged); open/save extensions **23/16** (unchanged); dialog names **92 -> 94**
+  (+`defineBullet`, `fontDownload`).
+- Feature citations verified in code: Markdown Source view (`md_source.rs`; document-editing
+  commands refused while open, Save/Export apply the text first), clipboard images
+  (`apps/wordcraft/src/clipboard.rs`, `crates/ui-egui/src/paste_picture.rs`), tracked style
+  property changes (`w:pPrChange`/`w:rPrChange` inside styles, `styles.modify`/`styles.updateToMatch`
+  record them — docs/gaps.md gap 5), Fit One Page (`crates/engine/src/cmd/page/fit_page.rs`).
+- CLI availability re-measured for 0.19.1: asset `wordcraft-cli-0.19.1-macos-universal.zip`,
+  `content-length: 114810446` (114.8 MB), `SHA256SUMS.txt` line
+  `f008db7e1dd3f81a4f9ba65d34358ed4da8e30ebf9191258bef3f7be2cc32c53`.
+- Paths: every newly cited repo-relative path resolved against this checkout.
+
+## Round 2026-11-12 (superseded)
 
 - Re-pinned v0.16.0 (`02a802cbafe45b5c8fecc00490c8f6b78c5ba251`) -> **v0.18.1**
   (`079f478bd85df7bcc567e3bafa7d7219096f9c3c`); installed `wordcraft 0.18.1 (079f478b)`.

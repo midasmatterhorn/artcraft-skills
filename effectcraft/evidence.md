@@ -1,9 +1,9 @@
-# EffectCraft — evidence ledger (tag v0.24.1)
+# EffectCraft — evidence ledger (tag v0.25.1)
 
-Audit basis: this checkout is tag **`v0.24.1`**, commit
-**`582344dd4ef462362c02e56e3094de7af01847ab`** (`git rev-parse HEAD` and `git describe --tags`
-agree; inspection **2026-11-12**). The installed bundle is **0.24.1**, bundle id
-`ai.storyteller.effectcraft`, and the recorded `--version` string is `effectcraft 0.24.1`. The GUI
+Audit basis: this checkout is tag **`v0.25.1`**, commit
+**`f5ce0dc56803a47ea9e483f400ab1c24426caa50`** (`git rev-parse HEAD` and `git describe --tags`
+agrees; inspection **2026-11-28**). The installed bundle is **0.25.1**, bundle id
+`ai.storyteller.effectcraft`, and the recorded `--version` string is `effectcraft 0.25.1`. The GUI
 was not launched and the app binary was not executed; only `Info.plist` and the repo were read. No
 `effectcraft-cli` binary is installed on this machine (the `.app` ships none), so no `--version`,
 `info` or `commands` run was possible — every count below is static, from the code. The previous
@@ -155,6 +155,32 @@ grep -n 'WASM_API_VERSION\|MIN_WASM_API_VERSION' crates/effects/src/plugin.rs   
 grep -n 'MAX_CONNECTIONS\|MAX_LINE' apps/effectcraft/src/control_server.rs          # 16 / 4 MiB
 python3 -c "import json,glob;print(sum(len(json.load(open(f))['presets']) for f in glob.glob('crates/engine/presets/*.json')))"  # 76
 ```
+
+## Round 2026-11-28 (refresh)
+
+- Re-pinned v0.24.1 (`582344dd…`) -> **v0.25.1** (`f5ce0dc56803a47ea9e483f400ab1c24426caa50`,
+  "Release: EffectCraft v0.25.1 (main 86af5cba7f)", 2026-11-23); installed `effectcraft 0.25.1`.
+- Code diff `v0.24.1..HEAD`: **677 files, +61,326 / −54,560** (in-tree encoders and media code
+  moved to craft-libs; craft-libs pins fractioned to six+ revs).
+- Registry re-measured with the §3 method: macro sites **703 -> 706**, unique macro ids
+  **698 -> 701** (+`path.toggleClosed`, `scriptui.fileDialog`, `scriptui.fileDialogs`; none
+  removed), `spec()`/`CommandSpec` extras identical at both tags (`engine.batch`,
+  `contentFill.generate`, `layer.newContentAwareFill`, `journal.export`, `help.exportRepro`;
+  `test.panic` stays `#[cfg(test)]`) -> **706** live ids vs 703.
+- `docs/effects.md` (test-enforced): **308 effects / 2992 parameters** (2988; +4), 280 GPU, 21
+  categories. UI 111, control strings, CLI 13, MCP tools, presets, panels, languages: unchanged
+  sets at both tags.
+- Feature citations verified: `path.toggleClosed` (`crates/engine/src/cmd/paths.rs`,
+  `paths/closed.rs` refuses an unlocked path), `scriptui.fileDialog(s)`
+  (`crates/engine/src/cmd/scripts.rs`), Effect Controls lock
+  (`crates/ui-egui/src/panels/effect_controls.rs`), 1|2|4 views
+  (`crates/ui-egui/src/panels/viewer_tools.rs`), reversed-layer audio
+  (`crates/project/src/layer.rs`), cache rebuild (`crates/render/src/cache.rs` "memory-budgeted
+  cache", `crates/media/src/{cache,disk_cache}.rs`), `.aep` placeholders
+  (`crates/aep/src/import/placeholder.rs`).
+- CLI asset re-measured: `effectcraft-cli-0.25.1-macos-universal.zip`,
+  `content-length: 85214080` (85.2 MB), `SHA256SUMS.txt` line
+  `f498e407a82f6ba08067160025301e64723706efc45c963c495a0f7fed78c8ff`.
 
 ## Round 2026-11-12 (refresh)
 

@@ -1,4 +1,16 @@
-# DeckCraft — changes: 2026-11-12 round and 2026-11-15b CLI round
+# DeckCraft — changes: 2026-11-28 round and earlier rounds
+
+## 2026-11-28 — v0.19.1 refresh
+
+Re-pinned: v0.18.1 (`7cc73ab`) → **v0.19.1** (`4a980c3`, installed `deckcraft 0.19.1`). 344 files (+18,818 / −74,298).
+
+**No registry moved**: 329 command ids (234/57/38), 52 UI commands, 12 CLI subcommands, 25 control methods (+2 aliases), 25 MCP tools, 49 transitions, 107 animations — all re-measured identical at both tags. The wave is the craft-libs migration: workspace 20 → 15 crates; H.264/HEVC/VP9/AV1 decode via `craft-video` (`010702ee…`), WMF/EMF/EMF+ via `craft-metafile` (`f428c3d3…`), the 183-preset shape gallery and 40 warps via `craft-drawingml` (`8048f8ef…`, re-counted at the pin), with the in-tree crates kept as re-exporting facades.
+
+Behaviour written in: `shape.merge` refuses a shape inside a group; `arrange.ungroup` frees a nested group; `edit.duplicate` copies a grouped shape into its group; Forward Delete removes a whole grapheme cluster; paragraph builds inferred when `bldP` does not disable them; series-level chart `dLbls` delete honoured; Arabic Letter Mark in direction detection; Diagram/Decorative Text naming. The stale-docs list keeps control-protocol (16 vs 256 MiB) and architecture.md (24 crates vs 15, 320 commands vs 329).
+
+CLI asset re-measured: `deckcraft-cli-0.19.1-macos-universal.zip`, 96,186,280 bytes, SHA256SUMS line `1285b148…`.
+
+## Earlier rounds
 
 ## 2026-11-15b — CLI availability and install
 

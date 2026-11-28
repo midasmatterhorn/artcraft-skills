@@ -91,7 +91,7 @@ so the GPU can look "disabled" until that memory is cleared.
 **Try the direct launch first.** `CREATE_NO_WINDOW` only hides a console; it does not move
 the process to another window station. An agent running in the user's logged-on session (a
 terminal, an IDE, a desktop app) can start the GUI itself. A fresh MSI install from the
-launcher v0.19.2 is machine-wide — `C:\Program Files\ArtCraft\<App>`, or
+launcher's installer is machine-wide — `C:\Program Files\ArtCraft\<App>`, or
 `Program Files (x86)` for a 32-bit build — and Windows asks for elevation once; an app
 already installed for one account (`%LOCALAPPDATA%\Programs\ArtCraft\<App>`) keeps that
 folder and scope when it is updated (`crates/native/src/msi_context.rs::install_scope`):
@@ -133,7 +133,7 @@ again. Not every app writes that file.
 
 Then connect a TCP socket to `127.0.0.1:<port>` and send one JSON request per line.
 Authentication differs per app — check the app's SKILL.md before connecting (verified against
-the 12 November 2026 releases):
+the 12 November 2026 releases and re-checked unchanged at the 22–27 November 2026 releases):
 
 - **PhotoCraft**: pass `--control-token <64-hex>` (or `--control-token-file <path>`) at
   launch, else `PHOTOCRAFT_CONTROL_TOKEN` / `PHOTOCRAFT_CONTROL_TOKEN_FILE`.

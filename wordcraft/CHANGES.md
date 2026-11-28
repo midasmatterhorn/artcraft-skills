@@ -1,4 +1,31 @@
-# WordCraft — changes: 2026-11-12 round and 2026-11-15b CLI round
+# WordCraft — changes: 2026-11-28 round, 2026-11-12 round and 2026-11-15b CLI round
+
+## 2026-11-28 — v0.19.1 refresh
+
+Re-pinned: v0.18.1 (`079f478`) → **v0.19.1** (`5d658dc`, installed `wordcraft 0.19.1 (5d658dc0)`).
+635 files changed (+33,653 / −96,153 — the deletions are the format code that moved to craft-libs).
+
+Registry: **674** live command ids (was 671; +3, none removed): `view.markdownSource` /
+`view.markdownSourceText` (the View › Markdown Source view — a Markdown document as editable text,
+≤ 2 MB, one Undo per visit, editing commands refused while open) and `layout.fitOnePage`
+(`layout.fitOnePage` is also the new catalog row — coverage **510 / 522 (97.7%)**, and
+`docs/parity-checklist.md` now agrees with the code). Sites are 677; three are test fixtures in
+`crates/engine/src/tests.rs` (the new `test.slow` included) and two name their id by constant.
+
+Formats re-homed to craft-libs at one pin (`93dac78c…`): DOCX via `craft-docx`, Word 97 binary via
+`craft-doc-binary`, RTF via `craft-rtf`, image codecs via `craft-image-codecs`, zip via
+`craft-zip`; `crates/docx` / `crates/docbin` stay as thin adapters with stable APIs. Interface
+languages **28 → 29** (+Bosnian; `craft-i18n.rev` → `e56d2624…`); dialog names **92 → 94**
+(+`defineBullet`, `fontDownload`). Everything else in the surface table is unchanged (MCP 18,
+control 22, CLI 10/22, proofing 16, shortcuts 167/164, extensions 23/16).
+
+New behaviour written in: clipboard images (copied pictures reach the system clipboard and media
+survives internal paste), tracked style property changes (#2697 — `w:pPrChange`/`w:rPrChange`
+inside style definitions round-trip and resolve; the "tracked style-definition changes" gap is
+closed), editable grouped text boxes, Format Painter on single-click release, the interface-size
+Auto cap, and DOCX `w:lnNumType` hardening. CLI asset re-measured:
+`wordcraft-cli-0.19.1-macos-universal.zip`, 114,810,446 bytes, SHA256SUMS line `f008db7e…`.
+
 
 ## 2026-11-15b — CLI availability and install
 

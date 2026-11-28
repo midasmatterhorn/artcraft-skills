@@ -1,4 +1,16 @@
-# PdfCraft — round 2026-11-12 changes
+# PdfCraft — changes: 2026-11-28 round and earlier rounds
+
+## 2026-11-28 — v0.22.0 refresh
+
+Re-pinned: v0.21.1 (`b503b2e`) → **v0.22.0** (`ac140f8`, installed `pdfcraft 0.22.0`). 695 files (+29,382 / −110,704 — the deletions are codecs/zip/XFA-XML/export-packaging code that moved to craft-libs; the craft-libs pin fractioned from one rev to eleven, and `craft-i18n.rev` moved to `866aff71…`).
+
+Automation: **216** tools (was 208; +8, none removed) — `print_color_profiles`, `doc_rename`, `js_advance`/`js_page` (LaTeX-animate playback), `link_run_javascript`, `page_templates`, `page_template_spawn`, `page_template_set_hidden`. Registry stays **221** commands (zero diff); control 17, CLI 14 + `check-one`, CONVERTIBLE 13, Office extensions 28 — all unchanged. `references/automation-tools.md` regenerated (216 rows).
+
+New behaviour written in: print colour management (`doc_print` converts printed pictures into a chosen RGB/grey ICC printer profile; `print_color_profiles` lists what the OS offers, CMYK left out), auto-tag promoting headings by size/weight, LaTeX animate playback (page actions, timers, `getOCGs`, view-only overrides), selected comments moving together with the arrow keys, `form.fill-text` reading fields once per edit, compound/fractional measurement formats (ISO 32000-2 12.9.2), macOS extended-attribute saves, JPEG behind stream filters, and the distinguishable Insert Text annotation icon.
+
+CLI asset re-measured: `pdfcraft-cli-0.22.0-macos-universal.zip`, 101,977,216 bytes, SHA256SUMS line `d9b8a880…`.
+
+## Earlier rounds
 
 ## 2026-11-15b — CLI availability and install
 

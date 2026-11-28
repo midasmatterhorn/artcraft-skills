@@ -1,15 +1,41 @@
-# DesignCraft — evidence ledger (tag v0.20.1)
+# DesignCraft — evidence ledger (tag v0.21.1)
 
-Audit basis: this checkout is tag **`v0.20.1`**, commit
-**`33a467872268c98536231491865b4011b0275b17`** ("Merge tested main for v0.20.1", 2026-11-11).
-Inspection date **2026-11-12**. The installed `DesignCraft.app` bundle reports
-`CFBundleShortVersionString 0.20.1`, `DesignCraftBuildCommit 33a467872268c98536231491865b4011b0275b17`
+Audit basis: this checkout is tag **`v0.21.1`**, commit
+**`7470feae15b824534c842b7888952e63f6493003`**.
+Inspection date **2026-11-28**. The installed `DesignCraft.app` bundle reports
+`CFBundleShortVersionString 0.21.1`, `DesignCraftBuildCommit 7470feae15b824534c842b7888952e63f6493003`
 and `CFBundleIdentifier ai.storyteller.designcraft`; its bundled CLI prints
-`designcraft-cli 0.20.1`, the desktop binary `designcraft 0.20.1`. The GUI was never launched. The
-previous pin was v0.18.0 = `58ac6d29b260e033f4291afc4318b507cfd90fd9`; that ref is present in the
+`designcraft-cli 0.21.1`, the desktop binary `designcraft 0.21.1`. The GUI was never launched. The
+previous pin was v0.20.1 = `33a467872268c98536231491865b4011b0275b17`; that ref is present in the
 same shallow checkout and is the diff base for every set comparison below.
 
-v0.18.0 → v0.20.1 delta (from `git diff`, not release notes; 146 files, +8007/−658): no registry
+v0.20.1 → v0.21.1 delta (from `git diff`, not release notes; 392 files, +48 338/−13 497): registry
+moves to **568 engine ids** (555; +13) and **196 UI rows** (190; +6); the native format becomes
+**version 5** and is written by `craft-designcraft-format` from craft-libs (craft-libs pin
+`92d392cf…` → `33be3562…`); the MCP server additionally serves `resources/list` / `resources/read`
+(active document + command list) and caps batches at 1 000. New commands: `place.grid`,
+`place.skip`, `place.cycle`, `place.cancel`, `place.contactSheet`, `table.goToRow`,
+`table.getCellDiagonal`, `edit.pasteImage`, `layer.duplicate`, `links.unembed`, `links.progress`,
+`file.recovery.progress`, `type.justifyAll` (the 14th new `cmd!(` site, `test.nestedFailure`, sits
+in `#[cfg(test)] mod test_support` and is not in the shipped registry — live `designcraft-cli
+commands` returns 568). New UI rows: `app.contactSheetDialog`, `app.diagonalLinesDialog`,
+`objectStyle.dialog`, `app.insertEmSpace`, `app.insertEnSpace`, `view.storyEditorStyleColumn`.
+Behaviour: opening/preflight/recovery run in the background; Save refuses a document that would
+not reopen (`FormatError::Unsaveable`, `crates/format/src/lib.rs`); alpha-channel text wrap
+(`crates/engine/src/cmd/alpha_wrap.rs`); vertical justification measures to the last baseline;
+PDF export writes only web/mail hyperlink destinations (`crates/pdf/src/links.rs`); importers
+refuse oversized/malformed input; `perf` gained `--frames`/`--chars`/`--images`; control `ui.paste`
+accepts `image`. MCP tools stay 26 (name set identical), control stays 28 arms / 31 strings, CLI
+stays 11 subcommands, hyphenation stays 10 languages, interface stays 15 non-English languages.
+
+The v0.18.0 → v0.20.1 round below carried: no registry change (555 engine ids / 190 UI rows at
+both tags, 26 MCP tools, 11 CLI subcommands, format 4); anchored text frames keep their own
+stories and ids; the Links panel checks statuses on a worker thread with a size+time fingerprint;
+`preflight.run` gained the `whiteOverprint` kind; `layout.pages.delete`/`applyParent` validate
+indices and return `{deleted}`/`{applied}`; scripts are bounded; table commands accept
+`story?`/`table?` without a table selection; GREP refuses subroutine calls; whole-file reads
+refuse devices/FIFOs and cap at 4 GiB; hyperlink and data-merge ranges follow story edits; pt-BR
+reached ~100%; the canvas draws a spread spine; the updater installs at exit.
 change (555 engine ids / 190 UI rows at both tags, 26 MCP tools, 11 CLI subcommands, format 4).
 Behaviour: anchored text frames keep their own stories and ids through copy/paste/duplicate/
 release/delete; the Links panel checks statuses on a worker thread and reuses a size+time
@@ -29,12 +55,12 @@ needed on a machine without the app. Measured this round:
 
 | Fact | Measured value |
 |---|---|
-| Release asset | `designcraft-cli-0.20.1-macos-universal.zip` |
-| Size | 110.6 MB — `content-length: 110569975` on the release asset |
-| `SHA256SUMS.txt` entry | `a178783b31e1af48f7af2b516568ec85537a484dfbcc5057b0f03cadee90c0ab  designcraft-cli-0.20.1-macos-universal.zip` |
-| Release URL | `https://github.com/storytold/designcraft/releases/download/v0.20.1/designcraft-cli-0.20.1-macos-universal.zip` |
+| Release asset | `designcraft-cli-0.21.1-macos-universal.zip` |
+| Size | 124.3 MB — `content-length: 124288184` on the release asset |
+| `SHA256SUMS.txt` entry | `8148a42e293ba9a83351568ad938410b8868495952679648f7018ad5cd245cf3  designcraft-cli-0.21.1-macos-universal.zip` |
+| Release URL | `https://github.com/storytold/designcraft/releases/download/v0.21.1/designcraft-cli-0.21.1-macos-universal.zip` |
 | Bundle `find` result | `ls /Applications/DesignCraft.app/Contents/MacOS` → `DesignCraft designcraft-cli`; `find "/Applications/DesignCraft.app" -name 'designcraft-cli'` → `/Applications/DesignCraft.app/Contents/MacOS/designcraft-cli` |
-| Bundled CLI runs | `"/Applications/DesignCraft.app/Contents/MacOS/designcraft-cli" --version` → `designcraft-cli 0.20.1` |
+| Bundled CLI runs | `"/Applications/DesignCraft.app/Contents/MacOS/designcraft-cli" --version` → `designcraft-cli 0.21.1` |
 | On `PATH` | `command -v designcraft-cli` → nothing (the bundle copy has to be linked, as `SKILL.md` step 2 says) |
 
 What was run: the `ls`/`find`/`--version` lines above against the installed bundle, `curl -fSIL` on
@@ -72,22 +98,22 @@ version and size.
 | 21 | Placed-PDF layer choices render; IDML/PSD graphic-layer options are retained but not rendered | `crates/engine/src/cmd/pdflayers.rs`; `crates/pdf/src/optional_content.rs`; `docs/graphic-layer-options.md`, `docs/pdf-layer-visibility.md` | implemented / partial |
 | 22 | No ExtendScript/UXP, no plug-in model, no media playback, no `.joboptions`, no PDF font repair | `docs/gaps.md` §§9, 10, 17, 22, 23, 28 | not implemented (verified absent) |
 
-## 2. Automation-surface counts: v0.18.0 → v0.20.1
+## 2. Automation-surface counts: v0.20.1 → v0.21.1
 
-| Surface | v0.18.0 | v0.20.1 (measured) | Change |
+| Surface | v0.20.1 | v0.21.1 (measured) | Change |
 |---|---:|---:|---|
-| Engine command ids | 555 | **555** | none |
-| UI `UI_COMMANDS` rows | 190 | **190** | none |
-| MCP tools | 26 | **26** | none |
-| Control dispatch arms / method strings | 28 / 31 (re-measured) | **28 / 31** | source byte-identical; earlier "27" corrected |
-| CLI subcommands | 11 | **11** | none |
-| Format version | 4 | **4** | none |
-| Hyphenation languages | 10 | **10** | none |
-| Non-English UI languages | 15 | **15** | none (pt-BR coverage changed) |
+| Engine command ids | 555 | **568** | +13, none removed (`test.nestedFailure` is `#[cfg(test)]`, not shipped); live registry 568 |
+| UI `UI_COMMANDS` rows | 190 | **196** | +6: `app.contactSheetDialog`, `app.diagonalLinesDialog`, `objectStyle.dialog`, `app.insertEmSpace`, `app.insertEnSpace`, `view.storyEditorStyleColumn` |
+| MCP tools | 26 | **26** | name set identical; server now also serves `resources/list`+`resources/read` and caps batches at 1 000 |
+| Control dispatch arms / method strings | 28 / 31 | **28 / 31** | handle_request unchanged; `ui.paste` gained `image` |
+| CLI subcommands | 11 | **11** | `perf` gained `--frames`/`--chars`/`--images` |
+| Format version | 4 | **5** | written by `craft-designcraft-format` (craft-libs pin `92d392cf…` → `33be3562…`); Save refuses a document that would not reopen |
+| Hyphenation languages | 10 | **10** | module doc unchanged |
+| Non-English UI languages | 15 | **15** | none |
 
-The published v0.18.0 round quoted 27 control methods. Re-measured at both tags with the method in
-§5, the dispatch has 28 unique arms and 31 accepted method strings (`command` included); the count
-was an undercount and is corrected here rather than carried. No other surface moved.
+Carried from the v0.18.0 → v0.20.1 round: 555 / 190 / 26 / 28-31 / 11 / format 4 / 10 / 15 — all
+reproduced at v0.20.1 before this round moved them; the earlier "27 control methods" undercount
+was corrected then.
 
 Carried forward rather than re-derived: the seven-section body, CLI flags and export-extension
 routing, export command parameters, the coordinate/text-offset model, placed-PDF layer options,
@@ -145,7 +171,28 @@ Pinned to `v0.18.0` = `58ac6d2…` (installed `designcraft 0.18.0`). It reported
 `file.exportBatch`. Those figures reproduced at v0.18.0 and are carried only where the v0.20.1
 measurement confirms them.
 
-## Round 2026-11-12 (this refresh)
+## Round 2026-11-28 (this refresh)
+
+- Re-pinned to `v0.21.1` = `7470feae…`; installed `designcraft 0.21.1`, bundled CLI `0.21.1`
+  (bundle `DesignCraftBuildCommit` matches the tag).
+- Re-measured: engine ids 555 → **568** (+13; the 14th added `cmd!(` site is the `#[cfg(test)]`
+  `test.nestedFailure` — live registry returns 568), UI rows 190 → **196** (+6), MCP 26 → 26
+  (name set identical; `resources/list`+`resources/read` added, `MAX_BATCH = 1000`), control 28/31
+  → 28/31 (`ui.paste` gained `image`), CLI 11 → 11 (`perf` bounds flags), format 4 → **5**
+  (`craft_designcraft_format::VERSION = 5` read from craft-libs at `33be3562…`), hyphenation 10 →
+  10, interface languages 15 → 15.
+- Verified in code: `place.*` cursor/conveyor family and `place.contactSheet`
+  (`crates/engine/src/cmd/file/place.rs`, `file/registry.rs`), `edit.pasteImage`
+  (`crates/engine/src/cmd/paste_image.rs`), `table.goToRow`/`table.getCellDiagonal`
+  (`crates/engine/src/cmd/table/`), background recovery writes (`crates/engine/src/recovery.rs`
+  "Write recovery entries for dirty documents on a background thread"), Save refusal
+  (`crates/format/src/lib.rs` `FormatError::Unsaveable`), PDF export link allowlist
+  (`crates/pdf/src/links.rs`), alpha-channel wrap (`crates/engine/src/cmd/alpha_wrap.rs`).
+- CLI availability re-measured for 0.21.1 (table above; SHA entry from the release's
+  `SHA256SUMS.txt`, size from the asset's `content-length` after redirect).
+- Paths: every repo-relative path newly cited was expanded against this checkout and exists.
+
+## Round 2026-11-12 (superseded)
 
 - Re-pinned to `v0.20.1` = `33a4678…`; installed `designcraft 0.20.1`, bundled CLI `0.20.1`.
 - Re-measured: engine ids 555 → 555, UI rows 190 → 190, MCP 26 → 26, CLI 11 → 11, format 4 → 4,

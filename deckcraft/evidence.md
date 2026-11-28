@@ -1,8 +1,8 @@
-# DeckCraft — evidence ledger (tag v0.18.1)
+# DeckCraft — evidence ledger (tag v0.19.1)
 
-Audit basis: this checkout is tag **`v0.18.1`**, commit **`7cc73ab1895ed2e30c8afbcada20c70b9ea0a440`**
-— `git rev-parse HEAD` in the pinned checkout confirms it, and the tag `v0.18.1` points at it.
-Inspection date **2026-11-12**. The previous release this skill described was **v0.16.0**
+Audit basis: this checkout is tag **`v0.19.1`**, commit **`4a980c33ddf37eb64157777fcaeab6d19baa5878`**
+— `git rev-parse HEAD` in the pinned checkout confirms it, and the tag `v0.19.1` points at it.
+Inspection date **2026-11-28**. The previous release this skill described was **v0.18.1**
 (`a3e2254d3de32ed1718f156f070b54a34b949b54`); v0.17.0 and v0.18.0 lie in between, so the delta below
 covers all three. The clone is shallow and squashed at each tag (only `v0.16.0` and `v0.18.1` are
 present), so the tag-to-tag diff is the evidence, not a commit list. The installed DeckCraft bundle

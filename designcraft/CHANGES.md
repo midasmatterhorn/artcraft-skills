@@ -1,4 +1,42 @@
-# DesignCraft — changes: 2026-11-12 round and 2026-11-15b CLI round
+# DesignCraft — changes: 2026-11-28 round, 2026-11-12 round and 2026-11-15b CLI round
+
+## 2026-11-28 — v0.21.1 refresh
+
+Re-pinned: v0.20.1 (`33a4678`) → **v0.21.1** (`7470feae`, installed `designcraft 0.21.1`; the
+bundled `designcraft-cli` prints `designcraft-cli 0.21.1` and `DesignCraftBuildCommit` matches the
+tag). 392 files changed (+48 338/−13 497).
+
+Registry: **568** engine command ids (was 555; +13, none removed — the 14th added `cmd!(` site is
+a `test.nestedFailure` registration behind `#[cfg(test)]`, so the live registry's 568 is the
+number quoted) and **196** UI command rows (was 190; +6). New engine commands: the multi-image
+place cursor — `place.grid` (loads several images; thumbnails and a count at the cursor),
+`place.skip`, `place.cycle`, `place.cancel`, and `place.contactSheet` for File ▸ Place Contact
+Sheet… — plus `table.goToRow` (Table ▸ Go to Row…), `table.getCellDiagonal` (Cell Options ›
+Diagonal Lines), `edit.pasteImage` (paste a system-clipboard image as a placed graphic),
+`layer.duplicate`, `links.unembed`, `links.progress`, `file.recovery.progress`, `type.justifyAll`.
+New UI rows: `app.contactSheetDialog`, `app.diagonalLinesDialog`, `objectStyle.dialog`,
+`app.insertEmSpace`, `app.insertEnSpace`, `view.storyEditorStyleColumn`. Object styles can set
+paragraph styles and Text Frame General Options.
+
+Surfaces: MCP tools stay 26 (name set identical) but the server also answers
+`resources/list`/`resources/read` — the active document (`document.inspect` JSON) and the command
+list (`engine.commands` JSON) — and caps JSON-RPC batches at 1 000 (`MAX_BATCH`). Control stays
+28 dispatch arms / 31 accepted strings; `ui.paste` accepts `image`. CLI stays 11 subcommands;
+`perf` gained `--frames`/`--chars`/`--images`. **Native format is version 5** (was 4): the format
+crate moved to craft-libs as `craft-designcraft-format` (craft-libs pin `92d392cf…` →
+`33be3562…`), and Save refuses to write a document that would not reopen
+(`FormatError::Unsaveable`). Hyphenation stays 10 languages; 15 non-English interface languages.
+
+Behaviour written in: opening, preflight and recovery saves run in the background (recovery
+entries written on a background thread); edits recompose only what changed and repaint only what
+moved; alpha-channel text wrap follows a transparent image's visible pixels; vertical
+justification measures to the last baseline; PDF export writes hyperlinks only as web
+(`http`/`https`) or mail (`mailto:`) destinations and drops the rest; many importers refuse
+oversized or malformed input instead of exhausting memory.
+
+*evidence.md* gains the 2026-11-28 round: re-measured counts with the live-568 cross-check, the
+0.21.1 CLI availability facts (asset `designcraft-cli-0.21.1-macos-universal.zip`, 124,288,184
+bytes, SHA256SUMS line `8148a42e…`), and the new-citation path checks.
 
 ## 2026-11-15b — CLI availability and install
 
