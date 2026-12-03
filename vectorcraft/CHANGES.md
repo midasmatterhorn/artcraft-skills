@@ -1,3 +1,103 @@
+# 2026-12-03c — v0.25.1 -> v0.25.2
+
+New pin: **v0.25.2** (`b8e28a9f71e78638233896dab6fd709b423c83e5`, 2026-12-03). Previous pin: v0.25.1
+(`89be1ce0f3f7a5c8bda5c024457295dd5c496261`). Delta: **129 files changed, +3,451 / -542**
+(`git diff --shortstat v0.25.1..HEAD`). This is a **bug-fix release**: no new automation surface, no
+removed one. Installed bundle checked: `0.25.2`, `ai.storyteller.vectorcraft`, binary prints
+`vectorcraft 0.25.2`, no CLI in the bundle; a launcher elsewhere may still be on 0.25.1.
+
+## Headline counts — all unchanged, each re-measured
+
+| Surface | v0.25.1 | v0.25.2 |
+|---|---:|---:|
+| Engine command ids | 1,081 | **1,081** |
+| UI commands (app / MCP catalogue) | 538 / 538 | **538 / 538** |
+| MCP tools | 33 | **33** |
+| MCP prompts / resources | 8 / 4 + 4 | **8 / 4 + 4** |
+| Control methods (canonical / accepted) | 34 / 35 | **34 / 35** |
+| CLI subcommands | 8 | **8** |
+| Browser API calls | 11 | **11** |
+| Open / place extensions | 57 / 61 | **57 / 61** |
+| Format catalogue (read / write) | 35 (33 / 22) | **35 (33 / 22)** |
+| Save formats | 7 | **7** |
+| Photoshop-style filters | 57 | **57** |
+| Effect catalogue | 134 | **134** |
+| Tools | 111 | **111** |
+| Panels | 54 | **54** |
+| Interface languages | 29 | **29** |
+| Native file version / document model | 4 / 3 | **4 / 3** |
+
+Measured by set-diffing definitions, not by reading the notes: the diff over `crates/engine/src` has no
+added or removed `cmd!` line; `ui_commands.rs`, `crates/tools/src`, `crates/effects/src`,
+`crates/mcp/src`, `crates/ui-egui/src/state.rs` and `crates/engine/src/cmd/fileio/formats.rs` show no
+definition change; `apps/vectorcraft-cli/src/main.rs` and `apps/vectorcraft-web/src/api.rs` are untouched.
+
+## What changed (verified against code)
+
+- **Layered TIFF import (new).** A TIFF carrying Photoshop layer data now opens with the layer's straight
+  alpha recovered when the stored RGB composite is exactly that layer over white. `decode_tiff_with_photoshop_layers`
+  (`crates/doc/src/decode.rs`), `psdread::tiff_layer_transparency` (`crates/engine/src/cmd/fileio/psdread.rs`)
+  and the TIFF branch of `crates/engine/src/cmd/fileio/load.rs`. It recovers **one** plain normal-blend layer;
+  a multi-layer TIFF still opens flattened. TIFF is already in `OPEN_EXTS`/`PLACE_EXTS`, so the extension
+  lists did not move.
+- **PDF / `.ai` import.** Opening a PDF-compatible `.ai`, or a PDF saved with editing data, now defaults
+  `cropTo` to its **trim boxes** when the caller gives none (`document.open` param doc in
+  `crates/engine/src/cmd/fileio/commands.rs`). A text variable named by a story (`AI11_StoryUID`) binds its
+  type, and a text variable inside a live envelope stays bound after import and `.ai` save
+  (`crates/eps/src/import/ai/`, `crates/eps/src/ai_editing/writer/variables.rs`); joined meshes and large
+  embedded editing data were repaired (`crates/eps/src/import/native/build.rs`, `crates/eps/src/ai_editing/writer.rs`).
+- **`.ai` export.** Dashed strokes are written as a line-style dash list instead of only as outlines:
+  `ai_ops::plain_stroke`/`dash_fits`/`dash_pattern` feed `crates/eps/src/ai_editing/writer/paints.rs`
+  (`crates/eps/src/ai_ops.rs`).
+- **PDF export image limits.** Images over 2^27 px (134 million) or a 65,535-px edge are scaled down with a
+  warning naming both sizes, or left out with a size warning, instead of only the generic "couldn't be decoded" warning
+  (`crates/pdf/src/images.rs`, `crates/pdf/src/export/images.rs`).
+- **Path complexity guards.** Shape Builder, Divide and Live Paint Make/Merge/Gap Options stop with an error
+  and change nothing when the sweep would take more than 65,536 input segments, cut more than 131,072
+  pieces, or exceed the work budget (`crates/pathops/src/planar/{map,live_paint,shape_builder}.rs`,
+  `crates/pathops/src/budget.rs`).
+- **Canvas and panels.** Zoom anchors under the pointer even off the document; Ctrl+wheel sideways is a
+  preference; wheel zoom eases with Animated Zoom; **⌘0 now runs Fit Artboard in Window**
+  (`crates/ui-egui/src/app/view.rs`, `crates/ui-egui/src/menus/model.rs`). Flicker during Open/Save, panel
+  scrolling, floating panels, Tools after Home and native-Wayland docking were repaired.
+- **FreeBSD:** no aarch64 build in v0.25.2; x86_64 and all other platforms ship.
+- **Dependencies:** craft-libs rev `149eb2fab…` -> **`052344f6f86bbcbf44d97259a5720bf7049b2637`**; the
+  storied egui fork `14c39fed…` -> `8358d9ab…`.
+
+## Control channel — re-verified, unchanged
+
+Authentication remains mandatory: a 64-hex token from `--control-token`, `--control-token-file`,
+`VECTORCRAFT_CONTROL_TOKEN`/`_FILE`, or generated and printed to stderr. Verified at the new
+craft-libs rev: the token file must be **owner-only** — the app creates a missing one at mode `0600` and
+**refuses** an existing one readable by group or others, with a `chmod 600` hint. The handshake is
+`{"method":"auth","params":{"token":"…"}}` or `auth.challenge {clientNonce}` -> `{serverNonce, serverProof}`
+-> `auth {proof}` (HMAC-SHA256, token never sent). Transport at that rev: 1 MiB request lines, 16
+connections, 10 s to authenticate, 30 s read/write timeout (`crates/automation/src/security.rs`).
+
+## CLI
+
+The launcher still installs only `VectorCraft.app`, which ships no CLI. The 0.25.2 asset is
+`vectorcraft-cli-0.25.2-macos-universal.zip` — 157,830,782 bytes (150.5 MB), SHA-256
+`8961ff1b74fe508cd115a860e48d1697167eeb8e3b8e66e477c37d09837a5607`. `SKILL.md` › Getting the CLI carries
+the updated install recipe; its eight subcommands are unchanged.
+
+## Docs
+
+Fixed in this release: `docs/control-protocol.md` and `docs/mcp.md` now document the control token and the
+live-session setup; `docs/effects-parity.md`'s 3D summary row now reads 4 (+3 Classic). Still drifting:
+`README.md` lists scripting as missing; `docs/file-format-parity.md` says "formats opened or placed 34"
+against 57/61; `docs/control-protocol.md` omits `ui.find`/`ui.type`/`ui.release`/`ui.ime`/`ui.capsLock` and
+still quotes a 4 MiB line and a 5-minute idle wait that the pinned transport constants (1 MiB / 30 s) do not
+show.
+
+## Known gaps in this round
+
+- The control handshake and transport were read at the pinned craft-libs rev (public mirror), not exercised
+  against a running server; the app was never launched.
+- Layered-TIFF recovery is documented from its guards and tests, not run against a real multi-layer TIFF.
+- Older drawing/paint/type prose was path-checked and carried forward, not re-derived.
+- Release-asset size/SHA-256 come from the orchestrator's probe; the bundle checks ran locally.
+
 # 2026-12-03 — v0.24.1 -> v0.25.1
 
 New pin: **v0.25.1** (`89be1ce0f3f7a5c8bda5c024457295dd5c496261`, 2026-11-30). Previous pin: v0.24.1
