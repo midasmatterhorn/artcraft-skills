@@ -1,3 +1,72 @@
+# 2026-12-03b — v0.53.0 -> v0.54.1
+
+Re-pinned: v0.53.0 (`3e72c48cab23928618506027d7832d0477d56b56`) → **v0.54.1**
+(`c8cf30aafdb524964e11f46a48bc2ccd4009da0f`, "Release 0.54.1: version bump", 2026-12-02).
+Installed bundle: 0.54.1, `io.tangencylabs.solidcraft`, binaries print `solidcraft 0.54.1` /
+`solidcraft-cli 0.54.1`, and the MCP `version` tool reports the same commit. The range holds two
+releases (0.54.0 and the 0.54.1 patch): **2 037 files, +265 380 / −20 091**.
+
+**Registry: 1 012 → 1 028 ids (+16, none removed, live-verified).** The sixteen new ids:
+`assembly.stability`, `document.certify_geometry`, `file.package` (`Package`, one self-contained
+file from a linked graph, optional history flattening), `inspect.free_occurrences`, `inspect.holes`,
+`inspect.machinability`, `inspect.sweep_clearance`, `inspect.tolerance_stack`, `motion.load_case`
+(interface wrenches from a simulated motion), `plugin.screen`, `plugin.screen_run`,
+`plugin.screens`, `sketch.blend_curve3d` (G1 blend between two 3D curve ends), `solid.cam`
+(parametric multi-stage radial lift cam profile, not CAM toolpaths), `solid.vertex_chamfer`
+(three-edge corner cut) and `view.timeline` (History timeline bar). Eleven register through a
+literal `CommandSpec::new("…")`; five use a `const CMD`, so a literal-only scan sees 11 and
+undercounts. 1 012 + 16 = 1 028 also proves no id was removed.
+
+**Typed schemas: 945/1 012 → 961/1 028** with both input and output (65 describe neither, 2 input
+only, unchanged). `unconverted.txt` stays at **2** ids (`solid.hole`, `solid.loft`). The coverage
+test still warns (`SCHEMA_RULE_STRICT: false`). Every new command ships both schemas.
+
+**Planned ids stay 45**, all `drawing.*`: 14 `.planned` placeholders beside a real command, so 31
+genuinely unimplemented. Drawings remain **139** ids, **94** without a planned marker.
+
+**MCP, control channel and CLI are count-stable.** MCP: **35 tools, 8 listed by default** (the same
+eight core tools); `--all-tools` lists all 35. Control: **104** documented methods; token, port
+27878, 16 connections, 16 MiB line and 60 s/3600 s limits unchanged; still off on a new install.
+CLI: **28 verbs** (23 listed + 5 unlisted), with one new flag, `--certify on|off` (kernel-cases).
+The exchange snapshot, Python API, assistant bridge and HTTP MCP transport are unchanged.
+
+**Files: design format 76 → 77, drawing format 13 → 14.** Format 77 folds **27** change files and
+has no pending changes: Certify Geometry, thread series and Scale thread records, vertex chamfer,
+plugin screens, loft centreline/tip, hole circle reference/far-side seat/measure-from, sheet
+perforation cuts, motion-study easing/param keys, box turn, cell-grid Voronoi, linked-design content
+digest and more. 0.54.1 is one compatible fix: a Custom thread saved by 0.53 opens again, as a
+Custom-series thread, building the same geometry. Format registry rows stay **26**; the container
+layout, STEP split-to-files, KiCad import and signed provenance are unchanged.
+
+**Plugins: 12 → 15 commands, plus a new capability.** `plugin.screen` marks a face for a plugin's
+live screen, `plugin.screen_run` plays/pauses/stops it, and `plugin.screens` lists them; WIT stays
+`craft:plugin@0.2.0` (world `screen-plugin`, capability `screen@0.1`). Screens need the desktop
+app; the browser still runs no plugins.
+
+**New product surface behind the counts:** engineering checks (`inspect.holes`,
+`inspect.machinability`, `inspect.tolerance_stack`, `inspect.sweep_clearance`,
+`inspect.free_occurrences`, `assembly.stability`, `motion.load_case`), a saved **Certify Geometry**
+design setting (off by default; faster sampling, proofs on demand), `file.package` for sending one
+self-contained design, `solid.cam` lift cams, vertex chamfers, 3D blend curves and a History
+timeline toggle. There is still **no CAM toolpath** feature: `solid.cam` generates a cam profile
+part, and `ROADMAP.md` still says "There is no CAM in SolidCraft yet".
+
+**Crates 43 → 45** (`cadmpeg`, `kernel-probe`); **top-level docs pages 164 → 166**
+(`input-sources.md`, `motion-load-case.md`); in-repo agent skills **7**, embedded **6** (unchanged).
+
+**Corrections and drift.** No v0.53.0 count was found wrong. `docs/features.md` now lists **1 004 of
+1 028** ids (24 missing: the eight older omissions such as `assembly.propagate`,
+`component.link_mode`, `file.locks`, `inspect.where_used`, plus all 16 new ids) — the registry, not
+the page, is the contract. The standing drifts still hold (`README.md` "75 of 76" vs oracle 90/90;
+`ROADMAP.md` drawings; control-protocol default; `skills/README.md` reporting). The frontmatter
+`description` was rewritten to this tag's facts and measures **938** characters folded (cap 950).
+
+**Carried forward after re-checking:** the command-is-the-API rule and the sketch `created:`
+contract, the `.sc` container layout and forward compatibility, the COSE/OpenPGP provenance chain
+and the app-only signing refusal, the MCP file-scope fences, the control token/limits and port
+27878, the KiCad import behaviour, the plugin sandbox, the oracle 90/90 summary, and the
+licensing/clean-room statements. The GUI was not launched and nothing in the checkout was modified.
+
 # 2026-12-03 — v0.51.2 -> v0.53.0
 
 Re-pinned: v0.51.2 (`23e6bdd82ca01af9eef4c38c78473ea1e7b0b1d2`) → **v0.53.0**
