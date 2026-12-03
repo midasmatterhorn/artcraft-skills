@@ -1,9 +1,9 @@
-# EffectCraft extensions: plug-ins, helpers, the Plug-in Library, scripts (v0.24.1)
+# EffectCraft extensions: plug-ins, helpers, the Plug-in Library, scripts (v0.26.0)
 
 Reference for the surfaces in "Extensions" in `SKILL.md`. Grounded in
 `crates/effects/src/plugin.rs`, `crates/plugin/src/{lib,wasm}.rs`, `crates/helper-host/src/`,
 `crates/engine/src/system/library.rs`, `crates/engine/src/cmd/effect.rs`, `docs/plugins.md`,
-`docs/external-helpers.md`, `docs/publishing-plugins.md` and
+`docs/external-helpers.md`, `docs/publishing-plugins.md`, `docs/video-helper-protocol.md` and
 `docs/adr/0001-external-effect-helpers.md`.
 
 **Everything here executes third-party code.** Load a plug-in or a helper only when the user asked
@@ -79,6 +79,34 @@ effect rather than a crash.
   `--automation-write-root` cannot run `effect.helpers.scan` or `effect.helpers.load`, and scripts
   can run them only with Settings ▸ Scripting & Expressions set to allow file writes and network.
 
+## Video helper (proposed — no real helper, export does not use it)
+
+`docs/video-helper-protocol.md` specifies a helper that offers **hardware video encoding**, reusing
+the effect helper's process model. Status is **proposed**: `crates/helper-host/src/video/`
+implements and tests the host side against a stand-in helper, there is no shipped
+`effectcraft-helper-video`, and export never calls it. Do not plan a workflow around it.
+
+- **Where it is found:** only `effectcraft-helper-video` in `helpers/` next to the executable
+  (`Contents/Helpers` in a macOS bundle). Not the settings folder, `EFFECTCRAFT_HELPER_PATH`,
+  `PATH` or the current folder; effect-helper scans skip it (`crates/helper-host/src/video/mod.rs`).
+- **Handshake:** EffectCraft adds `"video": 1` to `hello`; the reply adds
+  `video: {version, app_min, devices: [{id, name, api, driver, encode, decode}]}` with `api` one of
+  `vaapi`, `nvenc`, `videotoolbox` (later `mediafoundation`). A version mismatch or an `app_min`
+  newer than the build means the helper is not used.
+- **Pictures:** 8-bit 4:2:0, three planes (Y, U, V), even sizes, tightly packed in protocol v1;
+  colour is sent once per job in `encode.open` as H.273 code points, limited range.
+- **Encoding:** `encode.open` → `encode.opened` → `encode.frame`/`encode.packets` → `encode.flush`
+  → `encode.flushed` → `encode.close`, plus `cancel`/`cancelled`. Packets are MP4 samples
+  (length-prefixed NAL units); timestamps are in units of 1 / `rate[0]` s; `delay` (B-frames) is at
+  most 64.
+- **Limits:** at most 8 frames and 256 MiB queued plus in flight; control lines at most 1 MiB;
+  per-frame timeout 30 s (`EFFECTCRAFT_HELPER_VIDEO_TIMEOUT`), while `encode.open` and
+  `encode.flush` use the 600 s load timeout; three stops blocklist the helper as for effects; a
+  stop kills the process and waits at most 5 s.
+- **No output-module switch.** The protocol page describes a "Hardware Encoding: Auto" output
+  setting; `crates/project/src/render_queue.rs` has no such control yet. The built-in encoders stay
+  the only path.
+
 ## The Plug-in Library
 
 One reviewed catalog (`index.json` in a Git repository) lists community packages with version,
@@ -125,6 +153,7 @@ default catalog is the community one (`storytold/effectcraft-plugins`); `library
 
 - Install, load or scan from an agent run the user did not ask for; helpers start **native
   processes**.
+- Install or script a video helper: none exists, and export ignores it.
 - Assume a plug-in effect is registered after `library.uninstall` — it is not until a restart.
 - Treat a plug-in's declared parameters as validated input; a broken plug-in fails one frame, not
   the app, but the failure is easy to misread as an EffectCraft bug.

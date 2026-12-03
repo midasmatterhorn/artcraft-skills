@@ -79,6 +79,19 @@ mkdir -p "$HOME/.local/bin" && install -m 0755 "<app>-cli-<ver>-macos-universal/
 PdfCraft also publishes Linux CLI tarballs (`pdfcraft-cli-<ver>-linux-{x86_64,aarch64}.tar.gz`). The exact
 asset name, size, version and bundle status for your app are in that app's skill section.
 
+## Unified MCP gateway (ArtCraft Launcher 0.20+)
+
+ArtCraft Launcher (verified at v0.20.7) ships a unified stdio MCP gateway binary, `craft-ai-mcp`
+(`craft-ai-mcp --stdio`), beside the launcher executable. When the `AI-MCP` feature flag is enabled
+(`ArtCraft/flags.toml` or `CRAFT_FLAGS`) and **Settings → AI agents** (*Let AI agents use Craft
+apps*) is switched on, the launcher copies the gateway into `ArtCraft/mcp/bin`, writes
+`ArtCraft/mcp/apps.json` listing every installed Craft app that has a `-cli` binary beside its
+executable (invoked as `<cli> mcp`), and can register one `ArtCraft` MCP server entry in Claude
+Desktop, Claude Code, Cursor and LM Studio (restarting Claude Desktop on macOS/Windows without
+starting a script host). Apps without a `-cli` binary beside their app executable are omitted from
+`apps.json`, so installing an app's separate CLI (above) is still required for headless CLI/MCP use
+on the 14 apps that do not bundle it.
+
 ## Windows: driving the GUI apps live
 
 Agents on Windows often spawn processes in a non-interactive window station
@@ -133,17 +146,31 @@ again. Not every app writes that file.
 
 Then connect a TCP socket to `127.0.0.1:<port>` and send one JSON request per line.
 Authentication differs per app — check the app's SKILL.md before connecting (verified against
-the 12 November 2026 releases and re-checked unchanged at the 22–27 November 2026 releases):
+the 28 November – 2 December 2026 releases; unchanged apps carry forward from 12–28 November):
 
 - **PhotoCraft**: pass `--control-token <64-hex>` (or `--control-token-file <path>`) at
   launch, else `PHOTOCRAFT_CONTROL_TOKEN` / `PHOTOCRAFT_CONTROL_TOKEN_FILE`.
+- **VectorCraft**: authentication is required. Pass `--control-token <64-hex>` (or
+  `--control-token-file <path>`) at launch, else `VECTORCRAFT_CONTROL_TOKEN` /
+  `VECTORCRAFT_CONTROL_TOKEN_FILE`, else the app generates one and prints it to stderr; every
+  connection must send `auth` (or the `auth.challenge` handshake) before any other method.
+- **FigCraft**: each launch writes a random token to an owner-only file
+  (`<settings>/control/<port>.token`, override with `FIGCRAFT_CONTROL_DIR`, or
+  `<settings>/agent-control.token` when opened via the launcher's agents switch), else
+  `FIGCRAFT_CONTROL_TOKEN` (at least 32 characters); the connection's first request must carry
+  `"token"` within 5 s.
 - **WordCraft**: the app writes a control key file for the port (`control-key.local-<port>`,
   mode 0600, deleted on exit) in its settings folder; the MCP bridge reads it, or
   `WORDCRAFT_CONTROL_KEY`.
-- **PdfCraft**: launch with `--control FILE` — the file holds the loopback port and per-launch token.
+- **PdfCraft**: launch with `--control <PORT>` (or `PDFCRAFT_CONTROL_PORT`) plus
+  `--control-token <64-hex>` or `--control-token-file <path>` (or `PDFCRAFT_CONTROL_TOKEN` /
+  `PDFCRAFT_CONTROL_TOKEN_FILE`); every connection presents the token first. (Before v0.23.2 it
+  was `--control FILE`, a JSON file naming the port and token.)
 - **CADCraft**: every request needs `"token": "<session token>"`, read from
   `cadcraft-control-<port>.token` (`%LOCALAPPDATA%` on Windows; `$XDG_RUNTIME_DIR`, else
-  `~/.cache` elsewhere) — the app prints the path at startup.
+  `~/.cache` elsewhere) — the app prints the path at startup; connections also enforce a short
+  pre-auth line-length cap before the first authenticated request (send a short request like `ping`
+  first).
 - **FilmCraft**: the listener only opens when `FILMCRAFT_CONTROL_TOKEN` holds 64 hex characters at
   launch; every request carries the same `"token"`.
 - **GridCraft**: the first line of a connection must authenticate with the app's token — pass
@@ -170,8 +197,8 @@ the 12 November 2026 releases and re-checked unchanged at the 22–27 November 2
   `mcp`) with no token needed; the live GUI has its agent chat instead.
 - **Craft Anything**: no loopback control channel — `craft-anything-cli` (12 named subcommands
   plus every engine tool id as a pass-through) and its stdio MCP server.
-- **All other apps** (LightCraft, VectorCraft, FigCraft, DesignCraft, DeckCraft, EffectCraft,
-  SoundCraft): loopback-only, unauthenticated — enable only while in use.
+- **All other apps** (LightCraft, DesignCraft, DeckCraft, EffectCraft, SoundCraft):
+  loopback-only, unauthenticated — enable only while in use.
 
 Send UTF-8 **without a BOM**: the control servers treat a BOM-prefixed first line as
 malformed JSON and close the connection. Windows PowerShell 5.1 pipes add a BOM — use raw

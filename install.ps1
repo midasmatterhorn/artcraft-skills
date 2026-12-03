@@ -1,6 +1,6 @@
 # Install the ArtCraft agent skills into an agent skills directory.
 # Usage: .\install.ps1 [-Force] [-Claude] [-OpenCode] [-Gemini] [-Antigravity]
-#   default target $HOME\.agents\skills\ — scanned natively by OpenAI Codex,
+#   default target $HOME\.agents\skills\ -- scanned natively by OpenAI Codex,
 #   ChatGPT desktop, ZCode, Devin, CommandCode, Gemini CLI on Windows; -Claude
 #   targets $HOME\.claude\skills\ for Claude Code; -OpenCode targets
 #   $HOME\.config\opencode\skills\ for OpenCode; -Gemini targets
@@ -22,7 +22,7 @@ foreach ($s in $skills) {
     if ($s -notmatch '^[a-z][a-z-]*$') { [Console]::Error.WriteLine("refusing bad skill name: $s"); exit 1 }
     $target = Join-Path $dest $s
     if ((Test-Path $target) -and -not $Force) {
-        Write-Host "skip  $s (already installed — use -Force to overwrite)"
+        Write-Host "skip  $s (already installed -- use -Force to overwrite)"
         $skipped++
     } else {
         Remove-Item -Recurse -Force -Path $target -ErrorAction SilentlyContinue

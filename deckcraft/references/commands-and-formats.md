@@ -1,47 +1,45 @@
 # DeckCraft — commands, shortcuts, control methods, MCP tools and file formats (agent reference)
 
-**Pin:** tag `v0.18.1`, commit `7cc73ab1895ed2e30c8afbcada20c70b9ea0a440` — the code shipped in
-DeckCraft 0.18.1. **Verified:** 2026-11-12 against a read-only clone at this tag; `v0.16.0`
-(`a3e2254d…`) was diffed for every set. All citations are repo-relative (`path` or `path:symbol`).
-Counts were re-parsed from the registries at this tag, not carried over. The v0.16.0→v0.18.1 delta
+**Pin:** tag `v0.20.0`, commit `99f845c691382f9d6e38d224cd19b617ac49096d` — the code shipped in
+DeckCraft 0.20.0. **Verified:** 2026-12-03 against a read-only clone at this tag; `v0.19.1`
+(`4a980c33…`) was diffed for every set. All citations are repo-relative (`path` or `path:symbol`).
+Counts were re-parsed from the registries at this tag, not carried over. The v0.19.1→v0.20.0 delta
 moves no id set: 329 engine commands, 57 shortcuts, 52 UI commands, 12 CLI subcommands, 25 control
 methods (+2 aliases), 25 MCP tools, 49 transitions, 107 animations, 8 themes, 11 layouts + `Custom`,
 183 shape presets, 28 chart types, 45/9/17 SmartArt, 6 starters, 70 icons and 40 warps are identical
-at both tags (see §"Where the counts come from"). What changed is architecture and behaviour: the
-`opus`, `ogg`, `isobmff` and `matroska` crates became craft-libs dependencies (workspace 24 → 20
-crates), the web build gained `window.deckcraft`, `shape.adjust`/`shape.quickStyle` reject an invalid
-index, `format.paragraph` validates its align name, `shape.lock` applies a group+child pair once,
-PPTX keeps body/group 3-D XML and unconnected SmartArt text, over-budget charts are kept verbatim,
-photo-album edit refuses to truncate, MCP batches are capped, and the UI caps live video decoders.
+at both tags (see §"Where the counts come from"). What changed is the UI framework runtime (craft-ui
+installed from `crates/ui-egui/src/framework.rs`), one craft-libs pin for every crate, text tab-stop
+behaviour, chart legend keys, hidden-media behaviour, and a correction: `.ppt`/`.pot`/`.pps` are
+imported, not unsupported.
 
 ---
 
-## Where the counts come from (v0.18.1)
+## Where the counts come from (v0.20.0)
 
 | Surface | Count | Extracted from |
 |---|---:|---|
 | Engine commands | **329** (234 ordinary + 57 `noundo` + 38 `query`) | `cmd!` literals in `crates/engine/src/cmd/*.rs`; ids diffed between tags: +0/−0 |
 | Engine shortcuts | **57** commands, 56 distinct strings | the shortcut argument of each `cmd!`; `Cmd+Shift+V` appears twice |
-| UI-only commands | **52** (15 with shortcuts) | `UI_COMMANDS` in `crates/ui-egui/src/lib.rs` |
-| CLI subcommands | **12** | `SUBCOMMANDS` in `apps/deckcraft-cli/src/help.rs` |
-| Control methods | **25** + aliases `ui.menu.invoke`, `command` | top-level arms of `match req.method.as_str()` in `crates/ui-egui/src/control.rs` |
-| MCP tools | **25** | `tool(` names in `crates/mcp/src/tools.rs` |
+| UI-only commands | **52** (15 with shortcuts) | `UI_COMMANDS` in `crates/ui-egui/src/lib.rs` (block byte-identical at both tags) |
+| CLI subcommands | **12** | `SUBCOMMANDS` in `apps/deckcraft-cli/src/help.rs` (unchanged file) |
+| Control methods | **25** + aliases `ui.menu.invoke`, `command` | top-level arms of `match req.method.as_str()` in `crates/ui-egui/src/control.rs` (unchanged file) |
+| MCP tools | **25** | `tool(` names in `crates/mcp/src/tools.rs` (unchanged file) |
 | Web page API | **6** functions | `PageApi` wiring in `apps/deckcraft-web/src/api.rs` (`request` plus `Methods::default()`) |
 | Transitions | **49** rows (48 + `none`) | `TRANSITIONS` in `crates/model/src/anim.rs` |
 | Animations | **107** (24 entrance, 17 emphasis, 23 exit, 40 path, 3 media) | `ANIMATIONS` in `crates/model/src/anim.rs` |
 | Themes / variants | **8** / 4 each | `builtin_themes`, `theme_variants` in `crates/model/src/theme.rs` |
 | Layouts | **11** + `Custom` | `LayoutType` in `crates/model/src/lib.rs` |
-| Shape presets | **183** in 9 categories | `CATALOG` in `crates/geom/src/preset/catalog.rs` |
+| Shape presets | **183** in 9 categories | `CATALOG` in craft-libs `8fa4db64…` `crates/drawingml/src/preset/catalog.rs`, re-exported by `crates/geom/src/lib.rs` |
 | Chart types | **28** (7 `chartEx` + `RegionMap`) | `ChartType` in `crates/model/src/chart.rs` |
 | SmartArt | **45** layouts, 9 styles, 17 colour sets | `LAYOUTS`/`STYLES`/`COLORS` in `crates/engine/src/cmd/smartart.rs` |
 | Starter decks | **6** | `starters()` in `crates/engine/src/templates.rs` |
 | Lucide icons | **70** (1.56.0) | `ICONS` in `crates/engine/src/icon_data.rs` |
-| Text warps | **40** | `CATALOG` in `crates/geom/src/warp.rs` |
+| Text warps | **40** | craft-libs `8fa4db64…` `crates/drawingml/src/warp.rs`, re-exported by `crates/geom/src/lib.rs` |
 | Pattern fills | **48** gallery tiles, 54 DrawingML names | `PATTERN_GALLERY`/`PATTERN_LABELS` in `crates/ui-egui/src/panels/fillui.rs` |
 | 3-D presets | 28 cameras offered (62 known), 12 bevels, 12 materials, 15 light rigs | `crates/engine/src/cmd/three_d.rs` |
 | Date/time field formats | **13** | `DATE_FORMATS` in `crates/engine/src/cmd/insert/text_fields.rs` |
 | UI languages | **1** (English only) | no `locales/`, no i18n crate or dependency |
-| Workspace crates | **20** (was 24) | `crates/` directories + `Cargo.toml` members |
+| Workspace crates | **15** | `crates/` directories + `Cargo.toml` members |
 
 ## Command families
 
@@ -102,7 +100,7 @@ Notes for agents:
 - Queries are safe in loops. `noundo` commands change the document but cannot be undone; a save
   discards the document's recovery entry (`crates/engine/src/cmd/file.rs::mark_saved`).
 - UI-only actions (views, panes, dialogs, palette, Quick Access Toolbar) live in `UI_COMMANDS`
-  (`crates/ui-egui/src/lib.rs:98`, 52 entries). They run through `engine.execute` in the desktop app
+  (`crates/ui-egui/src/lib.rs`, 52 entries). They run through `engine.execute` in the desktop app
   and are rejected headlessly (`crates/mcp/src/headless.rs`).
 - Parameter docs are the contract: `?` marks an optional key, a spaced ` | ` separates alternative
   key sets, and `→` starts the answer. Doc strings lag the code: `format.align` and `format.paragraph`
@@ -112,6 +110,9 @@ Notes for agents:
 - Photo albums: `insert.photoAlbum` takes at most **48 items**, **32 MiB a picture**, **64 MiB in
   all**; `insert.photoAlbumEdit` seeds within those limits and **refuses** an album too large for
   the editor rather than replacing it with a truncated copy (`crates/engine/src/cmd/insert/album.rs`).
+- Text layout: a tab stop past the right margin acts as one at the margin (left/right/centre/decimal),
+  and a hanging indent's indent position is the first line's implicit tab stop (LTR only)
+  (`crates/text/src/{breaking,layout}.rs`).
 
 ## Verified keyboard shortcuts
 
@@ -119,6 +120,10 @@ Sources: the engine registry's `shortcut` field matched by `shortcut_matches`
 (`crates/engine/src/keys.rs`); UI-only shortcuts in `UI_COMMANDS`; implicit keys in
 `Session::key`/`text_key`; slide-show keys in `crates/ui-egui/src/show.rs`. `Cmd` matches Command on
 macOS and Ctrl elsewhere; `Alt` matches Option/Alt. **57 engine commands carry a shortcut.**
+
+At this tag the craft-ui framework runtime also routes the window's Escape, Tab and clipboard events
+(`crates/ui-egui/src/framework.rs`); the document canvas keeps the edit chords, the clipboard and
+Tab-while-it-has-work through the app's own key routing.
 
 ### Engine registry shortcuts (57)
 
@@ -162,7 +167,8 @@ Cmd+Shift+P · `app.preferences` Cmd+, · `app.pasteSpecial` Cmd+Alt+V · `app.f
 - **Shape selected:** arrows nudge 6 pt (Alt 1 pt), Backspace/Delete = `edit.delete`, Enter/F2 =
   `text.edit`, Escape = `edit.deselect`, Tab cycles the selection.
 - **Nothing selected:** PageDown/Down/Right = `slide.next`; PageUp/Up/Left = `slide.previous`;
-  Home/End = first/last; Enter = `slide.new`; Tab cycles shapes.
+  Home/End = first/last; Enter = `slide.new`; Tab cycles shapes (and does nothing past the last one:
+  `tab_has_work`).
 - Freeform and Edit Points end on Enter/Escape; in Edit Points, dragging a point's handle with
   Shift, Ctrl/Cmd or Alt/Option sets its type (smooth, straight, corner) and Esc before the button is
   released cancels the drag with no undo step.
@@ -181,7 +187,8 @@ zoom. T pauses the presenter timer, R resets it. `[`/`]` change notes size.
 Start `deckcraft --control PORT` (or set `DECKCRAFT_CONTROL_PORT`). The server binds `127.0.0.1`
 only and speaks JSON lines: one request object per line, one reply per line
 (`apps/deckcraft/src/control_server.rs`; `crates/ui-egui/src/control.rs`). A line that is not a JSON
-object with a string `method` gets one error reply and the connection closes.
+object with a string `method` gets one error reply and the connection closes. There is no
+authentication.
 
 Limits (`Limits::default`, `control_server.rs`): 16 concurrent connections, **256 MiB** request line
 (`docs/control-protocol.md` still says 16 MiB — stale), 64 queued requests, 600 s idle, 30 s
@@ -249,10 +256,10 @@ the page gave up on is released so the app skips it if it has not started (`apps
 
 `deckcraft-cli mcp` serves MCP over stdio — headless by default, or with `--connect PORT`
 (`host:port` allowed); `--sample` opens the sample deck. Protocol revision **2025-06-18**, also
-accepting 2025-03-26 and 2024-11-05 (`crates/mcp/src/server.rs`). Resources:
-`deckcraft://document`, `deckcraft://commands`; no templates. A request frame is capped at 16 MiB
-(`crates/mcp/src/server.rs::MAX_FRAME_BYTES`), and a JSON-RPC batch at **1 000 messages / 64 MiB of
-replies** (`MAX_BATCH_ITEMS`, `MAX_BATCH_BYTES`).
+accepting 2025-03-26 and 2024-11-05 (craft-libs `craft-mcp-server`, re-exported by
+`crates/mcp/src/server.rs`). Resources: `deckcraft://document`, `deckcraft://commands`; no templates.
+A request frame is capped at 16 MiB (`crates/mcp/src/server.rs::MAX_FRAME_BYTES`), and a JSON-RPC
+batch at **1 000 messages / 64 MiB of replies** (`MAX_BATCH_ITEMS`, `MAX_BATCH_BYTES`).
 
 **25 tools** (`tool_definitions()`, `crates/mcp/src/tools.rs`). “RO” = `readOnlyHint`; “app” =
 connected mode only (`APP_ONLY`).
@@ -305,21 +312,24 @@ connected mode only (`APP_ONLY`).
 | Input | Recognised by | Notes |
 |---|---|---|
 | `.deckcraft` | zip whose stored `mimetype` is `application/vnd.storyteller.deckcraft+zip` (`crates/format/src/lib.rs`) | Native; legacy `.slidecraft` still read; unknown fields ignored; `chart-parts/<index>` hold retained chart payloads |
-| `.pptx` / `.potx` / `.ppsx` | OOXML zip (`crates/pptx/src/lib.rs::sniff`) | Read via `pptx::import_checked`, then repaired; unreadable slides reported as `lostSlides`; media lengths/sizes filled from headers |
+| `.pptx` / `.potx` / `.ppsx` | OOXML zip (`crates/pptx/src/lib.rs::sniff` → craft-libs `craft_pptx::sniff`) | Read via `pptx::import_report`, then repaired; unreadable slides reported as `lostSlides`; media lengths/sizes filled from headers |
+| `.ppt` / `.pot` / `.pps` (97–2003) | compound file with a `PowerPoint Document` stream (`crates/ppt/src/lib.rs::sniff`) | **Import only**; masters/title masters become masters/layouts, text and pictures convert; unreadable slides reported as `lostSlides`; encrypted and PowerPoint-95 files refused; there is no `.ppt` writer |
 | password-protected OOXML | `cfb::is_encrypted` | Refused with a clear message |
 | `.txt` / `.md` | by extension | Outline import; Markdown headings become slides (`crates/format/src/lib.rs`) |
 | `.rtf` (or any RTF body) | `deckcraft_format::rtf::sniff_rtf` | Outline import through `rtf_to_outline` (`crates/format/src/rtf.rs`) |
 | `.thmx` (theme), also `.pptx`/`.potx` | `design.browseTheme {path}` or `{name, data}` (`crates/engine/src/cmd/design.rs`) | Applies the theme; a `.pptx`/`.potx` also brings its master and layouts (`crates/pptx/src/lib.rs::import_theme`) |
 
 Native load budgets: **256 MiB for `presentation.json`**, 2 GiB per entry, 4 GiB total for media +
-chart sidecars, 100 000 items (`crates/format/src/lib.rs:27-34`), and the notes page size is clamped
-to the slide-size bounds. Every read needs a regular file of at most 2 GiB
-(`crates/engine/src/io.rs::read_file`).
+chart sidecars, 100 000 items (`crates/format/src/lib.rs`; craft-libs `crates/deckcraft-format/src/lib.rs`), and the notes page size is clamped to the slide-size bounds.
+Every read needs a regular file of at most 2 GiB (`crates/engine/src/io.rs::read_file`).
 
 PPTX import budgets that show up as behaviour: **1 000 000 points per chart**, **4 000 000 points
 and 256 MiB of chart decode per presentation**. A chart past those is kept as its original part
-(`Chart.verbatim`), shown empty, and written back whole (`crates/pptx/src/read/chart.rs`,
-`crates/pptx/src/write/chart.rs`).
+(`Chart.verbatim`), shown empty, and written back whole (`crates/pptx/src/convert.rs`;
+craft-libs `crates/pptx/src/read/chart.rs`, `crates/pptx/src/write/chart.rs`).
+
+A chart's category-axis number format and the 1904 date system are not carried into DeckCraft's
+model: `crates/pptx/src/convert.rs` sets `category_format: None` and `date_1904: false`.
 
 **Save** (`file.save {path?, format?: deckcraft|pptx}`, `file.saveAs`, `file.saveTemplate`;
 `crates/engine/src/cmd/file.rs`): the format comes from `format?`, else the path's extension
@@ -329,10 +339,11 @@ show), `outline|txt`, `rtf`, `pdf`, `gif`, **refuses `png`/`jpeg`/`jpg`** ("savi
 single image isn't supported; use file.export"), and falls back to the **native** format for anything
 else — so `file.save {path: "x.odp"}` still writes native zip bytes under that name. Use
 `file.export`/`--export`/`convert` for images. `file.save` without a path (and no stored path)
-returns `{"needsPath": true}` and writes nothing. A save canonicalizes the target (writes through
-symlinks), preserves the existing file's permissions, and uses a hidden
-`.deckcraft.<pid>.<n>.saving` sibling created exclusively in the target's directory, renamed over it
-and removed on failure (`crates/engine/src/io.rs::write_file`).
+returns `{"needsPath": true}` and writes nothing; an opened `.ppt` therefore has no stored writable
+path and asks for a new name. A save canonicalizes the target (writes through symlinks), preserves
+the existing file's permissions, and uses a hidden `.deckcraft.<pid>.<n>.saving` sibling created
+exclusively in the target's directory, renamed over it and removed on failure
+(`crates/engine/src/io.rs::write_file`).
 
 **Export** (`file.export`):
 
@@ -364,6 +375,7 @@ Read-back queries: `file.info`, `file.render {slide?, scale?, edit?, transparent
 - `render-transition FILE --slide N --t T[,T...] [--width PX] OUT.png`.
 - `convert IN OUT` — `.deckcraft`, `.pptx` (and `.potx`/`.ppsx`), `.pdf`, `.txt`/`.md`/`.rtf`,
   `.png`/`.jpg` (first slide only, via `file.export {slide:0}`), `.gif`; other extensions are refused.
+  An opened `.ppt` must be converted to `.pptx`/`.deckcraft` (no `.ppt` writer).
 - `run [--in FILE | --sample] [--cmd ID[=JSON] | --cmd-file FILE]... [--save OUT] [--export OUT
   [--export-params JSON]] [--print]` — commands in order; stops and saves nothing on the first
   failure; `--print` prints answers (not a printer flag). `--cmd-file` reads one command a line from
@@ -373,8 +385,8 @@ Read-back queries: `file.info`, `file.render {slide?, scale?, edit?, transparent
 - The CLI is a **separate signed/notarized zip**, not inside the `.app`
   (`packaging/macos/package.sh`); this machine has no `deckcraft-cli` on `PATH`. `Getting the CLI (the
   launcher installs the app, not the CLI)` in `SKILL.md` fetches
-  `deckcraft-cli-0.18.1-macos-universal.zip`, verifies it against `SHA256SUMS.txt` and installs it into
-  `~/.local/bin`.
+  `deckcraft-cli-0.20.0-macos-universal.zip` (91.8 MB; SHA-256 `bf4bbf5e…`), verifies it against
+  `SHA256SUMS.txt` and installs it into `~/.local/bin`.
 
 ## Slide show setup
 
@@ -385,14 +397,16 @@ showMediaControls?, from?, to?, custom?: name}` (`crates/engine/src/cmd/review.r
 - `browsed` runs the show **in a window** (`crates/ui-egui/src/show.rs::show_fills_screen`); it
   round-trips to and from PPTX `p:showPr`.
 - `kiosk` fills the screen and loops until Esc (`crates/anim/src/show.rs`).
-- `showMediaControls` round-trips through `p14:showMediaCtrls` (`crates/pptx/src/write.rs`,
-  `crates/pptx/src/read.rs`); the rest of the media playback options (#74) are still not written.
+- `showMediaControls` round-trips through `p14:showMediaCtrls` (craft-libs `crates/pptx/src/write.rs` and
+  craft-libs `crates/pptx/src/read.rs`); the rest of the media playback options (#74) are still not written.
 
 ## Desktop file hand-off (macOS)
 
-- `CFBundleDocumentTypes` declares DeckCraft Presentation (`.deckcraft`, `LSHandlerRank Owner`) and
-  PowerPoint Presentation/Template/Slide Show (`.pptx`/`.potx`/`.ppsx`, rank `Alternate`), with
-  content types and MIME types (`packaging/macos/Info.plist.in`; identical in the installed bundle).
+- `CFBundleDocumentTypes` declares DeckCraft Presentation (`.deckcraft`, `LSHandlerRank Owner`),
+  PowerPoint Presentation/Template/Slide Show (`.pptx`/`.potx`/`.ppsx`, rank `Alternate`), and
+  PowerPoint 97–2003 Presentation (`.ppt`/`.pot`/`.pps`, role `Viewer`, rank `Alternate` — import
+  only), with content types and MIME types (`packaging/macos/Info.plist.in`; identical in the
+  installed bundle).
 - `apps/deckcraft/src/apple_events.rs` registers `kAEOpenDocuments` and quit before the event loop,
   opens each path with `SlideApp::open_path`, and turns a quit request into a window close (so a
   dirty deck still gets the Save / Don’t Save / Cancel prompt).

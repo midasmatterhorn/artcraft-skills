@@ -1,3 +1,121 @@
+# 2026-12-03 — v0.20.1 -> v0.21.0
+
+Re-pinned from v0.20.1 (`a52bbdccbe15342f44e0de1906bf71a621e7a68f`) to **v0.21.0**
+(`8e700934fd37f74377b21d8625329ac517012e54`, published 2026-11-29). The installed
+`/Applications/SoundCraft.app` reports 0.21.0 and its binary prints
+`soundcraft 0.21.0 (macos aarch64)`; the bundle still holds only `SoundCraft`, no CLI.
+`git diff v0.20.1..HEAD --stat` = **420 files changed, +45,132/−22,617**.
+
+## Counts (old -> new, with what changed)
+
+- **Engine commands 483 -> 485 production (published as 484).** The old 484 included `test.panic_probe`, which is
+  declared in a `#[cfg(test)] mod panic_probe` inside `crates/engine/src/cmd.rs` and never exists
+  in a release registry. Correct v0.20.1 production was **483**; the live 0.21.0 CLI reports
+  **485**. Delta: **+2**, `file.preview_aaf` and `file.import_aaf` (new `crates/engine/src/cmd/aaf.rs`,
+  33 production modules). The static 486 figure is 485 production + the test-only probe.
+- **UI commands 70 -> 73.** Added `window.import_aaf`, `ui.language`, `ui.sends_default`
+  (`crates/ui-egui/src/menus.rs`). A running app therefore reports **558** ids
+  (485 + 73), not the previously published 554; the old figure over-counted the test probe by one.
+- **Control methods 17 -> 18 (+2 aliases).** Added `audio.health` (`{reset?}` returns callbacks,
+  xruns, late callbacks, worst load, device and buffer state). The control server now closes a
+  connection after a line that is not a JSON request object with a string `method`
+  (`apps/soundcraft/src/control_server.rs`). There is still no authentication; loopback only,
+  16 connections.
+- **MCP 17 tools + 2 resources — unchanged**, protocol still `2025-06-18` (accepts
+  `2025-03-26`/`2024-11-05`), batch cap 1000. The server plumbing now comes from shared
+  `craft-mcp-server`; the tool/resource set was verified live with an `initialize` /
+  `tools/list` / `resources/list` exchange.
+- **CLI 10 subcommands — unchanged.** No subcommand or flag was added; clap now propagates
+  `--version` to subcommands. `soundcraft-cli app` now treats `ui.scroll`, `ui.zoom` and
+  `audio.health` as control methods, fixing the earlier misrouting caveat.
+- **Built-in plug-ins 30 -> 31** (27 processors -> 28 + 3 instruments): Frequency Shifter
+  (`freq_shifter`, `crates/dsp/src/plugins/freq_shifter.rs`). Live `plugins`/`engine.plugins`
+  both return 31.
+- **UI languages 1 -> 5**: `en`, `pt-BR`, `fr`, `es`, `zh-Hans`
+  (`crates/ui-egui/src/localization.rs`; catalogs under `crates/ui-egui/locales/`). fr is partial
+  (~62 %); pt-BR/es/zh-Hans cover fixed strings; Spanish terminology is native-reviewed, the other
+  catalogs are not; no RTL.
+- **Workspace library crates 13 -> 14**: new `crates/interchange`. `crates/model` and
+  `crates/time` are now compatibility facades over `craft-scraft-format` / `craft-time`, and
+  `crates/midi` re-exports `craft-midi`.
+- **Craft-libs pins unified** at `8fa4db64a9bb943520259ea95331a303ba788f21` for all 19
+  dependencies (previously `75895c…` for audio/media and `6e03f65…` for docpath/ui/update).
+  The egui fork moved `6d518fc7…` -> `b9770908e0f304896f9658d239a7b29cf8af1564`; workspace
+  `rust-version` 1.90 -> 1.95.
+- **Unchanged counts:** 34 channel formats, 512 catalog leaves, 397/512 engine parity (77.5 %),
+  7 AudioSuite legacy non-plug-in names, 7 write extension aliases, `FORMAT_VERSION = 1`,
+  `MAX_BATCH_CALLS = 1000`, `MAX_SESSION_BYTES = 256 MiB`, `MAX_RATE_EXPANSION = 128`,
+  `MAX_IMPORT_SAMPLES = 1 << 30`, `BUNDLE_LIMITS` 10,000 / 1 GiB, 4-hour bounce cap.
+
+## Automation, formats and features
+
+- **AAF import (new).** `file.preview_aaf` returns a read-only plan; `file.import_aaf` consumes
+  that plan plus `selected` track indices and builds new tracks. Strict subset: external
+  mono/stereo PCM WAV, editable clips/handles, relink and timecode mapping; `media` only `copy`;
+  absolute/relative mapping; media must be a real file directly inside `media_dir`; importing into
+  a non-empty session requires the same sample rate. No gain/fades/transitions/embedded essence/
+  split channels/mixed rates, and **no AAF/OMF/`.ptx` export**. New `crates/interchange` plus
+  `craft-aaf`/`cfb`.
+- **MIDI input (new).** Keyboards/pads play record-armed or monitored MIDI/instrument tracks and
+  are recorded into MIDI clips; per-track `track.input` accepts `MIDI:<channel>:<device>` (`*` for
+  any), `setup.midi_input_filter` filters recorded message kinds, and `ui.inspect` reports
+  `midi_inputs`/`midi_events`/`midi_events_dropped`. `midir` (ALSA/CoreMIDI/WinMM) backs it.
+  Played/recorded on Linux only; macOS/Windows build but are untested with hardware. Still no MIDI
+  output, clock, thru, or loop/merge MIDI recording.
+- **Send automation (new).** Bus-send pan (mono-to-stereo) and stepped ordinary-bus mute are read
+  during the mix (`crates/mix/src/send_automation.rs`, `docs/send-automation.md`). A soloed VCA now
+  solos its members. `mix.pan` requires `index` on stereo; `mix.volume` returns per-track dB and a
+  `clamped` flag; `ui.sends_default` chooses the level a new send starts at.
+- **Plug-in hosting.** VST3 editors now open on Linux/X11 (with `IRunLoop`), joining macOS and
+  Windows; embedded CLAP editors are Windows and Linux/X11 only; AU editors remain absent. The
+  macOS hardened-runtime entitlements `disable-library-validation` and
+  `allow-unsigned-executable-memory` now ship in `packaging/macos/entitlements.plist` and are
+  applied to the app and CLI by `package.sh`, removing the previous VST3 block (runtime check on a
+  signed build still pending). VST3 scanning gained the standard system/user paths.
+- **Session/video/session plumbing moved to craft-libs.** `.scraft` JSON, validation and `.scraftz`
+  bundles now live in `craft-scraft-format` (still `format_version` 1, duplicate-field refusal and
+  256 MiB cap); `.scraftz` remains browser-only. H.264/ProRes come from `craft-video`, MJPEG from
+  `craft_video::mjpeg`, and MIDI files from `craft-midi`. Container/codec support is unchanged:
+  H.264, ProRes and Motion JPEG decode; HEVC/AV1/DNx do not; no video export.
+- **Recording.** Audio takes still stream to WAV on disk, but a take that fills one file continues
+  in `<name>-2.wav`, `-3.wav`, … and the parts are placed as one take; the header is rewritten
+  every second. MIDI record passes build a clip on stop with a 1,048,576-event cap.
+- **Web build.** `window.soundcraft` exposes `request`, `execute`, `commands`, `docInspect`,
+  `uiInspect` and `screenshot` over the same control requests, with a 64-call queue; no TCP and no
+  filesystem, and sessions save as `.scraftz`.
+- **Preferences.** Still nine pages, now four wired controls (Theme, Reduce Visual Effects, Levels
+  of Undo, Sends Default); Language is in the separate Appearance window. Five catalog placeholders
+  are unchanged.
+- **Shortcuts.** Delete/Backspace now clears the selection in the Edit/separate Mix window when no
+  text field has focus; `Shift+A` bypasses a track's inserts; `Cmd+Alt+L` still collides with
+  `edit.move_selection_left`. `event.quantize` accepts `1/4t`; `markers.add` validates `kind`.
+
+## Carried forward unchanged (re-verified)
+
+- Defensive exports: hard-link refusal, exclusive part files, occupied-name skipping for Export
+  Clips, and symlink rules in `write_file`.
+- The 128-fold import growth guard and ~4 GiB f32 sample cap; locked clips kept whole through
+  Separate/Trim/range edits and split first by Event Time operations.
+- Per-sample track/master volume automation (with trim/VCA), insert-parameter automation still
+  per block.
+- `.scraft` 256 MiB cap, ten numbered `Backups/`, atomic save, `.scgrp` path confinement.
+- 4-hour bounce cap, BWF `bext` TimeReference on WAV bounces/stems, seven write aliases.
+- 34 channel formats, 512 catalog leaves, 397/512 parity, 17 MCP tools + 2 resources, 10 CLI
+  subcommands, 7 AudioSuite legacy process names.
+- Five placeholder menu leaves and the shortcut collision; docs still lag the code in the places
+  listed in `SKILL.md`.
+
+## Method
+
+- `git rev-parse HEAD` = `8e700934fd37f74377b21d8625329ac517012e54`; `git diff v0.20.1..HEAD --stat`
+  = 420 files, +45,132/−22,617. The clone is shallow, so no commit count is claimed.
+- Counts were re-derived from the code and, for the engine/plugin/MCP surfaces, observed live with
+  the 0.21.0 release CLI: 485 `commands --json` entries, 31 `plugins` lines, and a 17-tool /
+  2-resource / 2025-06-18 MCP handshake. The full engine id-literal set was diffed against the
+  v0.20.1 tree; the two AAF ids are the only additions.
+- The installed bundle was read only through `--version` and `Info.plist`; `--help`/`--version`
+  were run; the GUI was never launched. No build, test run or commit was made.
+
 # SoundCraft — round 2026-11-12 changes
 
 ## 2026-11-28b — description trim (issue #3)

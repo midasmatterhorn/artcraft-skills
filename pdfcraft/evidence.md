@@ -1,150 +1,140 @@
-# PdfCraft — evidence ledger (tag v0.22.0)
+# PdfCraft — evidence ledger (tag v0.23.2)
 
-Audit basis: this checkout is tag **`v0.22.0`**, commit **`ac140f809d554981a5276d748e6193fcf4d4bdfa`** ("Merge pull request #8111 … release-0.22.0-signing-keychain", 2026-11-22); inspection **2026-11-28**. `git rev-parse HEAD` in the pinned checkout matches. The installed bundle prints `pdfcraft 0.22.0`; the GUI was never launched.
+Audit basis: this checkout is tag **`v0.23.2`**, commit **`1955e5635f37405e001a086eb00f06762d3296a7`** ("Merge pull request #8927 from storytold/hotfix/pdfcraft-0.23.2-candidate", released 2026-12-02); inspection **2026-12-03**. `git rev-parse HEAD` and `git describe --tags` in the pinned checkout match. The installed bundle reports 0.23.2 and its binary prints `pdfcraft 0.23.2`; the GUI was never launched.
 
-v0.19.0 → v0.21.1 delta (measured, not quoted from notes): **872 files** changed (`git diff --shortstat v0.19.0..HEAD`, +165 335 / −11 319). The round's compare API reports 1 957 commits and caps its file list at 300; the clone's tag diff is the file count used here. Automation **+13 tools, none removed**; **+7 registry command ids, none removed**; control methods 17 = 17; `apps/pdfcraft-cli/src/main.rs` zero diff. New surfaces: prepress (hairlines, colour conversion, printer marks, driver papers), find/replace inside paragraphs, grouped-text preparation, cross-document object copy/paste, Office import through LibreOffice, split view, initial-view chrome hiding, portfolio presentation, full-screen transitions, custom-stamp line, comment pop-ups, field focus/pointer scripts, redaction regex, optimizer discards, XFA milestone 12, accessibility layout-table conversion, and a web `window.pdfcraft` API.
+## Round 2026-12-03 (refresh)
 
-## Round 2026-11-28 (refresh)
-
-- Re-pinned v0.21.1 (`b503b2e…`) -> **v0.22.0** (`ac140f80…`, release 2026-11-22); installed
-  `pdfcraft 0.22.0`.
-- Code diff `v0.21.1..HEAD`: **695 files, +29,382 / −110,704**; the deletions are the codecs, zip
-  writer, XFA XML and export packaging that moved to craft-libs (craft-libs pin fractioned
-  `787a7a0f…` -> eleven revs; `craft-i18n.rev` `575cfdef…` -> `866aff71…`).
-- Counts re-measured at the new tag (methods unchanged): tools **208 -> 216** (+`doc_rename`,
-  `js_advance`, `js_page`, `link_run_javascript`, `page_template_set_hidden`, `page_template_spawn`,
-  `page_templates`, `print_color_profiles`; none removed); registry commands **221** (zero diff);
-  control methods **17** (unchanged); CLI subcommands **14 + check-one** (zero diff);
-  CONVERTIBLE **13**, OFFICE_EXTENSIONS **28**, redaction patterns **6**, papers **23**,
-  catalogue **152** entries / 23 groups / 29 sections — all unchanged.
-- Feature citations verified: print colour management (`print_color_profiles`, `doc_print`
-  `color_profile`), heading auto-tag by size/weight (`crates/a11y/src/autotag.rs`), LaTeX animate
-  playback (`crates/js/src/{ocg,model,globals}.rs`), arrow-key comment moves
-  (`crates/ui-egui/src/tools/comments/input.rs`).
-- `references/automation-tools.md` regenerated from `tools()` at v0.22.0 (216 rows; existing rows
-  byte-identical apart from renumbering).
-- CLI asset re-measured: `pdfcraft-cli-0.22.0-macos-universal.zip`, `content-length: 101977216`
-  (102.0 MB), `SHA256SUMS.txt` line `d9b8a880…`.
+- Re-pinned v0.22.0 (`ac140f80…`) -> **v0.23.2** (`1955e563…`, release 2026-12-02); installed
+  `pdfcraft 0.23.2`.
+- Code diff `v0.22.0..HEAD`: **751 files, +95,648 / −105,409**.
+- Counts re-measured at the new tag: tools **216 -> 217** (+`bookmark_suggest`, none removed);
+  registry commands **221 -> 235** (+14, none removed: `optimize.audit`, `view.first_page`,
+  `view.last_page`, `view.next_page`, `view.previous_page`, `view.rotate.cw`, `view.rotate.ccw`,
+  `view.rulers`, `view.full_screen_with_menu_bar`, `view.zoom.in`, `view.zoom.out`,
+  `view.zoom.page_level`, `view.zoom.actual_size`, `view.zoom.fit_width`); CLI flags **34 -> 36**
+  (`--control-token`, `--control-token-file`); launch keys **62** (60 at v0.22.0 by the same
+  recipe — the previous edition's 58 was a narrower count); catalogue planned entries **21 -> 20**
+  ("Audit space usage" is Ready); everything else unchanged (152 entries / 23 groups / 29 sections,
+  control 25 names/families, CLI 14 + `check-one`, CONVERTIBLE 13, OFFICE 28, papers 23,
+  redaction 6, form data 8 -> 6, page images 3).
+- Control channel re-plumbed: `--control PORT` + `--control-token`/`--control-token-file` instead of
+  `--control FILE`; input/dialog/pick/window/screenshot methods moved into craft-libs; `ui.drag`
+  removed.
+- `references/automation-tools.md` regenerated from `tools()` at v0.23.2 (217 rows).
+- CLI asset re-measured: `pdfcraft-cli-0.23.2-macos-universal.zip`, 103,536,584 bytes (98.7 MB),
+  SHA-256 `f071830bfe1db6511787296131abba08a6ba450a1871da2c10fe7b6377141bf4`.
 
 ## 1. Capability claims → evidence → tier
 
 | # | Claim | Evidence (repo-relative) | Tier |
 |---|---|---|---|
-| 1 | 208 automation tools (+13 at v0.21.1, none removed) | `crates/automation/src/tools.rs` — 208 top-level `t(` declarations (195 at v0.19.0); additions `accessibility_layout_table_to_blocks`, `attachment_edit`, `comment_popup`, `doc_convert_colours`, `doc_fix_hairlines`, `doc_printer_marks`, `form_focus`, `js_event`, `object_copy`, `object_paste`, `printer_papers`, `text_prepare`, `text_replace` | implemented |
-| 2 | 221 registry command ids (+7) | `crates/engine/src/commands.rs:167` `COMMANDS` — 221 `c("id")` (214 at v0.19.0); additions `edit.replace`, `prepress.convert_colors`, `prepress.hairlines`, `prepress.marks`, `prepress.marks.remove`, `view.split`, `view.toggle_interface` | implemented |
-| 3 | 17 UI control methods, including `ui.panel` (not `ui.dock`) | `crates/ui-egui/src/control/requests.rs` — identical set at both tags: state/commands/command/set/open/inspect/click/focus/resize/quit/drag/move/type/key/screenshot/panel/dock.reset | implemented; previous skill's `ui.dock` was wrong |
-| 4 | CLI 14 documented subcommands + internal `check-one`; 34 `--flag` names | `apps/pdfcraft-cli/src/main.rs` match arms; `--flag` strings across `apps/pdfcraft-cli/src/*.rs`; zero diff between tags | implemented |
-| 5 | 58 launch view/preference keys | top-level match arms of `PdfCraftApp::set_option`, `crates/ui-egui/src/app/control.rs` | implemented; previous skill said 46 |
-| 6 | 104 tools carry a command id, covering 77 distinct ids (75 registry ids) | `.cmd("…")` in `crates/automation/src/tools.rs`; intersection with `COMMANDS`; `edit.undo`/`edit.redo` are not registry entries. 99 / 73 at v0.19.0 | implemented |
-| 7 | 146 of 221 commands have no headless tool | `COMMANDS` minus the 75 mapped ids | measured |
-| 8 | Catalogue: 152 entries in 23 groups, 29 sections; 21 planned entries (24 at v0.19.0), 5 planned groups | `crates/engine/src/catalog.rs:75` `TOOL_GROUPS` — 149 `item(` + 3 `menu_item(`; 23 `ToolGroup {`; 29 `ToolSection {`; the three prepress entries moved from Planned to Ready | implemented; previous skill's 150/24/30 was off by one on each |
-| 9 | 13 convertible input extensions, unchanged | `CONVERTIBLE`, `crates/create/src/lib.rs:779` — images plus `txt`/`text` | implemented |
-| 10 | 28 Office import extensions through LibreOffice | `OFFICE_EXTENSIONS`, `crates/create/src/office.rs` — doc/docx/docm/dot/dotx/dotm/odt/ott/rtf, xls/xlsx/xlsm/xlt/xltx/xltm/ods/ots, ppt/pptx/pptm/pot/potx/potm/pps/ppsx/ppsm/odp/otp | implemented (desktop only) |
-| 11 | Office import paths differ | File ▸ Open converts in a background worker (`crates/ui-egui/src/platform/open_worker.rs:224`); `doc_combine`/`doc_create_multiple` convert (`crates/automation/src/assemble.rs`, `crates/engine/src/session/files.rs`); `doc_open` opens PDF only (`crates/automation/src/documents.rs:106`); GUI Combine/Insert/Create Multiple refuse on the frame thread (`crates/ui-egui/src/workflows/combine_ui/parts.rs:42`, `crates/ui-egui/src/workflows/create_multiple_ui.rs:46`, `crates/ui-egui/src/workflows/files.rs:669`) | implemented / **partial by path** |
-| 12 | `doc_create` text uses Inter for Latin/Greek/Cyrillic outside WinAnsi | `crates/automation/src/tools.rs` `doc_create`; `crates/create/src/text_font.rs`; other scripts refused | implemented; previous "WinAnsi only" was too strict |
-| 13 | 23 print paper presets (was 21) | `PAPERS`, `crates/print/src/settings.rs:233`; driver names via `printer_papers` (`crates/automation/src/tools.rs`) | implemented |
-| 14 | 20 `comment_add` types (previous prose said 19) | `crates/automation/src/tools.rs` `comment_add` `type` enum | implemented |
-| 15 | 6 redaction patterns plus a custom regex with checksum validators | `PATTERNS`, `crates/redact/src/patterns.rs:17`; `regex`/`validate` in `redact_mark`, `crates/automation/src/tools.rs`; `crates/redact/src/user_regex.rs` | implemented |
-| 16 | Office export: 5 kinds / 7 extensions, unchanged | `OfficeFormat::from_extension`, `crates/engine/src/compare.rs:180` — docx, pptx, html/htm, rtf, md/markdown | implemented, **partial/lossy** |
-| 17 | Form-data: 8 extensions → 6 formats, unchanged | `Format::from_extension`, `crates/xfdf/src/lib.rs:75` — xfdf, fdf, xml, xdp, csv, txt/tab/tsv | implemented |
-| 18 | Page-image export: 3 formats, unchanged | `ImageFormat`, `crates/engine/src/export.rs:362` — png, jpeg, tiff | implemented |
-| 19 | MCP compact 17 entries; 4 resource templates + 2 list resources; 16 MiB line cap | `COMPACT_CORE_TOOLS`, `crates/automation/src/mcp.rs:45` (15 core) + `tool_search` + `tool_call`; `resource_templates()` (4) and `resource_list()` (2); `MAX_LINE_BYTES` 16 MiB | implemented |
-| 20 | Split view and initial-view chrome hiding | `view.split` / `crates/ui-egui/src/panes.rs`; `view.toggle_interface` / `crates/ui-egui/src/viewer_prefs.rs` (`HideToolbar`, `HideMenubar`, `HideWindowUI`, ISO 32000-2 Table 147) | implemented |
-| 21 | Portfolio: file list and `/D` document first; `doc_info` reports both | `crates/ui-egui/src/app/files.rs:564-587`; `crates/render/src/inspect/model.rs:817`; `crates/automation/src/json.rs:351` | implemented; no tool extracts an attachment |
-| 22 | 3D: PRC renders from named/orbit views; U3D still cannot draw | `model_render` in `crates/automation/src/tools.rs`; `crates/prc-render/src/nav/{mod,orbit,axes}.rs` | implemented / **partial** (U3D) |
-| 23 | Text replace inside paragraphs and preparation of grouped text | `text_replace` (`crates/engine/src/find_replace.rs`) and `text_prepare` (`crates/automation/src/tools.rs`); command `edit.replace` | implemented; partial coverage (see skips) |
-| 24 | Copy/paste page objects within or between documents | `object_copy` / `object_paste`; `crates/engine/src/rich_copy.rs`, `crates/engine/src/object_clip.rs` | implemented |
-| 25 | Prepress: fix hairlines, convert colours, printer marks, driver papers | `crates/edit/src/hairlines.rs`, `crates/edit/src/convert_colours.rs`, `crates/edit/src/printer_marks.rs`; commands `prepress.*`; `printer_papers` | implemented / **partial** (no ICC, output intent or separations) |
-| 26 | Document actions: Open, WillSave and WillPrint run | `crates/engine/src/js.rs:819` `DocumentScriptEvent`; call sites `crates/ui-egui/src/editing/save.rs:131`, `workflows/print_ui.rs:639`, `engine/src/js.rs:1095` `run_open_scripts` | implemented; other triggers absent |
-| 27 | Accessibility: 32 rules in 7 categories; layout table → blocks tool | `crates/a11y/src/lib.rs:3,77`; `accessibility_layout_table_to_blocks`, `crates/a11y/src/layout_table.rs` | implemented |
-| 28 | XFA milestone 12: prototypes, traversal, linked images, table rows, master-page fields, template properties | `crates/xfa/src/{proto,traverse,linked_images}.rs`; `crates/js/src/xfa/props.rs`; `xfa_to_static` | implemented / **partial** (full XFA still incomplete) |
-| 29 | No Preflight panel; PDF/A only 2b/3b and structural | `crates/preflight/src/lib.rs:41` `Level::{A2b,A3b}`; catalogue's Preflight is `Planned("M11")` (`crates/engine/src/catalog.rs:411`) | not implemented / partial |
-| 30 | Headless OCR is English-only | `crates/ocr/src/ocrs.rs:32` `LANGUAGES = [("en", "English")]`; tool `language` enum built from it; Tesseract allow-list in `crates/ocr/src/tesseract.rs` is not exposed | implemented with limit |
-| 31 | Attachments are one-way; `content_copy` is added content only | `attachment_add`/`attachment_delete`/`attachment_edit`; no extract tool; `content_copy` vs `object_copy` in `crates/automation/src/tools.rs` | implemented with limits |
-| 32 | Web: in-page `window.pdfcraft` API with `?control`; OCR in Web Workers | `apps/pdfcraft-web/src/api.rs`; `apps/pdfcraft-ocr-worker/src/main.rs`; `apps/pdfcraft-web/index.html` | implemented / **partial web build** |
+| 1 | 217 automation tools (+1 at v0.23.2, none removed) | `crates/automation/src/tools.rs` — 217 top-level `t(` declarations, all names unique (216 at v0.22.0); addition `bookmark_suggest` | implemented |
+| 2 | 235 registry command ids (+14, none removed) | `crates/engine/src/commands.rs` — 235 `c("id")` (221 at v0.22.0); additions listed in the round section | implemented |
+| 3 | Bookmark suggestion from structure or layout, bounded, changes nothing | `bookmark_suggest` in `crates/automation/src/tools.rs` (`.ro()`, reads 5000 pages / 10000 headings); dispatch in `crates/automation/src/dispatch.rs`; test `crates/automation/tests/it/suggest_outline.rs` | implemented |
+| 4 | UI control channel is 25 method names/families, 12 app + 13 framework; `ui.drag` gone | `crates/ui-egui/src/control.rs` (module doc + `answer`); `crates/ui-egui/src/control/requests.rs` (method match and the error string listing the full set); `crates/ui-egui/src/panels/side_panels.rs` `dock_method` | implemented; transport internals now in craft-libs |
+| 5 | Control channel is `--control PORT` + `--control-token(-file)` / `PDFCRAFT_CONTROL_*`, loopback only, refuses a port without a token | `apps/pdfcraft/src/main.rs` `USAGE` and `control_options`; `apps/pdfcraft-cli/src/ui.rs` (`client_token`, 127.0.0.1, `--out` decodes the PNG) | implemented |
+| 6 | CLI 14 documented subcommands + internal `check-one`; 36 `--flag` names | `apps/pdfcraft-cli/src/main.rs` match arms + `USAGE`; flags over `apps/pdfcraft-cli/src/*.rs` (`--control-token`, `--control-token-file` new) | implemented |
+| 7 | 62 launch view/preference keys | tuple arms `("key", …)` of `PdfCraftApp::set_option`, `crates/ui-egui/src/app/control.rs` (60 at v0.22.0 by the same regex) | implemented |
+| 8 | 104 tools carry a command id, 77 distinct ids, 75 in the registry; 160 of 235 commands have no tool | `.cmd("…")` in `crates/automation/src/tools.rs` intersected with `COMMANDS`; `edit.undo`/`edit.redo` are tool-only names | measured |
+| 9 | 57 read-only and 32 destructive tools (v0.22.0: 56 / 32) | `.ro()` / `.destructive()` inside each top-level tool block; no overlap. The previous edition's 54 / 30 was an undercount with a different pattern | implemented; prior count corrected |
+| 10 | Catalogue: 152 entries (149 `item(` + 3 `menu_item(`) in 23 groups / 29 sections; 20 planned entries + 5 planned groups | `crates/engine/src/catalog.rs` `TOOL_GROUPS`; "Audit space usage" moved `Planned("M11")` -> `Ready` | implemented |
+| 11 | 13 convertible input extensions, 28 Office import extensions, 5/7 Office export extensions, 8 -> 6 form-data extensions | `CONVERTIBLE` `crates/create/src/lib.rs`; `OFFICE_EXTENSIONS` `crates/create/src/office.rs`; `OfficeFormat::from_extension` `crates/engine/src/compare.rs`; `Format::from_extension` `crates/xfdf/src/lib.rs` | implemented / partial (Office import and export) |
+| 12 | Print: 23 paper presets; `doc_print` `marks`/`marks_weight`; caller `media` replaced by the laid-out paper | `PAPERS` `crates/print/src/settings.rs`; `printer_marks()` and `spool_job` in `crates/automation/src/printing.rs`; schema in `crates/automation/src/tools.rs` | implemented |
+| 13 | Space Audit measures bytes per content kind; headless `doc_audit_space`, UI `optimize.audit`, catalogue Ready | `crates/optimize/src/audit.rs`; `doc_audit_space` `crates/automation/src/tools.rs`; `c("optimize.audit", …)` `crates/engine/src/commands.rs`; catalogue entry Ready | implemented |
+| 14 | Rulers and page/zoom/full-screen view commands with shortcuts; F11 full screen with menu bar is not bound on macOS | `crates/engine/src/commands.rs` (`view.rulers` ⌘R, `view.zoom.*`, `view.first_page` etc., `CommandSpec { shortcut_on_mac: false, .. }` for `view.full_screen_with_menu_bar`); `rulers` key in `crates/ui-egui/src/app/control.rs` | implemented |
+| 15 | Interface size presets are 14 values 75–300 %, including 110 and 115 | `PRESETS`, `crates/ui-egui/src/platform/ui_scale.rs`; `ui-scale` in `crates/ui-egui/src/app/control.rs` | implemented |
+| 16 | Accessibility auto-tag marks repeating top/bottom text as running header/footer artefacts (reply lists up to 200) | `accessibility_autotag_apply`, `crates/automation/src/a11y.rs` (`MAX_RUNNING_LISTED`, `running_text`, `running_count`) | implemented |
+| 17 | Form editing: in-place text session with IME, date calendar, choice drop-down; date years 00–49 read as 20xx | `crates/ui-egui/src/tools/forms_ui/{editor,calendar,choice_list}.rs`; `parse_date_split` `crates/forms/src/af/format.rs` | implemented |
+| 18 | `insert_file_pages` merges catalog attachments with duplicate keys renamed | `crates/organize/src/import.rs`; `crates/organize/src/import/carry.rs` | implemented |
+| 19 | `doc_open` reports form-script errors on open in `warnings`; saves that cannot replace the file in place keep the edit and point at Save As | `crates/automation/src/documents.rs` (`take_js_errors`, the `write` wrapper) | implemented |
+| 20 | Add Text places Greek/Cyrillic through the bundled Inter faces | `crates/fonts/src/craft.rs` (LATN face, Inter Regular/SemiBold), `assets/fonts/Inter-Regular.ttf`; `crates/create/src/text_font.rs` | implemented |
+| 21 | MCP: same 217 tools; `--compact` = 15 core + `tool_search` + `tool_call`; 4 resource templates + 2 list resources; 16 MiB line cap | `crates/automation/src/mcp.rs` (`COMPACT_CORE_TOOLS`, `resource_templates`, `resource_list`, `MAX_LINE_BYTES`) | implemented |
+| 22 | 6 redaction patterns plus custom regex with luhn/mod97/iban validation | `PATTERNS` `crates/redact/src/patterns.rs`; `crates/redact/src/user_regex.rs`; `redact_mark` schema `crates/automation/src/tools.rs` | implemented |
+| 23 | 32 accessibility rules in 7 categories | `crates/a11y/src/lib.rs` (`Rule::ALL: [Rule; 32]`) | implemented |
+| 24 | Headless OCR is English-only | `LANGUAGES = [("en", "English")]` `crates/ocr/src/ocrs.rs`; the tool's `language` enum is built from it; `crates/ocr/src/tesseract.rs` codes are not exposed | implemented with limit |
+| 25 | Prepress exists but is not Preflight: hairlines, device-space colour conversion, printer marks; no ICC/output intent/separations | `crates/edit/src/{hairlines,convert_colours,printer_marks}.rs`; `docs/gaps.md` gap 9 | implemented / **partial** |
+| 26 | Web build: `window.pdfcraft` over the control channel with `?control`; OCR in Web Workers; no `ui.open`, no dock methods | `apps/pdfcraft-web/src/api.rs`; `apps/pdfcraft-ocr-worker/src/main.rs`; `open`/`dock_method` wasm stubs in `crates/ui-egui/src/control/host.rs` and `crates/ui-egui/src/panels/side_panels.rs` | implemented / **partial web build** |
+| 27 | Craft-libs consolidated to one rev behind the `craft` facade; craft-nightly on its own rev | `Cargo.toml` workspace dependencies (`craft`, all `craft-*` at `9888a585…`; `craft-nightly` at `8945bdb0…`) | implemented (build metadata) |
 
-## 2. Headline counts: v0.19.0 → v0.21.1
+## 2. Headline counts: recipes (all read-only)
 
-| Surface | v0.19.0 (measured) | v0.21.1 (measured) | Change |
-|---|---:|---:|---|
-| Automation tools | 195 | **208** | +13, none removed |
-| Registry commands | 214 | **221** | +7, none removed |
-| Tools with a command id (distinct ids / registry ids) | 99 (73 / 71) | **104 (77 / 75)** | +5 tools, +4 ids |
-| Read-only / destructive tools | 53 / 30 | **54 / 30** | +1 read-only |
-| Commands with no tool | 143 | **146** | +3 after additions |
-| UI control methods | 17 | **17** | unchanged at v0.21.1 |
-| CLI subcommands | 14 + `check-one` | **14 + `check-one`** | unchanged at v0.21.1 |
-| CLI `--flag` names | 34 | **34** | unchanged at v0.21.1 |
-| Launch view keys | 58 | **58** | unchanged at v0.21.1 |
-| All-tools catalogue | 152 / 23 groups / 29 sections | **152 / 23 / 29** | unchanged totals; planned entries 24 → 21 |
-| Convertible input extensions | 13 | **13** | unchanged at v0.21.1 |
-| Office import extensions | — (absent) | **28** | new at v0.21.1 |
-| Office export | 5 kinds / 7 ext | **5 kinds / 7 ext** | unchanged at v0.21.1 |
-| Form-data extensions → formats | 8 → 6 | **8 → 6** | unchanged at v0.21.1 |
-| Redaction patterns | 6 | **6** (+ custom regex) | unchanged at v0.21.1 |
-| Page-image export formats | 3 | **3** | unchanged at v0.21.1 |
-| Print paper presets | 21 | **23** | +2 |
-| Comment types | 20 | **20** | unchanged at v0.21.1 |
-| MCP compact entries / resources | 17 / 4 templates + 2 | **17 / 4 + 2** | unchanged at v0.21.1 |
-| Interface languages | not measurable | **not measurable** | catalogs live in the `craft-i18n` pin |
+```sh
+# tools: 217 at HEAD, 216 at v0.22.0 (unique names)
+python3 -c 'import re,subprocess; s=subprocess.run(["git","show","HEAD:crates/automation/src/tools.rs"],capture_output=True,text=True).stdout; print(len(re.findall(r"\bt\(\s*\"([a-z][a-z0-9_.]*)\"",s)))'
+
+# registry commands: 235 at HEAD, 221 at v0.22.0
+python3 -c 'import re,subprocess; s=subprocess.run(["git","show","HEAD:crates/engine/src/commands.rs"],capture_output=True,text=True).stdout; print(len(re.findall(r"\bc\(\s*\"([a-z][a-z0-9_.]*)\"",s)))'
+
+# tools with a command id / distinct ids / ids in the registry
+python3 - <<'PY'
+import re,subprocess
+t=subprocess.run(["git","show","HEAD:crates/automation/src/tools.rs"],capture_output=True,text=True).stdout
+c=subprocess.run(["git","show","HEAD:crates/engine/src/commands.rs"],capture_output=True,text=True).stdout
+m=re.findall(r'\.cmd\(\s*"([a-z][a-z0-9_.]*)"',t); reg=set(re.findall(r'\bc\(\s*"([a-z][a-z0-9_.]*)"',c))
+print(len(m), len(set(m)), len(set(m)&reg))   # 104 77 75
+PY
+
+# read-only / destructive per tool block (57 / 32 at HEAD; 56 / 32 at v0.22.0)
+python3 - <<'PY'
+import re,subprocess
+t=subprocess.run(["git","show","HEAD:crates/automation/src/tools.rs"],capture_output=True,text=True).stdout
+st=[m.start() for m in re.finditer(r'\n\s{8}t\(\s*\n?\s*"',t)]+[len(t)]
+print(sum('.ro()' in t[a:b] for a,b in zip(st,st[1:])), sum('.destructive()' in t[a:b] for a,b in zip(st,st[1:])))
+PY
+
+# control methods: the app/framework set is named in the error string and the module doc
+grep -n 'unknown method' crates/ui-egui/src/control/requests.rs
+sed -n 1,40p crates/ui-egui/src/control.rs
+
+# launch keys: 62 at HEAD, 60 at v0.22.0
+python3 -c 'import re,subprocess; s=subprocess.run(["git","show","HEAD:crates/ui-egui/src/app/control.rs"],capture_output=True,text=True).stdout; print(len(set(re.findall(r"^\s*\(\"([a-z][a-z0-9_-]*)\",",s,re.M))))'
+
+# CLI flags: 36
+git grep -hoE '"--[a-z][a-z0-9-]*"' HEAD -- apps/pdfcraft-cli/src | sort -u | wc -l
+
+# catalogue: 152 entries / 23 groups / 29 sections / 20 planned items / 5 planned groups
+python3 - <<'PY'
+import re,subprocess
+c=subprocess.run(["git","show","HEAD:crates/engine/src/catalog.rs"],capture_output=True,text=True).stdout
+i=c.index("pub static TOOL_GROUPS"); b=c[i:c.index("];",i)]
+print(len(re.findall(r'(?<!menu_)\bitem\(',b)), len(re.findall(r'\bmenu_item\(',b)),
+      len(re.findall(r'ToolGroup\s*\{',b)), len(re.findall(r'ToolSection\s*\{',b)),
+      len(re.findall(r'item\([^\n]*Planned\(',b)), len(re.findall(r'availability:\s*Planned\(',b)))
+PY
+
+# static sets unchanged: CONVERTIBLE 13, PAPERS 23, OFFICE_EXTENSIONS 28, PATTERNS 6
+grep -n 'pub const CONVERTIBLE' crates/create/src/lib.rs
+grep -n 'pub const PAPERS' crates/print/src/settings.rs
+grep -n 'pub const PATTERNS' crates/redact/src/patterns.rs
+```
 
 ## 3. Uncertain / not verified
 
 - GUI behaviour not launched; registry, tool schemas, engine code and the read-only `--version`/`--help` runs are the evidence.
-- The new tools were not exercised end to end: hairline fixing, colour conversion, printer marks, text replace/prepare, object copy/paste, form focus/pointer scripts, portfolio presentation, split view and Office import are read from code and their schemas.
-- Office import was not run; no LibreOffice installation or conversion was assumed. The 28 extensions and the worker/frame-thread split are from code.
+- The new features were read, not exercised end to end: bookmark suggestion, printer's marks in `doc_print`, space audit, running-text auto-tag, the form editor/calendar/choice list, the Certificate Viewer, rulers and the view commands. Tier is "implemented" because the code path and schema exist, not because a print house or an Acrobat comparison signed off.
+- The control channel's transport (token compare, connection limits, timeouts, input injection) is now in the craft-libs `craft::automation` crate at rev `9888a585…`, which is not cloned; only the app's method table, token flags and CLI client are verifiable here. No connection was opened.
+- Office import was not run; no LibreOffice installation or conversion was assumed. The 28 extensions and the worker/frame-thread split are from `crates/create/src/office.rs`, `crates/engine/src/session/files.rs` and the UI call sites.
 - U3D rendering was not tested; `model_render` documents that only PRC streams draw.
-- The Tesseract OCR engine was not exercised (no `tesseract` binary was assumed or run); its 12-language allow-list is code-only and unreachable because the tool's `language` enum is built from `ocrs::LANGUAGES` (`["en"]`).
-- Prepress was not exercised on a real print file; "partial" means the code path and tool exist, not that a print house signed off.
-- Text replace's overlap warning (new rows can overlap what follows) is documented in the tool description and not visually verified.
+- The Tesseract OCR engine was not exercised (no `tesseract` binary was assumed or run); its allow-list is code-only and unreachable because the tool's `language` enum is built from `ocrs::LANGUAGES` (`["en"]`).
+- Object-layer decode and form-entry budgets moved into `craft-pdf`; the old in-repo 256 MiB / 50 000 constants are no longer citable here, so the skill quotes only bounds the repo still enforces.
 
 ## 4. Doc-vs-code drift found at this tag (code wins)
 
 | Doc statement | Code reality |
 |---|---|
-| `docs/target-app-parity.md`, `docs/ui-parity.md` still say "141 automation tools / 184 registered commands" | 208 / 221 |
-| README says MCP `--compact` returns "about ten core tools" | 15 core + `tool_search` + `tool_call` = 17 |
-| `docs/gaps.md` gap 8 says Insert, Combine and Create Multiple do not take Office files | Headless `doc_combine`/`doc_create_multiple` do; GUI Combine/Insert/Create Multiple refuse on the frame thread; File ▸ Open converts in the background |
-| `docs/gaps.md` gap 18 lists colour conversion as missing (while also saying fix hairlines is in) | Both are tools (`doc_convert_colours`, `doc_fix_hairlines`) and commands (`prepress.convert_colors`, `prepress.hairlines`) |
-| `docs/gaps.md` gap 16 says comment pop-ups cannot be moved | `comment_popup` moves one (`rect`), opens or closes it |
-| Previous skill said 150 catalogue entries / 24 groups / 30 sections | 152 / 23 / 29 at both tags |
-| Previous skill said 25 CLI `--flag` names / 46 launch keys | 34 / 58 at both tags |
-| Previous skill said "no Office import", "no portfolio view", "split view missing" | Office import via LibreOffice; portfolio view and split view exist |
-| Previous skill said `ui.dock` is a control method | The method is `ui.panel`; `ui.dock.reset` resets it |
+| `docs/target-app-parity.md`, `docs/ui-parity.md` still say "141 automation tools / 184 registered commands" | 217 / 235 |
+| `README.md` says "no office-document-to-PDF" | Office import exists since v0.21.1 (`crates/create/src/office.rs`, 28 extensions) |
+| `docs/gaps.md` gap 18 lists colour conversion and fix hairlines as missing (and repeats text) | Both are tools (`doc_convert_colours`, `doc_fix_hairlines`) and commands (`prepress.convert_colors`, `prepress.hairlines`); printer marks are in both `doc_printer_marks` and `doc_print marks` |
+| `crates/automation/README.md` used to say MCP `--compact` returns "about ten core tools" | 15 core + `tool_search` + `tool_call` = 17 |
+| Previous skill said the control channel is `--control FILE` with 17 flat methods including `ui.drag` | `--control PORT` + token; 25 names/families; drag is click-hold/move/release |
+| Previous skill said 54 read-only / 30 destructive tools, 58 launch keys, 34 CLI flags | 57 / 32, 62, 36 at this tag (56 / 32, 60, 34 at v0.22.0 by the same recipes) |
 
 ## 5. Verification commands (read-only)
 
 ```sh
-git -C <clone> rev-parse HEAD                                   # b503b2e62dfeec5598f344e4e287d9c9cbdb34fa
-git -C <clone> diff --shortstat v0.19.0..HEAD                   # 872 files, 165335 insertions, 11319 deletions
-python3 - <<'PY'                                                # 208 tools, 195 at v0.19.0
-import re, subprocess
-for tag in ("v0.19.0", "v0.21.1"):
-    src = subprocess.run(["git","show",tag+":crates/automation/src/tools.rs"],capture_output=True,text=True).stdout
-    print(tag, len(re.findall(r'\bt\(\s*"([a-z][a-z0-9_.]*)"', src)))
-PY
-grep -cE '^\s+c\("|^\s+c\($' crates/engine/src/commands.rs      # 221
-grep -oE '"[a-z]+\.[a-zA-Z.]+"' crates/ui-egui/src/control/requests.rs | sort -u | wc -l  # 17
-grep -cE '\.cmd\(' crates/automation/src/tools.rs               # 104 (per-block parsing gives 77 distinct ids)
-grep -c 'Planned(' crates/engine/src/catalog.rs                 # 27 = 21 items + 5 groups + the enum declaration
-grep -n 'CONVERTIBLE' crates/create/src/lib.rs                  # [&str; 13]
-grep -n 'pub const PAPERS' crates/print/src/settings.rs       # [&str, (f64,f64); 23]
-ls crates/ui-egui/src/i18n/*.tsv | wc -l                        # 0 (catalogs are not in-tree)
+git -C <clone> rev-parse HEAD                                   # 1955e5635f37405e001a086eb00f06762d3296a7
+git -C <clone> describe --tags                                  # v0.23.2
+git -C <clone> diff --shortstat v0.22.0..HEAD                   # 751 files, 95648 insertions, 105409 deletions
 ```
 
-The exact-set diffs were done with a one-off script over the tool and command declarations at both tags; totals above are the resulting set sizes.
-
-## Round 2026-11-12 (refresh)
-
-- Pinned to `v0.21.1` = `b503b2e62dfeec5598f344e4e287d9c9cbdb34fa`; installed `pdfcraft 0.21.1`.
-- Tools 195 → **208** (+13, none removed); registry commands 214 → **221** (+7, none removed).
-- `references/automation-tools.md` was regenerated from `tools()` at this tag (208 rows) rather than carried forward.
-- Corrected the stale counts, the `ui.dock` method name, the Office-import/portfolio/split-view/print-production claims, and the limits around `content_copy`, document actions and `doc_create` text listed in §4.
-- Paths: every repo-relative path cited by `SKILL.md` was re-resolved with `git cat-file -e HEAD:<path>`; all exist (brace shorthands expanded). Nothing was deleted for being wrong.
-
-## CLI availability (measured 2026-11-15)
-
-- **Release asset:** `pdfcraft-cli-0.21.1-macos-universal.zip`, 92 333 447 bytes (92.3 MB), on tag `v0.21.1`. The same release also publishes `pdfcraft-cli-0.21.1-linux-x86_64.tar.gz` (45.9 MB) and `pdfcraft-cli-0.21.1-linux-aarch64.tar.gz` (44.1 MB) — the only app in this batch with Linux CLI assets.
-- **`SHA256SUMS.txt` entry:** `337a9f644744b57e10de41c57366e53c5ccf8840a4d5dc7322b17b9b83fdc2fa  pdfcraft-cli-0.21.1-macos-universal.zip`, read from the release's own sums file; the asset name and byte size were re-read from the release API.
-- **Bundle `find`:** `find "/Applications/PdfCraft.app" -name 'pdfcraft-cli'` prints nothing — `Contents/MacOS` holds only `PdfCraft` — so the bundle carries no CLI and a launcher-only install has none. `command -v pdfcraft-cli` is empty on this machine too.
-- **Ran:** bundle `ls`/`find`, `Info.plist` version read (0.21.1), `curl` of the release `SHA256SUMS.txt`, and the release-API asset listing. The full download → checksum compare → unzip → `install -m 0755` → `--version` recipe was proven once on the smallest CLI in this batch (SoundCraft, 9.0 MB), not on this 92.3 MB zip.
+Every repo-relative path cited by `SKILL.md` was re-resolved with `git cat-file -e HEAD:<path>` (brace shorthands expanded).

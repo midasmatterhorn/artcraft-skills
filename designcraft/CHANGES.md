@@ -1,3 +1,65 @@
+# 2026-12-03 — v0.21.1 -> v0.22.0
+
+Re-pinned: v0.21.1 (`7470feae`) → **v0.22.0** (`d1cedf0989c950dabd1204e6e343b40510f42feb`,
+installed `designcraft 0.22.0`; the bundled `designcraft-cli` prints `designcraft-cli 0.22.0` and
+`DesignCraftBuildCommit` matches the tag). 185 files changed (+13 745/−697). Craft-libs pin unchanged
+(`33be3562…`), so the native format stays version 5.
+
+Registry: **570** engine command ids (was 568; +2, none removed — `file.idmlLosses`,
+`links.relinkFiles`; 571 `cmd!(` sites including the `#[cfg(test)]` `test.nestedFailure`, live
+`designcraft-cli commands` returns 570) and **198** UI command rows (was 196; +2 —
+`view.linkBadge`, `view.storyEditorParagraphMarks`).
+
+**Save as IDML.** `file.save` / `file.saveAs` / `file.saveACopy` write an IDML package with images
+embedded when the path ends `.idml`; any other path still gets `.designcraft` added if it lacks it.
+IDML cannot keep editorial notes (not written) or endnotes (become plain text), so such a save is
+**refused** unless `allowLoss: true`; the new `file.idmlLosses` query returns
+`{editorialNotes, endnotes}`. Preferences › File Handling gains "Save documents as"
+(`prefs.set {saveFormat: designcraft|idml}`), and under the IDML default an opened `.idml` becomes
+the document's file so Save writes IDML back to it. The UI asks before a lossy IDML save and offers
+"save in DesignCraft's format instead".
+
+**Right-to-left binding** joins the interface: `file.new {binding: leftToRight|rightToLeft}` (a
+misspelt value is refused, not silently left-to-right), saved presets report their binding, and
+`prefs.set {rtlFeatures}` shows the Paragraph/Table Direction and Binding controls without changing
+layout. `docs/arabic-typography.md` describes the interface; the layout, IDML and commands worked
+either way before.
+
+**Links.** `links.relinkFiles` relinks missing graphics from files handed over by name (the web
+build's file and folder pickers, and headless base64), matching each graphic to the file whose path
+ends most like its link, in one undo step, and reports `relinked` / `notFound` / `ambiguous` /
+`failed` / `unused`. Relink to Folder now asks for a folder and defaults to each link's own
+(`links.relinkFolder {dir?, extension?, assets?, missingOnly?}`).
+
+**Text.** Croatian hyphenates with `hyph-hr` (syllable-based; dž/lj/nj stay whole, prefixes detach,
+syllabic r counts), taking the bundled sets from 10 to **11 languages**. `anchored.insert` accepts
+text frames and keeps their story, text, styles, corners and appearance; a cycle is refused before
+the edit, and deleting a grouped anchor unthreads the frame inside it. List/footnote/endnote
+numbering across stories is built once per document version (`crates/doc/src/numbering.rs`).
+
+**Validation and export.** A hyperlink page destination outside 1..page_count (including 0) is
+refused instead of becoming page 1 or being dropped from the export. `object.swapFillStroke` and
+`object.defaultFillStroke` give a stroke that has a colour but 0 pt a real weight. PDF hyperlink rectangles are
+found in anchored text frames; Compress Images also compresses greyscale images coloured by a
+swatch; the Export PDF dialog keeps live transparency for non-X-1a presets instead of inheriting a
+stale global flattener; Save/Export IDML during a data-merge preview writes the unfilled template.
+
+Surfaces: MCP stays **26** tools (name set identical) with `new_document.binding` and
+`ui_set.linkBadge`; control stays **28** dispatch arms / **31** method strings, with
+`ui.set {linkBadge}` added, and an HTTP request line (a browser cross-origin `fetch`) is still
+rejected before the body runs; the CLI stays **11** subcommands but now refuses the launcher's
+`--launch-profile`/`--profile-root` with exit 2. Hyphenation 10 → **11**; non-English interface
+languages stay **15**.
+
+*evidence.md* gains the 2026-12-03 round: re-measured counts with the live-570 cross-check, the
+0.22.0 CLI availability facts (asset `designcraft-cli-0.22.0-macos-universal.zip`, 124,500,957
+bytes, SHA256SUMS line `f960151b…`), the corrected count recipes, and the new-citation path checks.
+
+*references/agent-surfaces.md* is refreshed to v0.22.0: save-as-IDML and `file.idmlLosses`, the
+`relinkFiles`/`relinkFolder` split, `binding` and `rtlFeatures`, the two new UI rows, the new
+`ui.set` key, and the 570/198 counts.
+
+
 # DesignCraft — changes: 2026-11-28 round, 2026-11-12 round and 2026-11-15b CLI round
 
 ## 2026-11-28b — description trim (issue #3)

@@ -1,3 +1,151 @@
+# 2026-12-03 — v0.15.0 -> v0.16.0
+
+Re-pinned: v0.15.0 (`448ad7a7026d97b9dd8538bce55ff6232f9ae94c`) → **v0.16.0**
+(`acc15a98e03ce38340814a9072c7c5dbc269e906`, "Merge pull request #2134 from
+UCSLabs/release/0.16.0", 2026-11-29). 948 files changed, +291 038 / −7 060, read from the tree diff
+(both tags are in the checkout). No installed bundle exists on the authoring machine, so every
+number is static from source; nothing was built, launched or written into the checkout.
+
+## Counts that moved
+
+- **Engine commands: 390 → 399** (+9, none removed): `view.allAccounts`, `view.peopleFolder`
+  (`crates/engine/src/cmd/view.rs`), `people.moveToFolder` (`cmd/contacts_move.rs`),
+  `sync.contactChanges`, `sync.applyContactChanges` (`cmd/contacts_remote.rs`), `review.spelling`
+  (`cmd/writing_tools.rs`), `compose.replaceSubject` (`cmd/compose.rs`), `account.archive.show`,
+  `account.archive.hide` (`cmd/ews_mail.rs`).
+- **Window commands: 99 → 110** (+11, none removed): `ui.signatureFile`, `ui.chooseSignatureFile`,
+  `ui.spelling`, `ui.dictionary.add`, `ui.dictionary.remove`, `ui.dictionary.list`,
+  `ui.dictionary.ignore`, `ui.downloadPicturesFromContacts`, `ui.openDraftAttachment`,
+  `ui.replaceStoredMailbox`, `ui.downloadStoredMailbox` (`UI_COMMANDS`,
+  `crates/ui-egui/src/lib.rs`).
+- **Feature catalogue: 256/318 → 258/319 in scope (80.5% → 80.9%)**; rows 335 → 336 (the new row
+  is `People|Actions|Move|people.moveToFolder`), and `review.spelling` newly covers the existing
+  Spelling row; 17 rows stay out of scope (`crates/engine/src/catalog.rs`).
+- **MCP tools: 20 → 20** — same names and arguments; `list_messages`/`mail.list` now answer
+  `unsearched` (messages a search had no time to read) and rows may carry `snippetUnread`;
+  `read_message`/`mail.get` add `bodyWithheld` beside the existing `hiddenText`
+  (`crates/mcp/src/tools.rs`, `docs/mcp.md`). Protocol `2025-06-18`, 1 MiB line cap unchanged.
+- **Control-channel method names: 21 → 21** — unchanged: 18 dispatch arms (one is
+  `"engine.execute" | "command"`) plus `auth` and `auth.challenge`. This also corrects the previous
+  skill, whose table printed 20 while its own delta said 21: it counted 17 arms where the code has
+  18, and missed that the `engine.execute` arm holds the `command` alias. The key file, 0600 mode,
+  per-start key, HMAC challenge, 1 MiB line and 30 s timeout are unchanged (no diff in
+  `crates/control-key/` or `apps/mailcraft/src/control_server.rs`).
+- **CLI: 14 subcommands / 18 long flags → unchanged** (`apps/mailcraft-cli/src/main.rs`). Behaviour
+  changes only: `list --query` reads under a five-minute budget and warns about `unsearched`
+  messages; `sync` on a Microsoft account now pushes and pulls contacts (`sync_contacts`,
+  `sync.contactChanges`/`applyContactChanges`).
+- **Crates/apps: 29/4 → 31/4** — `crates/spell` (Hunspell `.aff`/`.dic` reader + bundled SCOWL
+  `en_US`, wasm-friendly) and `crates/oab` (Exchange Offline Address Book, [MS-OXOAB]/[MS-PATCH],
+  no I/O) are new. `docs/architecture.md` still says "30 crates" while its own table lists 31.
+- **Mailbox form: 4 → 4** — `VERSION = 4`, `OLDEST = 3`, `<file>.before-<version>` on the first
+  rewrite, all unchanged (`crates/engine/src/store_index.rs`, `store_before.rs`).
+- **Languages: 12 named + pseudo / 11 catalogues → 17 named + pseudo / 16 catalogues** — Japanese,
+  Hebrew, Slovenian, Brazilian Portuguese and European Portuguese joined (`crates/i18n/src/lib.rs`
+  `Lang::ALL: [Lang; 18]`, `crates/i18n/po/`).
+- **Shortcut specs: 58 → 59** (+`F7` on `review.spelling`). **Fuzz targets: 30 → 33** (`dav_apply`,
+  `oab`, `spell`). **Tests: 10 738 → 11 917** `#[test]`.
+
+## Automation-surface changes
+
+- **No control-method, auth or key-path change.** New capabilities arrived as commands, not as
+  channel methods.
+- **New engine commands** (all reachable through `execute`/`batch`/`engine.execute` under the agent
+  gate): `view.allAccounts {"kind"?: "inbox"|"drafts"|"sent"|"deleted"|"archive"}` (needs two or
+  more accounts; a view, not a copy); `view.peopleFolder {"value": folderId}`;
+  `people.moveToFolder {"ids"?: [...], "folder": id|0}` (class `delete`; copy made on the target
+  server first); `sync.contactChanges {"account"}` and `sync.applyContactChanges {"result"}`
+  (class `never`, host-only); `review.spelling` (F7, class `safe`, `en-US` only, at most 256
+  issues); `compose.replaceSubject {"from","to","expected","text"}` (class `safe`);
+  `account.archive.show`/`hide {"account"}` (class `accounts`).
+- **New window commands**: signature files (`ui.signatureFile`, `ui.chooseSignatureFile`) and the
+  custom dictionary (`ui.dictionary.add/remove/list` need `--allow settings`, `ui.dictionary.ignore`
+  is `safe`); spelling options `ui.spelling`; `ui.downloadPicturesFromContacts` (needs `settings`);
+  `ui.openDraftAttachment` (never for agents); `ui.replaceStoredMailbox` and
+  `ui.downloadStoredMailbox` (browser build, never for agents).
+- **Switched-off surface:** `account.davSet`/`davOff`, `sync.davRequest`/`applyDav`/`davChanges`/
+  `applyDavUploaded` now actually read calendars (and contacts) down from a CalDAV/CardDAV server,
+  but only with `MAILCRAFT_DAV=1`, read-only, host-only, with no window surface
+  (`crates/engine/src/cmd/dav_sync.rs`, `crates/net/src/dav.rs`, `docs/gaps.md` gap 5). Not counted
+  as a user-facing capability.
+
+## Features, verified in code
+
+- **All Accounts** (#625): `view.allAccounts`, one list per folder kind across accounts; actions
+  act in each message's account (`crates/engine/src/cmd/view.rs`, `crates/engine/src/unified_tests.rs`).
+- **Contacts folders and two-way contacts** (#1917, #1144, #1068): a contact lives in one folder;
+  `people.moveToFolder` makes the target copy before deleting the source; Graph and JMAP contacts
+  merge field by field both ways (`crates/model/src/contact_sync.rs`,
+  `crates/engine/src/cmd/{contacts_move,contacts_remote}.rs`,
+  `crates/net/src/graph/contacts.rs`, `crates/jmap/src/mail/contacts.rs`).
+- **Offline spelling** (#1797): `crates/spell` is a clean-room Hunspell reader plus the bundled
+  SCOWL `en_US` list; `review.spelling` is F7 and class `safe`; the window uses the OS dictionary
+  where present and the built-in list everywhere, browser included
+  (`crates/ui-egui/src/spelling.rs`, `docs/mcp.md` "Spelling").
+- **Exchange Online Archive and OAB** (#1818, #1393): `account.archive.show`/`hide`; an archive is
+  read from the server while connected and never saved (`store.rs` `for_disk`); `crates/oab` reads
+  the organisation's Offline Address Book through `crates/ews/src/oab.rs`.
+- **Classic Light, clock choice, Undo Send** (#1203, #1800, #1799): `ui.theme` takes
+  `classicLight`; `file.options {"clock": "auto"|"12"|"24"}`; `sync.waitBeforeSending` offers up to
+  120 s and `compose.undoSend` takes the message back to Drafts (`crates/engine/src/cmd/send_later.rs`).
+- **Signature files** (#1878): `.txt`/`.text`, `.html`/`.htm`, PNG/JPEG/GIF, 10 000 chars / 64 KB /
+  256 KB caps, desktop-only, owner-only, fallback to saved contents (`docs/signature-files.md`).
+- **Draft attachment** (#2002): `ui.openDraftAttachment` opens the attached copy before sending;
+  the browser downloads it instead; never for agents.
+- **Security, GHSA-xh67-66vf-wmp6**: one decision about what a message shows
+  (`html::shows_html`/`shown_text`, `model::Message::shown_text`) is now used by the pane, search,
+  rules, the message list and agents; `bodyWithheld` and `unsearched` say what was left out
+  (`crates/html/src/shown.rs`, `crates/model/src/shown.rs`, `crates/mcp/src/shown_text_tests.rs`).
+- **Browser stored mailbox, GHSA-v5j8-p5jq-pjgv**: replace/download only by
+  the owner's click, refused while the stored mailbox can't be read or another tab holds it, with a
+  Web Locks check before saving (`ui.replaceStoredMailbox`, `ui.downloadStoredMailbox`,
+  `apps/mailcraft-web/src/keep.rs`).
+- **Pasted and draft tables, GHSA-f55q-xcgx-8vpx**: a table pasted into a message, or kept in a
+  draft, carries only the text the pane draws — bounded tables keep cell alignment, colours and
+  merged cells, and text the pane hides is not carried (`crates/mime-model/src/rich.rs`
+  `from_html_for_compose`, `crates/engine/src/cmd/format.rs` `paste`,
+  `crates/ui-egui/src/compose/table.rs`).
+- **Header-word rules** (#566): `Condition::HeaderContains`; a mailbox holding one is refused by
+  v0.15.0 and earlier (`crates/model/src/rule.rs`, `docs/file-format-parity.md`).
+- **Android** (in-tree only): full-screen reading view, swipe between messages, notification
+  buttons, Light/Dark choice, attachment row, improved tables/RTL — still a Gradle project excluded
+  from the Cargo workspace, with no published artifact (`apps/mailcraft-android/`, `docs/gaps.md`
+  gap 19).
+
+## Formats and shared libraries
+
+- **No import/export format changed.** Read `.eml`, `.mbox`, `.ics`, `.vcal`, `.vcf`, `.pst`, a
+  folder tree of mboxes; write `.mailcraft` (or `.json`), `.mbox`/`.mbx`, `.eml`, `.ics`/`.ical`,
+  `.vcf`/`.vcard`; still no `.ost`, `.msg`, `.olm` or `.pst` write (`crates/engine/src/io.rs`).
+- **New on-disk cache:** `<mailbox file>.dav/` holds CalDAV documents as they came, keyed by a hash
+  of the resource address; it is a cache, never the record, and exists only with the switched-off
+  DAV feature (`crates/engine/src/dav_raw.rs`, `store.rs` `dav_dir`).
+- **No craft-libs pin exists in this repo**; the workspace is self-contained except one forked GUI
+  dependency: `winit = { git = "https://github.com/UCSLabs/winit", rev = "1477b126a8c3d3d2add446c93492454ba833074d" }`
+  — the fork moved org from `UCS-Care-Group` to `UCSLabs` at the same rev (`Cargo.toml`).
+
+## Carried forward
+
+- Every v0.15.0 capability whose code path is unchanged: the import/export matrix and `.pst` import,
+  the agent gate and classes, HTML mail without a script engine, the picture fetcher's rules,
+  signature *checking* only, Gmail categories/labels, rules, the calendar and meeting workflow,
+  notes and journal without windows, the browser build's JMAP-only reach, IMAP IDLE, account
+  discovery and Exchange 2010 step-down.
+- The standing cautions: no printing, no `.ost`/`.msg`/`.olm`, no POP, no CalDAV/CardDAV accounts,
+  one window with one Undo stack shared by the owner and an agent.
+- The control key scheme, the MCP tool set, the CLI subcommand/flag surface and the mailbox form.
+
+## Corrected in this round
+
+- The previous skill's v0.15.0 column repeated several v0.13.0 figures and under-counted crates.
+  Re-measured at v0.15.0:
+  **29** crates (not 28), **12 named languages + pseudo / 11 catalogues** (not 8 / 7), **58**
+  shortcut specs (not 57), **30** fuzz targets (not 27), **10 738** tests (not 8 296), and **21**
+  control method names (not 20).
+- The tree diff quoted in the previous skill (1 266 files) described v0.13.0→v0.15.0, not this
+  round; this round is 948 files.
+- `docs/file-format-parity.md` still calls Graph contacts read-only; the code now pushes them.
+
 # MailCraft — changes: 2026-11-28 round and earlier rounds
 
 ## 2026-11-28b — description trim (issue #3)
@@ -19,6 +167,7 @@ New surfaces written in: Send later / Undo Send / follow-up reminders (`compose.
 Security, from three advisories: agent-visible text is framed as untrusted in every MCP answer and error (hidden text in its own field, GHSA-78v3-fvm2-qhjx); a reply quotes only what the reading pane shows (GHSA-fj8q-crrw-7mxc); on Linux/BSD an attachment opens only when the desktop confirms its kind (gio/kmimetypefinder, GHSA-2669-rh8f-mcw8). Also: look-alike-recipient warnings, byte-exact Save Message As, `winmail.dat` listing, system-dictionary spelling, all installed fonts in the Font menu, picture resize, custom accent colour (`customAccent`), Polish/Czech/Georgian/Hungarian preview languages.
 
 ## Earlier rounds
+
 ## 2026-11-15b — CLI availability and install
 
 Round v2.1.0: every ArtCraft skill must teach an agent to find the headless CLI and install it when

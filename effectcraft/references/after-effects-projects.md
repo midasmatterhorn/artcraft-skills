@@ -1,10 +1,12 @@
-# After Effects projects in EffectCraft (v0.24.1)
+# After Effects projects in EffectCraft (v0.26.0)
 
 Reference for the `file.importAep` / `file.exportAep` surface, and for `file.import` when it is
 handed an After Effects project. Everything here is grounded in `crates/aep/` (container, import,
 export), `crates/engine/src/cmd/aep.rs`, `crates/engine/src/cmd/file.rs` and the three format
 notes (`docs/aep-format.md`, `docs/aep-import.md`, `docs/aep-export.md`). The import note was last
 updated 2026-11-11, the export note 2026-11-05; where a note and the code disagree, the code wins.
+**Neither `crates/aep` nor the three AEP notes changed between v0.25.1 and v0.26.0** — the surface
+below was re-read and re-cited, not re-featured.
 
 ## Commands
 

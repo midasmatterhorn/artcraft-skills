@@ -1,3 +1,91 @@
+# 2026-12-03 — v0.25.1 -> v0.26.0
+
+Re-pinned: v0.25.1 (`f5ce0dc56803a47ea9e483f400ab1c24426caa50`) -> **v0.26.0**
+(`c9339144c4ed1c5fc58292273b1c2c81c6116b58`, published 2026-11-29); installed bundle
+`effectcraft 0.26.0`. Local diff: **396 files changed, +22,792/−2,961**.
+
+## Counts
+
+- **Registry: 706 ids at both tags — the sorted id set is identical.** No command added and none
+  removed. The extractor sees 701 ids, `command_specs()` wires 83 `specs()` modules, and the same
+  five ids come from outside the macros (`engine.batch`, `contentFill.generate`,
+  `layer.newContentAwareFill`, `journal.export`, `help.exportRepro`).
+- **Stills: 18 -> 19**, adding `.pcraft` (PhotoCraft). This also corrects the previous skill, which
+  said **17**: the v0.25.1 array had 18 entries and the skill had dropped `.vectorcraft` from its
+  table. `.vectorcraft` is unchanged (read through the PDF the document carries).
+- **Unchanged:** 308 effects / 2,992 parameters / 280 GPU / 21 categories / 0 partial; 36 MCP tools
+  (27+9); 24 control methods over 21 arms; 13 CLI subcommands; 14 Render Queue formats; 111 UI-only
+  ids; 38 blend modes; 9 layer styles; 7 mask modes; 13 menu / 11 panel catalogs; 34 panel kinds
+  (+2 parameterised); 15 workspaces; 76 presets; WebAssembly ABI 1 and 2; native plug-in API 2.
+
+## New and changed surfaces
+
+- **PhotoCraft import.** `file.import` accepts `.pcraft` and `importAs: footage|composition|
+  compositionLayerSizes`. Footage reads the saved composite as one still and reports a preview
+  smaller than the canvas; composition builds canvas-sized layers, groups as precompositions
+  (pass-through -> Collapse Transformations), keeping names, visibility, opacity, recognised blend
+  modes and nesting. Limits: 512 MiB input, 16,777,216-pixel composite, 12,582,912-pixel layer
+  canvas, 4,096 layers, 16 group levels; CMYK/Lab, native effects, vector/group masks and embedded
+  profiles are reported as unsupported. New paths: `crates/media/src/pcraft.rs`,
+  `crates/engine/src/interchange/pcraft_import.rs`, `docs/photocraft-import.md`.
+- **Video helper protocol (proposed).** `docs/video-helper-protocol.md` and
+  `crates/helper-host/src/video/` define helper protocol v1 with an encode path
+  (`effectcraft-helper-video` beside the executable, 8-bit 4:2:0 planes, 8 frames / 256 MiB
+  back-pressure, 30 s per-frame timeout, `EFFECTCRAFT_HELPER_VIDEO_TIMEOUT`). No real helper
+  exists, export does not call it, and the output module has **no** Hardware Encoding setting. The
+  skill labels it partial/stub, not a feature; `references/extensions.md` gained a short section.
+- **Control channel.** A request not begun by its 60 s timeout is now discarded instead of run
+  later, and requests are worked in slices of at most a tenth of a second per frame so the window
+  keeps drawing (`crates/ui-egui/src/control.rs`, `apps/effectcraft/src/control_server.rs`).
+  Authentication is still absent; 16 connections, 4 MiB lines and the 60 s timeout are unchanged.
+- **Bridge/MCP.** Tool set unchanged at 36. `BridgeClient` now refuses a serialized request over
+  4 MiB before sending, and a `timeout` reply to a mutating call is reported as an unknown outcome
+  (`crates/automation/src/bridge.rs`). Confined reads gained `file_fingerprint`
+  (`crates/automation/src/confine.rs`).
+- **CLI.** Same 13 subcommands and flags; `effectcraft-cli` now refuses the Launcher's
+  `--launch-profile`/`--profile-root` (exit 2), and `render --json` returns `timing` and
+  `timingSummary` (`apps/effectcraft-cli/src/main.rs`).
+- **Camera tools.** `camera.orbit`/`camera.pan`/`camera.dolly` take `mode`, `cursor` and `point`
+  and return `pivot`, matching After Effects' Orbit/Pan/Dolly variants
+  (`crates/engine/src/cmd/three_d.rs`, `docs/control-protocol.md`).
+- **Project model.** Object Matte freezes survive project import; duplicating a composition remaps
+  Layer-valued picker properties and their keys; pasting Source Text keeps the whole text document;
+  `prop.set` with several selected keys moves them together (`crates/engine/src/cmd/import_project.rs`,
+  `crates/engine/src/cmd/project_items.rs`, `crates/engine/src/cmd/anim.rs`, `crates/engine/src/cmd/prop.rs`).
+- **Media and render.** BT.2020 PQ/HLG reads as Rec. 2100; Lottie reads the `closed` flag older
+  Bodymovin files keep outside the path and warns when embedded `chars` glyphs are skipped; EDL
+  source timecodes land on each file's own time; GPU frames in flight get memory back-pressure;
+  Content-Aware Fill's PatchMatch/flow run on the GPU. GPU upload budget is `EFFECTCRAFT_GPU_UPLOAD_MB` (`docs/preferences.md`).
+- **Nightly channel.** A `nightly-v1` build flavor (separate icon, profile root and version
+  suffix) is selectable only by the Launcher; a stable build refuses the Nightly profile and the
+  CLI refuses its flags (`apps/effectcraft/src/build_channel.rs`, `apps/effectcraft/src/build_flavor.rs`, `apps/effectcraft/src/launch_profile.rs`, `apps/effectcraft/src/nightly_session.rs`).
+- **craft-libs.** Pins consolidated to two revisions: `8fa4db64a9bb943520259ea95331a303ba788f21`
+  for formats/UI/update and `33be35625e252cc4f06aa375b3b428521faea37d` for the media stack; new
+  shared-crate dependencies `craft-behavior` and `craft-host`; `crates/media` now uses `craft-doc`'s
+  `pcraft-pixels`. `craft-audio-markers` is gone from `crates/media`. No workspace crate added or
+  removed.
+
+## Carried forward unchanged (re-verified paths, claims unchanged)
+
+- `.ecproj` schema 2 and `.ecprojx`; autosave/`repaired`; expressions; tracking/roto/paint;
+  render-settings surface; shortcut data; `.aep`/`.aepx` import and `.aep` export (the `crates/aep`
+  crate and its docs did not change in this release); Lottie/timeline interchange; the 8
+  `library.*` commands, 3 `effect.helpers.*`, 3 `effect.plugins.*`, helper protocol v1, native
+  plug-in API 2; import lists for video (7), models (5), data (3), interchange (6).
+- Render-fidelity figures and the audio extension list remain carried from `docs/fidelity/README.md`
+  and the pinned shared media crate, not re-measured. No CLI, build, test, render or GUI run
+  happened in this audit.
+- CLI asset re-measured: `effectcraft-cli-0.26.0-macos-universal.zip`, 97,277,056 bytes (92.8 MB),
+  SHA256SUMS line `07bab56824ada3801cefee396beb901b275196fcbe9da80dc967744dc1703a90`.
+
+## Still-stale docs (code wins)
+
+Five docs still say **306 effects**; `docs/target-app-parity.md` says "411 registered engine
+commands"; the `PARITY` string in `crates/engine/src/cmd/query.rs` says "307 registered"; `README.md`
+still claims proprietary project formats are unsupported; `docs/gaps.md` still says `.aep` cannot
+be read. New: `docs/video-helper-protocol.md` describes an "output module says Hardware Encoding:
+Auto" that does not exist in the code.
+
 # EffectCraft — changes: 2026-11-28 round and earlier rounds
 
 ## 2026-11-28b — description trim (issue #3)

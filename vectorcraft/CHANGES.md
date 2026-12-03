@@ -1,3 +1,81 @@
+# 2026-12-03 — v0.24.1 -> v0.25.1
+
+New pin: **v0.25.1** (`89be1ce0f3f7a5c8bda5c024457295dd5c496261`, 2026-11-30). Previous pin: v0.24.1
+(`f4922aa7ac99a4f6d56fc68a83a44945207ec610`). Delta: **2,676 files changed, +929,798 / -213,520**
+(`git diff --shortstat v0.24.1..HEAD`). Installed bundle verified: `0.25.1`, `ai.storyteller.vectorcraft`,
+binary prints `vectorcraft 0.25.1`, no CLI in the bundle.
+
+## New and changed automation surfaces
+
+- **Control-channel authentication (new, breaking for unauthenticated clients).** Every control connection
+  now authenticates first, with `{"method":"auth","params":{"token":"<64 hex>"}}` or the HMAC-SHA256
+  `auth.challenge` handshake; no method is answered before it. The app takes `--control-token <64hex>` /
+  `--control-token-file <file>` (or `VECTORCRAFT_CONTROL_TOKEN` / `_FILE`); neither supplied means a token
+  is generated and printed to stderr, and a missing token file is created `0600`. `--control 0` picks a
+  free port. The MCP client reads the same token from the environment/file, so live bridging needs it.
+  Evidence: `apps/vectorcraft/src/{main,automation_args}.rs`, `crates/mcp/src/backend.rs`, craft-libs rev
+  `149eb2fab` `crates/automation/src/{args,security}.rs`. Docs still say "no authentication" (drift).
+- **Control methods 29 -> 34 canonical (30 -> 35 accepted strings):** `ui.find` (find a control by
+  accessible name/role/within/index and return its rect/state/value), `ui.type`, `ui.release`, `ui.ime`,
+  `ui.capsLock`. `ui.inspect`/`ui.find` now read the window's accessibility tree.
+- **CLI subcommands 7 -> 8:** `thumbnail [--size N] IN OUT` writes a PNG preview of the first artboard for
+  Linux file managers and the Windows Explorer handler (`apps/vectorcraft-cli/src/main.rs`,
+  `apps/vectorcraft-thumbnail-handler/`). `mcp --connect` now requires a control token.
+- **Engine commands 955 -> 1,081 (+126, zero removed)** and **UI commands 453 -> 538 (+85)**. Named
+  additions by family: `script.grants`, `script.grants.revoke`, `script.startup.run`; `document.preflight`,
+  `document.psdInfo`, `document.exportForWeb.saveColorTable`; `file.info.*`, `file.newProfiles*`;
+  `addon.cutting.{banner,nest,bridges,weed}`, `addon.packaging.{check,fold,roles,setFoldAngle,setRole,setRoleSwatch}`,
+  `addon.pathtools.*` (bounding/inscribed/tangent circles, bounding rectangle, bridge, commonTangents, trim),
+  `addon.units.convert`/`selectionSize`, `addon.image.removeBackground`/`colorMask`/`applyColorMask`/`removeColorMask`;
+  `threeD.mapArt`, `threeD.mapGraphic`, `threeD.addGraphic`, `threeD.bevels.*`; `type.retype`, `type.retypeFonts`,
+  `type.kinsokuSets.*`, `type.dynamicTextPreset`, `type.pathCenter.*`; `object.tags`, `object.tag.*`,
+  `artboard.align/distribute/distributeSpacing`, `select.byNote`, `select.similar`, `variable.import`,
+  `variable.setBinding`, `variable.sort`, `webExport.optimizeToFileSize`, `color.parse/format/contrast/used`,
+  `stroke.arrowheads.*`, `symbol.setDensity`, `imageTrace.presets.*`, `view.proofSetup.*`, and more.
+- **MCP unchanged:** 33 tools, 8 prompts, 4 fixed resources + 4 URI templates; protocol still
+  `2025-06-18` (accepts `2026-07-28`). **Browser API unchanged:** 11 calls.
+- **Open/place extensions 46/50 -> 57/61:** new readers `.cdr`/`.cdt` (CorelDRAW v1–27, read-only),
+  `.cmx` (read **and write**), `.pct/.pic/.pict`, `.plt/.hpgl/.hgl/.hpg` (read **and write**), `.pcraft`
+  (layered raster read as one image). `FORMATS` 29 -> 35 entries (33 read, 22 write). `SAVE_FORMATS` stays 7.
+- **Scripting:** `.js` files read ES2015 syntax and `?.`/`??`; `.mjs` runs as a module; ScriptUI dialogs,
+  XMP `ExternalObject`, XPath, startup scripts, `app.doScript`, and **file writes** in `Folder.temp`,
+  `Folder.userData` and person-granted paths (previously read-only). A partial Illustrator DOM now exists
+  (app, documents, page items, text frames/ranges, styles, fonts, variables); layers/artboards/gradient
+  stops and `#engine` remain missing. Limits unchanged (8 MiB source, 1e9 fuel, 256 MiB heap, 8 engines).
+- **3D:** Revolve (Classic) and Rotate (Classic) join Extrude & Bevel (Classic); Map Art on numbered
+  surfaces, mapped Graphics, first-light shadows and wireframe rendering. Still no base/Substance materials,
+  no ray tracing, no Turntable, no 3D import.
+- **Effects:** Effect Gallery now has per-filter thumbnails and an in-dialog preview (G2 estimate 0). The
+  catalogue is **134** entries, including 14 add-on entries (4 Color Effects, Vector Halftone, 9 Path effects).
+- **Tools 103 -> 111**, **panels 47 -> 54** (Production Preflight, Learn, VectorCraft Help, Retype, Fold
+  Lines, Fold Preview, Unit Converter), **languages 28 -> 29** (Gujarati). **craft-libs** moved from rev
+  `9be9a637…` to `149eb2fabd1c73d17ed78f399439f9d2ea2a0380`.
+- **Desktop flags:** new `--control-token`, `--control-token-file`, `--present-mode`, `--frame-latency`;
+  automation-root flags and `--safe-mode` unchanged.
+
+## Counts corrected against the previous skill
+
+- **Effect catalogue:** the previous 118 counted 91 direct + 15 warps + 12 Pathfinder and missed the
+  add-on entries `effect_catalog()` already appended at v0.24.1 (4 + 1 + 9 = 14). Same recipe at both tags:
+  v0.24.1 **132**, v0.25.1 **134**.
+- **Tools:** the previous 94 counted only quoted `t("…")` entries. Full `TOOL_GROUPS` + `addons::GROUPS`:
+  v0.24.1 **103**, v0.25.1 **111**.
+- **Control methods:** 29 -> **34** canonical (not a recount; five methods were added).
+
+## Carried forward unchanged
+
+- MCP tools **33**, prompts **8**, resources **4 + 4**; browser API **11**; save formats **7**;
+  Photoshop-style filters **57**; native file `VERSION` **4**, document `FORMAT_VERSION` **3**;
+  package/project hygiene rules, verification protocol and the clean-room cautions.
+
+## Known gaps in this round
+
+- The control handshake and transport limits were read at the pinned craft-libs rev, not exercised against
+  a running server; `ui.find`, `ui.type`, `ui.release`, `ui.ime` and `ui.capsLock` have no doc entries.
+- The JavaScript engine's ES2015/module/ScriptUI behaviour is documented from code and `docs/mcp.md`, not run.
+- Release-asset size/SHA-256 come from the orchestrator's probe; the bundle checks ran locally.
+- Older drawing/paint/type prose was path-checked and carried forward, not re-derived.
+
 # 2026-11-15b — CLI availability and install
 
 ## 2026-11-28b — description trim (issue #3)

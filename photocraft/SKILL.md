@@ -1,6 +1,16 @@
 ---
 name: photocraft
-description: PhotoCraft is the ArtCraft clean-room, pure-Rust reimplementation of Adobe Photoshop — layers, masks, adjustment layers, layer styles, live type, vectors, smart objects, real PSD read/write and PDF-page import, with every action exposed as an engine command that the UI, a headless CLI, a JSON control channel and a 26-tool MCP server all drive. Trigger this skill whenever the user mentions PhotoCraft, asks what it can or cannot do, which file formats it reads or writes, its keyboard shortcuts, how to script, automate or batch it, how to prepare assets for it, how to inspect, verify or repair a .pcraft, PSD, XCF, PDF or .ora it produced, or how to troubleshoot it — and also when they never name the app but describe the job, such as "edit this photo", "open this PSD", "turn these PDF pages into layered artboards", "make a transparent PNG", "batch-resize a folder of images", "remove the background with a quick selection", "convert these HEIC/NEF/PCX files" or "check what is in this layered file". It is early alpha — never promise Photoshop-grade PSD fidelity, generative AI features or a stable UI, and prefer the headless CLI and MCP over driving the GUI blind.
+description: >-
+  PhotoCraft is the ArtCraft clean-room, pure-Rust reimplementation of Adobe Photoshop — layers, masks,
+  adjustment layers, layer styles, live type, vectors, smart objects, real PSD read/write and PDF-page
+  import, with every action exposed as an engine command that the UI, a headless CLI, a JSON control
+  channel and a 26-tool MCP server all drive. Trigger this skill whenever the user mentions PhotoCraft,
+  asks what it can or cannot do, which file formats it reads or writes, its keyboard shortcuts, how to
+  script, automate or batch it, how to verify or repair a .pcraft, PSD, XCF, PDF or .ora it produced — and
+  also when they never name the app but describe the job, such as "edit this photo", "open this PSD",
+  "turn these PDF pages into layered artboards", "make a transparent PNG". It is early alpha — never
+  promise Photoshop-grade PSD fidelity, generative AI or a stable UI, and prefer the headless CLI and MCP
+  over driving the GUI blind.
 ---
 
 # PhotoCraft

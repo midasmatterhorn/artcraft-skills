@@ -1,221 +1,170 @@
-# FigCraft — evidence ledger (tag v0.18.1)
+# FigCraft — evidence ledger (tag v0.19.0)
 
-Audit basis: this checkout is tag **`v0.18.1`**, commit
-**`4acc293c2ec941ac1400837ee7e3ab51780399f8`** (`git rev-parse HEAD`, release 2026-11-12).
-Inspection date **2026-11-12**. The installed `FigCraft.app` matches the release —
-`Info.plist` `CFBundleShortVersionString` 0.18.1, `CFBundleIdentifier`
-`ai.storyteller.figcraft` — and its binary prints `FigCraft 0.18.1
-(4acc293c2ec941ac1400837ee7e3ab51780399f8)` for `--version`, which returns before any window or
-GPU context is created. The GUI was never launched, the macOS bundle ships no CLI, and no
-`figcraft-cli` is on `PATH`. The one CLI execution behind this file is the 2026-11-15 CLI-availability
-work below: the release asset was downloaded, checksum-verified, unzipped, installed with
-`install -m 0755` and run for `--version`.
+Audit basis: this checkout is tag **`v0.19.0`**, commit
+**`929ccc1e7596bedc6f93b7b1496ec045648ecfc7`** (`git rev-parse HEAD`, released 2026-11-30).
+Inspection date **2026-12-03**. The installed `/Applications/FigCraft.app` matches the release —
+version 0.19.0, bundle identifier `ai.storyteller.figcraft` — and its binary prints
+`FigCraft 0.19.0 (929ccc1e7596bedc6f93b7b1496ec045648ecfc7)` for `--version`, which returns
+before any window is created. The GUI was never launched, and the macOS bundle holds only the GUI
+binary (`Contents/MacOS` = `FigCraft`), no CLI. No build or test run was made this round.
 
-v0.16.0 → v0.18.1 delta: **448 files changed** (+22,803/−1,969), measured with `git diff
-v0.16.0..HEAD` (the shallow clone holds one squashed commit between the tags). Automation-surface
-**id sets** were diffed between the two tags: nine command ids are new and **none removed** —
-`board.mindMap`, `board.mindMapAdd`, `collab.reconnect`, `selection.createColorStyle`,
-`text.direction`, `text.directionAuto`, `text.directionLtr`, `text.directionRtl`, `tool.crosshair`.
-`spec!` sites move 637 → **646** engine-wide and 488 → **493** in `crates/engine/src/cmd/`
-(641 distinct literal ids; a few ids are const-built). `board.*` commands 21 → **23**,
-`collab.*` 21 → **22**, locale catalogs 24 → **25** (`crates/ui-egui/locales/zh-Hant.toml` added). MCP `TOOL_NAMES`, CLI
-`Command` variants, control dispatch and plugin `API_VERSION` are byte-identical in membership.
-Feature work: mind maps step 1 (`crates/doc/src/board_mindmap.rs` `mind_layout`,
-`crates/engine/src/boards/board/mindmap.rs`, `crates/engine/src/board_mindmap_tests.rs`); per-
-paragraph text direction (`crates/engine/src/cmd/text.rs`, `crates/format/src/fig/text_direction_tests.rs`);
-selection colour styles (`crates/engine/src/selection/selection_colors.rs`,
-`crates/ui-egui/src/panels/selection_colors.rs`); Suggest auto layout
-(`crates/engine/src/cmd/structure/suggest.rs`, `crates/engine/src/layout_suggest_tests.rs`);
-placement crosshair (`crates/engine/src/cmd/view.rs`, `crates/engine/src/place_crosshair_tests.rs`);
-export colour profile and JPG quality (`crates/engine/src/export_profile_tests.rs`,
-`crates/engine/src/jpg_export_tests.rs`, `crates/mcp/tests/it/export_profile.rs`); `.fig` scale
-handling (`crates/format/src/fig/export/scale.rs`, `crates/format/src/fig/scale_factor_tests.rs`);
-Developer Mode naming (`docs/feature-names.md`, `crates/ui-egui/src/naming_tests.rs`,
-`crates/mcp/tests/display_names.rs`); the `craft-web-api` page API
-(`apps/figcraft-web/src/api.rs`); reconnect pacing (`crates/collab-net/src/throttle.rs`,
-`crates/collab-net/src/driver.rs`). Hardening: terminal-escape-safe CLI output
-(`apps/figcraft-cli/src/files.rs`), import id collisions
-(`crates/engine/src/cmd/file/import_ids.rs`), ICU4X word breaks (`crates/text/src/breaks.rs`),
-SVG `color()`/`color-mix()` import (`crates/svg/src/import/css_color.rs`), pending-update install
-on quit (`apps/figcraft/src/main.rs`).
+v0.18.1 → v0.19.0 delta: **916 files changed** (+92,924/−13,032), measured with `git diff
+v0.18.1..HEAD`. Command specs move **645 → 670** registered engine-wide (646 → 671 textual `spec!(` occurrences;
+one is the macro's doc comment in `crates/engine/src/cmd.rs:55`) and **493 → 501** in
+`crates/engine/src/cmd/`. The generated parity checklist (2026-11-29) independently reports **670
+commands** and **215 / 215 menu items**. MCP tools **19 → 24**; prompts **6 → 8** (the previous
+skill said 4 — wrong at v0.18.1 as well: `fix_comments` and `watch_comments` already shipped);
+locales **25 → 27** (`he`, `ta`); keymap **163 → 167** binding rows, gestures **47 → 48**; plugin
+API **6 → 7**; `board.*` **23 → 25** (`board.codeBlock`, `board.setLanguage`); `collab.*` **22** and
+CLI subcommands **10** unchanged as sets; app control methods **17 → 18** (`events.poll` is now
+answered by the app's control server, not only the MCP bridge).
 
-Prior delta, kept for history: v0.15.0 → v0.16.0 changed 133 files with exactly one new command id
-(`text.wrapStyle`), glass optics, the Bend tool click and the web host bridge; older rounds are in
-`CHANGES.md`.
+New capability families this tag: deterministic design review (26 rules, 3 presets), design
+context, asset handoff, visual compare, screen-size versions, Code Connect from MCP, DTCG tokens,
+camera-raw import, board code blocks, mind maps in the toolbar/keyboard, token-authenticated
+control channel, the ArtCraft Launcher agents switch, and `--strict` CLI export validation.
 
-## CLI availability (measured 2026-11-15)
+## CLI availability (release metadata, 2026-12-03)
 
-The ArtCraft Launcher installs `FigCraft.app` only; the headless CLI is a separate release asset, so a
-launcher-only install has no `figcraft-cli` on `PATH`. Measured this round:
+The ArtCraft Launcher installs `FigCraft.app` only; the headless CLI is a separate release asset,
+so a launcher-only install has no `figcraft-cli` on `PATH`.
 
-| Fact | Measured value |
+| Fact | Value |
 |---|---|
-| Release asset | `figcraft-cli-0.18.1-macos-universal.zip` |
-| Size | 90.7 MB — `content-length: 90711341` on the release asset |
-| `SHA256SUMS.txt` entry | `87efbca334e0925fce328ede159faef2df781b2a167d573888044127bfd4b0de  figcraft-cli-0.18.1-macos-universal.zip` |
-| Release URL | `https://github.com/storytold/figcraft/releases/download/v0.18.1/figcraft-cli-0.18.1-macos-universal.zip` |
-| Bundle `find` result | `ls /Applications/FigCraft.app/Contents/MacOS` → `FigCraft`; `find "/Applications/FigCraft.app" -name 'figcraft-cli'` → no output (the bundle ships no CLI) |
-| On `PATH` | `command -v figcraft-cli` → nothing |
+| Release asset | `figcraft-cli-0.19.0-macos-universal.zip` |
+| Size | **97.0 MB** — 101,751,434 bytes |
+| `SHA256SUMS.txt` entry | `435a282994cbcdb35d6dfbf9d52e303fce7b3ab47ed21b8759723704d1a546e7  figcraft-cli-0.19.0-macos-universal.zip` |
+| Release URL | `https://github.com/storytold/figcraft/releases/download/v0.19.0/figcraft-cli-0.19.0-macos-universal.zip` |
+| Bundle contents | `Contents/MacOS` holds `FigCraft` only; no `figcraft-cli` inside the bundle |
+| On `PATH` | not installed by the launcher |
 
-What was run, end to end, with the recipe that now sits in `SKILL.md` › How to operate › Getting the
-CLI (`$SCRATCH` is a throwaway scratch directory — the shipped recipe installs to `~/.local/bin`, and
-nothing was added to `PATH` for this proof):
-
-```sh
-$ ASSET="figcraft-cli-0.18.1-macos-universal.zip"
-$ REL="https://github.com/storytold/figcraft/releases/download/v0.18.1"
-$ curl -fLO "$REL/$ASSET" && curl -fLO "$REL/SHA256SUMS.txt"
-$ grep -F "$ASSET" SHA256SUMS.txt
-87efbca334e0925fce328ede159faef2df781b2a167d573888044127bfd4b0de  figcraft-cli-0.18.1-macos-universal.zip
-$ expected=$(grep -F "$ASSET" SHA256SUMS.txt | awk '{print $1}')
-$ actual=$(shasum -a 256 "$ASSET" | awk '{print $1}')
-expected=87efbca334e0925fce328ede159faef2df781b2a167d573888044127bfd4b0de
-actual  =87efbca334e0925fce328ede159faef2df781b2a167d573888044127bfd4b0de
-checksum OK
-$ unzip -oq "$ASSET"
-$ file figcraft-cli-0.18.1-macos-universal/figcraft-cli
-figcraft-cli-0.18.1-macos-universal/figcraft-cli: Mach-O universal binary with 2 architectures: [x86_64:Mach-O 64-bit executable x86_64] [arm64]
-$ install -m 0755 figcraft-cli-0.18.1-macos-universal/figcraft-cli "$SCRATCH/figcraft-cli"
-$ "$SCRATCH/figcraft-cli" --version
-figcraft-cli 0.18.1
-```
-
-`unzip` yields one top-level directory, `figcraft-cli-0.18.1-macos-universal/`, with 34 entries:
-`LICENSE-APACHE`, `LICENSE-MIT`, `NOTICE`, 29 `OFL-*.txt` font licences, `README.md` and the
-192,597,248-byte executable `figcraft-cli`.
-
-The binary runs standalone (no app launch, no GUI) and reports the version this skill is written
-against. The other three apps in this writer's batch were measured the same way short of the download:
-`curl -fSIL` on the asset (HTTP 200 + byte size), `SHA256SUMS.txt` fetched and the asset's line read,
-`ls`/`find` on the bundle.
+The install recipe in `SKILL.md` was not re-run this round; the values above come from the
+orchestrator's release-asset probe and agree with `SHA256SUMS.txt`. A launcher-only install has no
+CLI — `command not found` means "not installed", not "unsupported".
 
 ## 1. Capability claims → evidence → tier
 
 | # | Claim | Evidence (repo-relative) | Tier |
 |---|---|---|---|
-| 1 | 646 `spec!` registration sites engine-wide, 493 in the command directory (637/488 at v0.16.0); 641 distinct literal ids; 9 new ids, none removed | `crates/engine/src/cmd.rs:57` `macro_rules! spec`; `grep -rho 'spec!(' crates/engine/src \| wc -l` = 646; literal-id parse = 641 | implemented |
-| 2 | Menu coverage is 100% by the last generated check (212/212, generated 2026-10-21); the live catalog now counts **214** items minus `OWN`/`collab.*` | `docs/parity-checklist.md:7`; `crates/engine/src/catalog.rs` `MENU`, `OWN` (6 ids), `parity()`; static count 214 | implemented (doc stale for the total) |
-| 3 | 163 keymap binding rows, 12 groups, 47 gesture rows; docs track 136 documented shortcut rows, 135 bound | `crates/engine/src/keymap.rs` `KEYS` (163 `k(` rows), `GESTURES` (47 rows), `enum Group` (12); `docs/ui-parity.md` › Documented shortcuts | implemented |
-| 4 | 10 CLI subcommands; `mcp --attach --timeout` 1–600 s; `--help` anywhere; export lacks colour-profile/quality flags | `apps/figcraft-cli/src/args.rs` `enum Command` (`info export convert render run commands mcp plugin connect perf`), `--timeout` parsing tests | implemented |
-| 5 | 17 control methods dispatched by the app channel; `events.poll` documented but only MCP implements it | `crates/ui-egui/src/control.rs` — 16 match arms + `ui.screenshot` routed in `route_queued`; `crates/mcp/src/{headless,tools}.rs`; `docs/control-protocol.md` lists 18 method sections including `events.poll` | implemented (17, not 18) |
-| 6 | 19 MCP tools (set unchanged); 3 resources + 2 templates; 4 prompts | `crates/mcp/src/tools.rs` `TOOL_NAMES` (19); `crates/mcp/src/resources.rs` (`document`, `commands`, `comments`; `node/{id}`, `command/{id}`); `crates/mcp/src/prompts.rs` (4) | implemented |
-| 7 | 23 `board.*` commands incl. `board.mindMap`/`board.mindMapAdd`; `board.editText` is a UI request, not a command | `crates/engine/src/boards/` `spec!` ids; `crates/engine/src/boards/board/mindmap.rs`; `crates/ui-egui/src/app/commands.rs:135` handles `board.editText` | implemented |
-| 8 | 22 `collab.*` commands, incl. new `collab.reconnect` | `crates/engine/src/sharing/live/join.rs:223`; `grep -rho '"collab\.[a-zA-Z]*"' crates/engine/src \| sort -u` = 23 strings, one the bare prefix | implemented |
-| 9 | Plugin API version **6**; `saveFile` permission; four example plugins | `crates/plugin/src/manifest.rs:11` `API_VERSION: u32 = 6`; `plugins/examples/{counter,export-names,swatch-grid,tidy-names}` | implemented |
-| 10 | **25** locale catalogs, `zh-Hant` added at this tag | `ls crates/ui-egui/locales/` = 25 `.toml`; `git diff` adds `crates/ui-egui/locales/zh-Hant.toml` | implemented |
-| 11 | Mind maps: root + up to 20 children on curved branch connectors; child/sibling add; relayout from root; 2,000-node and depth-64 caps; 88/48 spacing; no toolbar/shortcut/`+`/reparent yet | `crates/engine/src/boards/board/mindmap.rs`; `crates/doc/src/board_mindmap.rs` (`MIND_MAX_NODES`, `MIND_MAX_DEPTH`, `MIND_GAP_X`, `MIND_GAP_Y`, `MIND_MAX_STARTERS`); `docs/boards-parity.md` › Mind maps | implemented (partial, step 1) |
-| 12 | Per-paragraph text direction with `auto|ltr|rtl`, `node.set textDirection`, inspect fields, CSS `direction`, `.fig` `sourceDirectionality` | `crates/engine/src/cmd/text.rs:457-475`; `docs/ui-parity.md` › Text direction; `crates/format/src/fig/text_direction_tests.rs` | implemented (not in text styles) |
-| 13 | Selection colors: shared paint list, one-undo edits, style/variable apply/detach, per-row library styles, `selection.createColorStyle` | `crates/engine/src/selection/selection_colors.rs:135`; `crates/ui-egui/src/panels/selection_colors.rs`; `docs/ui-parity.md` › Selection colors | implemented (partial tail) |
-| 14 | Suggest auto layout splits into rows/columns, wraps bands in hugging nested frames, returns warnings | `crates/engine/src/cmd/structure/suggest.rs:226`; `crates/engine/src/layout_suggest_tests.rs` | implemented |
-| 15 | Placement crosshair: arrows show/move it with a shape/frame tool, Enter places (`tool.place`) | `crates/engine/src/cmd/view.rs:543`; `crates/engine/src/place_crosshair_tests.rs`; `docs/ui-parity.md` | implemented |
-| 16 | Export colour profile (`sameAsFile|srgb|displayP3`) for PNG/JPG/WebP and JPG `quality` 1–100 (default 90), on `file.export`, export settings and MCP `export`; SVG/PDF/XML always sRGB | `crates/engine/src/cmd/file.rs` `file.export` params; `crates/engine/src/export_profile_tests.rs`; `crates/engine/src/jpg_export_tests.rs`; `crates/mcp/src/tools.rs` export schema | implemented |
-| 17 | Developer Mode is the UI name (ids `view.devMode`/`dev.*`, saved fields unchanged; "Dev Mode" search alias) | `docs/feature-names.md`; `crates/engine/src/catalog.rs` `SEARCH_ALIASES`; `crates/ui-egui/src/naming_tests.rs`; `crates/mcp/tests/display_names.rs` | implemented |
-| 18 | Web page API: `request`, `execute`, `commands`, `docInspect`, `uiInspect`, `screenshot` from `craft-web-api`, plus `inspect`, `openFile`, `captureDownloads`, `files`, `readFile`; 30 s timeout and cancellation | `apps/figcraft-web/src/api.rs`; `docs/control-protocol.md` › In the browser | implemented |
-| 19 | Live sessions reconnect until leave, merge offline edits on rejoin, and expose `collab.reconnect`; paced queues per connection | `crates/engine/src/sharing/live/join.rs`; `crates/collab-net/src/{throttle,driver}.rs`; `docs/collaboration-parity.md` | implemented (preview feature) |
-| 20 | `.penpot` (Penpot 2.x) import and export, offline on desktop/CLI/MCP/WASM; `.jam` imports as a board, export unsupported | `crates/format/src/penpot.rs`; `crates/engine/src/cmd/file/{load,export}.rs`; `docs/penpot.md`; `docs/file-format-parity.md` | implemented (Penpot best effort) |
-| 21 | `.figcraft` bounds: ≤100 versions, ≤100 branches, 16× document ratio within 512 MiB member, 4 GiB/1 GiB document cap, 6 GiB/2 GiB per-open unpack, images 20k/4 GiB | `crates/format/src/lib.rs` `MAX_VERSIONS`, `MAX_BRANCHES`, `DOCUMENT_RATIO`, `MAX_MEMBER`, `MAX_DOCUMENT`, `MAX_UNPACKED`, `IMAGE_BUDGET` | implemented |
-| 22 | Export formats: png, jpg, svg, pdf, webp, xml (Android Vector Drawable), fig, penpot; JSON only through CLI `convert`/`run --out` | `crates/doc/src/props.rs` `ExportFormat::{ALL,from_ext}`; `crates/engine/src/cmd/file/export.rs`; `apps/figcraft-cli/src/files.rs` | implemented |
-| 23 | No Figma plugins, no AI, no spell check, no HEIC/video, no `.deck`; `.fig` unproven on real files | `docs/gaps.md` 1, 3, 6, 11, 19; `docs/file-format-parity.md`; `docs/plugins.md` | not implemented (verified absent) |
+| 1 | 670 registered command specs (671 textual `spec!(` sites incl. the macro doc line); 501 in `crates/engine/src/cmd/`; generated checklist reports 670 commands and 215/215 menu items | `crates/engine/src/cmd.rs` `spec!`, `registry()`; `crates/engine/src/catalog.rs` `MENU`/`OWN`; `docs/parity-checklist.md` | implemented |
+| 2 | 10 CLI subcommands; new `--strict`, `--vd-compat`, `--in-place`, `--headless`, `--automation-allow-server`; no colour-profile/JPG-quality flag | `apps/figcraft-cli/src/args.rs` `enum Command`, `ExportArgs`, `ConvertArgs`, `RunArgs`, `McpArgs` | implemented |
+| 3 | **18 app control methods**: the 16 `handle()` arms, `ui.screenshot` routed in `route_queued`, and `events.poll` answered by the socket layer without the UI thread; now **token-authenticated** with a per-launch owner-only token file required on a connection's first request; `FIGCRAFT_CONTROL_TOKEN`/`FIGCRAFT_CONTROL_DIR` override it | `crates/ui-egui/src/control.rs` `handle`, `route_queued`; `apps/figcraft/src/{control_server,agents}.rs` (`method == "events.poll"`); `docs/control-protocol.md` | implemented |
+| 4 | 24 MCP tools (five new: `design_context`, `export_assets`, `compare_design`, `component_mappings`, `sync_mappings`); 3 resources + 2 templates; 8 prompts | `crates/mcp/src/tools.rs` `TOOL_NAMES`; `crates/mcp/src/{resources,prompts}.rs` | implemented |
+| 5 | MCP routes to the open app through the ArtCraft Launcher's agents switch; `--headless`; `--attach` reads the app's token file | `apps/figcraft-cli/src/live.rs`, `apps/figcraft-cli/src/lib.rs` `mcp_plan`, `mcp_roots`; `docs/mcp.md` | implemented |
+| 6 | Design review: 26 rules, 3 presets, audit/fix/assert/configure/rules; fix is one undo step; truncation and `unchecked` reported | `crates/engine/src/design/mod.rs`, `crates/engine/src/design/rules.rs` (`RULES`), `crates/doc/src/design_review.rs` (`DesignPreset`) | implemented |
+| 7 | Design context returns explicit/derived/tokens/unsupported/code/children, variables, styles, components, fonts, assets, responsive and `missing` | `crates/engine/src/dev/design_context.rs` `inspect.designContext`; `docs/mcp.md` › Design context | implemented |
+| 8 | Asset handoff writes originals as-is, vectors as SVG, styled layers through export settings, content-hash names, 200-layer cap | `crates/engine/src/dev/asset_handoff.rs` `file.exportAssets`; `docs/mcp.md` › Asset handoff | implemented |
+| 9 | Visual compare returns changed percent and up to 100 largest differing layers with tolerance | `crates/engine/src/dev/visual_compare.rs` `inspect.compare` | implemented |
+| 10 | Screen-size versions stored in layer data; rules as Responsive annotation notes; explicit only | `crates/engine/src/dev/responsive.rs` `responsive.set/rule/list`; `docs/dev-mode-parity.md` | implemented |
+| 11 | Board code blocks: 16 languages, toolbar + backtick, syntax colouring, width-only handles, next block | `crates/engine/src/boards/board/code.rs`, `crates/doc/src/board_code.rs`, `docs/boards-parity.md` | implemented (partial: no line numbers) |
+| 12 | Mind maps in toolbar/keyboard: click placement, Cmd/Ctrl+Enter child, Shift+Cmd/Ctrl+Enter sibling, drag-to-reparent, relayout | `crates/engine/src/boards/board/mindmap.rs`, `crates/doc/src/board_mindmap.rs`, `docs/boards-parity.md` | implemented (partial: no detach/left side/`+`) |
+| 13 | 25 `board.*` commands (26 quoted ids minus `board.editText`, a UI request) | `crates/engine/src/boards/`; `crates/ui-egui/src/app/commands.rs` handles `board.editText` | implemented |
+| 14 | DTCG (2025.10) token export/import, with modes/strings/booleans/scopes under `$extensions` | `crates/format/src/dtcg.rs`, `crates/engine/src/cmd/variables_io.rs` | implemented |
+| 15 | Camera-raw import: 21 extensions, developed once to JPEG q95, desktop-only | `crates/format/src/raw.rs` `EXTENSIONS`, `crates/format/src/lib.rs` `developed_if_raw`, `crates/engine/src/cmd/file/load.rs` | implemented (desktop) |
+| 16 | Live sessions: 22 `collab.*` commands, shared branches, pinned TLS for off-loopback hosts | `crates/engine/src/sharing/live/join.rs`, `crates/collab-net/src/cert.rs`, `docs/collab-protocol.md` | implemented (preview) |
+| 17 | Plugin API 7 with host-provided `nowMs`/`utcOffsetMin`; sandbox still has no clock/fs/net | `crates/plugin/src/manifest.rs:11`, `docs/plugins.md` | implemented |
+| 18 | 27 locale catalogs; `he` and `ta` added at this tag | `crates/ui-egui/locales/` (27 `.toml`), `git diff --name-status v0.18.1..HEAD -- crates/ui-egui/locales/` | implemented (quality unverified) |
+| 19 | `.fig`/Sketch/Penpot/SVG/PDF/vector-drawable encode/decode now delegates to craft-libs; native archive caps imported from `craft-figcraft-format` | `Cargo.toml` craft-libs rev, `crates/format/src/fig.rs` (`craft_fig` imports), `crates/format/src/lib.rs` re-exports | implemented (internals external) |
+| 20 | No HEIC/video/PDF import, no `.jam`/`.deck` export, no Figma plugins, no generative AI, no spell check | `docs/gaps.md` 1, 6, 11, 12, 19; `docs/file-format-parity.md` | not implemented (verified absent) |
 
-## 2. Automation-surface counts: v0.16.0 → v0.18.1
+## 2. Automation-surface counts: v0.18.1 → v0.19.0
 
-| Surface | v0.16.0 | v0.18.1 (measured) | Change |
+| Surface | v0.18.1 | v0.19.0 (measured) | Change |
 |---|---:|---:|---|
-| `spec!` registration sites (engine / command dir) | 637 / 488 | **646 / 493** | +9 / +5 |
-| Distinct literal command ids | 632 | **641** | +9, none removed |
-| Menu items counted by `catalog::parity` | 212 | **214** static (doc still 212) | +2 counted `Text direction` rows (`Auto` is in `OWN`) |
-| Keymap binding rows / groups / gestures | 163 / 12 / — | **163 / 12 / 47** | bindings unchanged |
+| Command specs registered | 645 | **670** | +25, none removed |
+| `spec!(` textual occurrences | 646 | **671** | +25 (one is the macro doc line) |
+| `spec!(` in `crates/engine/src/cmd/` | 493 | **501** | +8 |
+| Menu items counted by `catalog::parity` | 212 generated / 214 static | **215 / 215** (generated 2026-11-29) | +1 |
+| Keymap binding rows / groups / gestures | 163 / 12 / 47 | **167 / 12 / 48** | +4 / 0 / +1 |
 | CLI subcommands | 10 | **10** | unchanged set |
-| Control methods (app channel) | 17 | **17** | unchanged set |
-| MCP tools | 19 | **19** | unchanged set |
+| Control methods (app channel) | 17 | **18** | +`events.poll`, now served by the app; token required |
+| MCP tools | 19 | **24** | +5 |
 | MCP resources/templates | 3 + 2 | **3 + 2** | unchanged |
-| MCP prompts | 4 | **4** | unchanged |
-| `collab.*` commands | 21 | **22** | +`collab.reconnect` |
-| `board.*` commands | 21 | **23** | +`board.mindMap`, `board.mindMapAdd` |
+| MCP prompts | **6** (baseline said 4) | **8** | +2 (`design_review`, `implement_design`) |
+| `collab.*` commands | 22 | **22** | unchanged |
+| `board.*` commands | 23 | **25** | +`board.codeBlock`, `board.setLanguage` |
 | Board templates | 5 | **5** | unchanged |
-| Plugin API | 6 | **6** | unchanged |
-| Locale catalogs | 24 | **25** | +`zh-Hant` |
-| Design templates / examples / example plugins | 8 / 5 / 4 | **8 / 5 / 4** | unchanged (baseline said 3 plugins: wrong) |
+| Design templates / examples / example plugins | 8 / 5 / 4 | **8 / 5 / 4** | unchanged |
+| Plugin API | 6 | **7** | +host time |
+| Locale catalogs | 25 | **27** | +`he`, +`ta` |
+| Design-review rules / presets | — | **26 / 3** | new |
+| Camera-raw extensions | — | **21** | new |
 
 ## 3. What was re-measured, carried forward, and how
 
-Re-measured at this tag (method in §5): every row of the count table; the full command-id set diff
-against `v0.16.0`; `board.*`, `collab.*` and locale directory set diffs; the MCP tool name array;
-CLI `Command` variants; control dispatch arms; plugin `API_VERSION`; keymap row/group/gesture counts;
-templates, examples and plugin-example directories; prototype enums (`Trigger` 10, `Action` 11,
-`Transition` 8, `Easing` 13 in `crates/doc/src/proto.rs`); `crates/format/src/lib.rs` limits. The
-installed bundle's version string was read from `--version` and `Info.plist`.
+Re-measured at this tag (method §5): every row of the count table; the command-site growth per
+file; `board.*`/`collab.*`/locale set diffs against v0.18.1; the MCP `TOOL_NAMES` array and
+`PROMPTS` array (including a correction of the baseline's prompt count by reading the old tag);
+CLI `Command` variants and new flags; control dispatch arms and the token gate; plugin
+`API_VERSION`; keymap row/group/gesture counts; design rules/presets; raw extension list; templates,
+examples and plugin-example directories; prototype enums (`Trigger` 10, `Action` 11, `Transition`
+8, `Easing` 13 in `crates/doc/src/proto.rs`).
 
 Carried forward after a path check (code unchanged or change irrelevant to the claim): frames/
-shapes/text/vector/component/design-system/Developer Mode capability prose; `.figcraft` member
-layout; `.fig`/REST/Sketch import behaviour; live-session command groups other than reconnect;
-server subcommands. The `docs/` statements behind those claims were re-read where the diff touched
-them.
+shapes/text/vector/component/design-system prose; `.figcraft` member layout; `.fig`/REST/Sketch
+import behaviour; live-session command groups; server subcommands. Claims whose implementation
+moved into craft-libs are marked "internals external" and the rev is named.
 
 Deliberately **not** claimed: any live GUI behaviour, any `.fig` fidelity against real Figma files,
-or any `figcraft-cli commands --json` output — no build was made, and the downloaded release CLI was
-only asked for `--version` (see CLI availability above), so no command count comes from a binary.
+any live control/MCP connection, the exact contents of the CLI zip, or the numeric native-format
+caps (now imported from `craft-figcraft-format`).
 
 ## 4. Doc-vs-code drift found at this tag (code wins)
 
-| Doc statement | Code reality |
+| Doc / baseline statement | Code reality |
 |---|---|
-| `docs/parity-checklist.md` "212 / 212 menu items" (generated 2026-10-21) | `catalog::MENU` minus `OWN`/`collab.*` = **214**; the three `Text ▸ Text direction` rows postdate the generated file. `text.directionAuto` is in `OWN`, so only two are counted |
-| README "about 49%" vs measured table ~53% ready / ~85% breadth / ~94% core | both are self-assessments; the measured table is the closer number |
-| `docs/control-protocol.md` documents `events.poll` as a control method (18 sections) | the app channel has no such arm (16 `handle()` arms + `ui.screenshot` = 17); only `crates/mcp/src/headless.rs` implements `events.poll` |
-| `docs/architecture.md` "two example plugins" | `plugins/examples/` holds **four** (counter, export-names, swatch-grid, tidy-names); the baseline skill's "three" was also wrong |
-| Baseline skill said `MAX_UNPACKED` 4 GiB/1 GiB | `MAX_DOCUMENT` is 4 GiB/1 GiB; `MAX_UNPACKED` is **6 GiB/2 GiB** (unchanged since v0.16.0) |
-| Baseline skill said 129 documented shortcut rows / 128 bound | `docs/ui-parity.md` now says **136 / 135** |
-| Release notes say "mind maps in the document and engine (#2226, step 1)" | correct, but partial: command-only, no toolbar/shortcuts; `docs/boards-parity.md` is the accurate status |
-| `docs/feature-names.md` calls the rename complete | ids, preference keys and saved fields intentionally keep `devMode`; "Dev Mode" survives as an Actions-palette search alias |
-| MCP `open_file`'s tool description lists only `.figcraft`, `.json`, `.fig`, `.sketch`, `.svg` and images | the handler forwards to `file.open`, which also reads `.jam` (as a board) and `.penpot`; the description lags the code |
+| Baseline: "646 command registrations" at v0.18.1 | 646 was the textual `spec!(` count; **645** were registered (one is the macro doc comment), so growth is **645 → 670** |
+| Baseline: "4 MCP prompts" | v0.18.1 already had **6** (`fix_comments`, `watch_comments` present); v0.19.0 has **8** |
+| Baseline: "17 control methods", `events.poll` MCP-only | the app now answers **18**: `events.poll` is handled by the control server's socket layer, without the UI queue |
+| `docs/target-app-parity.md` Headline: 212 / 212 menu items (2026-10-17) | `docs/parity-checklist.md` (2026-11-29) reports **215 / 215**; a static count of `MENU` minus `OWN`/`collab.*` gives 215 |
+| `docs/parity-checklist.md`: "670 commands" | 670 registered; 671 textual `spec!(` occurrences because `crates/engine/src/cmd.rs:55` mentions `spec!` in the macro's doc comment |
+| Baseline: native `.figcraft` caps defined in `crates/format/src/lib.rs` | the constants are now re-exported from craft-libs `craft-figcraft-format`; this repo no longer defines their values |
+| `docs/mcp.md` tool table repeats `create_node`/`set_properties` rows | `TOOL_NAMES` has 24 unique tools; trust the array |
+| Baseline: CLI asset 90.7 MB | v0.19.0 asset is **97.0 MB** (101,751,434 bytes) |
+| Release notes: "expanded agent workflows, authenticated access" | confirmed: token gate plus the launcher agents switch; `figcraft-cli mcp` routes to the open window |
+| Release notes: "browser build alongside desktop packages" | confirmed as a WASM target, but Penpot/Sketch import-export and raw development are desktop-only (`penpot_web.rs`, `sketch_web.rs`, `cfg(not(target_arch="wasm32"))`) |
 
 ## 5. Verification commands (read-only)
 
 ```sh
-git -C <clone> rev-parse HEAD                                   # 4acc293c2ec941ac1400837ee7e3ab51780399f8
-git -C <clone> describe --tags --exact-match HEAD               # v0.18.1
-git diff --name-only v0.16.0..HEAD | wc -l                      # 448
-grep -rho 'spec!(' crates/engine/src | wc -l                    # 646
-grep -rho 'spec!(' crates/engine/src/cmd/ | wc -l               # 493
-grep -rhoE '"board\.[a-zA-Z]+"' crates/engine/src | sort -u | wc -l   # 24 strings (1 is a UI request) -> 23 commands
-grep -rho '"collab\.[a-zA-Z]*"' crates/engine/src | sort -u | wc -l   # 23 strings (1 bare prefix) -> 22 commands
-ls crates/ui-egui/locales/ | wc -l                              # 25
-awk '/pub const TOOL_NAMES/,/^\];/' crates/mcp/src/tools.rs | grep -oE '"[a-z_]+"' | wc -l  # 19
-grep -n 'API_VERSION' crates/plugin/src/manifest.rs             # u32 = 6
-grep -cE '^\s+k\(' crates/engine/src/keymap.rs                  # 163 binding rows
-awk '/pub static GESTURES/,0' crates/engine/src/keymap.rs | grep -cE '^\s+\('   # 47
-grep -n '212 / 212' docs/parity-checklist.md                # stale generated total (2026-10-21)
-"FigCraft.app/Contents/MacOS/FigCraft" --version                # FigCraft 0.18.1 (4acc293c2ec9…)
+git -C <clone> rev-parse HEAD                                   # 929ccc1e7596bedc6f93b7b1496ec045648ecfc7
+git -C <clone> describe --tags --exact-match HEAD               # v0.19.0
+git diff --name-only v0.18.1..HEAD | wc -l                      # 916
+git diff --shortstat v0.18.1..HEAD                              # +92924 -13032
+grep -rho 'spec!(' crates/engine/src | wc -l                    # 671 (one is the doc comment) -> 670 specs
+grep -rho 'spec!(' crates/engine/src/cmd/ | wc -l               # 501
+grep -rhoE '"board\.[a-zA-Z]+"' crates/engine/src | sort -u | wc -l   # 26 strings; minus board.editText -> 25
+grep -rhoE '"collab\.[a-zA-Z]+"' crates/engine/src | sort -u | wc -l  # 22
+ls crates/ui-egui/locales/ | wc -l                              # 27
+awk '/pub const TOOL_NAMES/,/^\];/' crates/mcp/src/tools.rs | grep -oE '"[a-z_]+"' | wc -l   # 24
+awk '/pub const PROMPTS/,0' crates/mcp/src/prompts.rs | grep -A1 'PromptDef {' | grep -c 'name: "'   # 8
+grep -n 'API_VERSION' crates/plugin/src/manifest.rs             # u32 = 7
+grep -cE '^\s+k\(' crates/engine/src/keymap.rs                  # 167 binding rows
+awk '/pub static GESTURES/,0' crates/engine/src/keymap.rs | grep -cE '^\s+\('   # 48
+awk '/const RULES/,/^\];/' crates/engine/src/design/rules.rs | grep -c 'id: "'  # 26
+grep -cE '^\s*"[a-z]+\.[a-z.]+"\s*=>' crates/ui-egui/src/control.rs  # 16 arms in handle()
+grep -c 'method == "events.poll"' apps/figcraft/src/control_server.rs # 1, answered outside handle()
+# ui.screenshot is the other method routed outside handle() (route_queued) -> 18 total
+grep -n 'EXTENSIONS' -A3 crates/format/src/raw.rs               # 21 raw extensions
+"FigCraft.app/Contents/MacOS/FigCraft" --version                # FigCraft 0.19.0 (929ccc1e7596…)
 ```
+
+Menu total (static): `catalog::MENU` has 223 entries; 2 are `collab.*` and 6 are in `OWN`, leaving
+215 — matching `docs/parity-checklist.md`.
 
 ## 6. Uncertain / not verified
 
-- The exact live command count behind the 646 `spec!` sites (const-built ids): the registry is
-  `figcraft-cli commands --json`. No build was made this round, and the downloaded release CLI was only
-  asked for `--version` (see CLI availability above), so no command count comes from a binary.
-- Whether all 214 catalog items resolve to a command: a static scan leaves four ids
-  (`object.rotate180`, `view.zoom50|100|200`) unmatched as literal `spec!` ids; they may be
-  const-built. Re-run `cargo xtask parity`.
-- GUI behaviour was not exercised; registry, docs and packaging are the evidence.
-- `.fig`/`.jam`/`.sketch`/REST/Penpot fidelity is best-effort and unproven against real files
-  (`docs/gaps.md`).
-- Mind-map layout numbers (88/48) and caps were read from code and mirrored in `docs/boards-parity.md`,
-  not measured against the incumbent.
-- The server's public-hosting tail (Caddyfile, owner tokens, idle expiry) was not exercised.
-
-## Round 2026-11-12 (refresh)
-
-- Pinned to `v0.18.1` = `4acc293c2ec941ac1400837ee7e3ab51780399f8` (installed `FigCraft 0.18.1
-  (4acc293c2ec9…)`, bundle id `ai.storyteller.figcraft`). GUI not launched; no CLI in the bundle.
-- Re-measured: `spec!` sites 637 → **646** / 488 → **493**; command-id diff **+9 / −0**;
-  `board.*` **23**; `collab.*` **22**; locales **25**; MCP **19**; CLI **10**; control **17**;
-  keymap **163** bindings, **12** groups, **47** gestures; plugin API **6**; templates **8 + 5**;
-  examples **5**; example plugins **4** (baseline's 3 corrected).
-- Corrected stale figures by measuring both tags: menu total 212 → **214** static (generated doc
-  stale), shortcut rows **136/135** (not 129/128), `MAX_UNPACKED` **6 GiB/2 GiB** (baseline
-  conflated it with `MAX_DOCUMENT`), example plugins **4** (not 3).
-- Added this round to `SKILL.md`: mind maps, text direction, selection colour styles, Suggest auto
-  layout, placement crosshair, export colour profile/JPG quality, Developer Mode naming, the
-  `craft-web-api` page API, reconnect, Penpot import/export, ICU4X word breaks and the CLI's
-  terminal-escape hardening. Every cited repo-relative path was re-resolved against this clone.
+- **No live command count from a binary.** No build was made and no CLI was downloaded this round;
+  670 comes from static registration sites plus the generated checklist. The live answer is
+  `figcraft-cli commands --json`.
+- **Native-format caps are external.** Version/branch/member/document/unpack limits are imported
+  from `craft-figcraft-format` at the pinned rev; their values were not measurable in this checkout.
+- **GUI behaviour was not exercised.** Registry, docs, tests and packaging are the evidence.
+- **Control authentication was read, not exercised.** The token file write, first-line gate and
+  agents-switch routing were verified in code and docs, not over a live socket.
+- **`.fig`/`.jam`/`.sketch`/REST/Penpot fidelity** remains best-effort and unproven against real
+  files (`docs/gaps.md` 1 and 3).
+- **Design-review quality is unmeasured.** Rule definitions and tests exist, but no corpus scores
+  were compared against a designer's judgment.
+- **TLS live sessions, the public server deployment and the browser build** were not exercised.
+- **Camera-raw development** was verified in code; no raw sample was developed this round.

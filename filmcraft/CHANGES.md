@@ -1,3 +1,121 @@
+# 2026-12-03 — v0.20.1 -> v0.21.0
+
+Re-pinned: v0.20.1 (`cedf0c9bd060eb06a977d532402be2097c9ebe42`) -> **v0.21.0**
+(`1d72183dba1a424c16404741982472f98e294253`, installed `filmcraft 0.21.0`). Round: 911 files changed,
++39 051/−122 609; one squashed release commit. Craft-libs pin `b72cb4d6…` -> **`a4db7995…`**, with the
+`.fcproj` envelope on a separate pin **`33fb95c7…`**.
+
+## Automation surface
+
+- **Engine command ids 543 -> 573** by the documented union recipe (first literal of every `cmd!` /
+  `query!` / local `spec(…)` call plus every `CommandSpec { id: … }` literal under `crates/engine/src`,
+  tests excluded). Added **29 `script.*` commands** and the query **`timeline.slipPreview`**; nothing
+  removed. UI-only ids (`uic!`) **223 -> 236**: 6 `export.preview.*`, 6 `script.*`,
+  `window.workspace.script`.
+- **Previous count corrected: 399 was wrong.** The old recipe missed the per-module `spec("…")` helper
+  that declares most of the registry (344 of 573 ids at this tag). The same recipe applied to v0.20.1
+  gives 543, so the +30 delta stands.
+- **CLI 13 subcommand words unchanged.** New: the CLI refuses the desktop Launcher's
+  `--launch-profile` / `--profile-root` (exit 2) and prints export `warnings` on stderr
+  (`apps/filmcraft-cli/src/main.rs`).
+- **Control channel: 24 methods unchanged**, but the wire format, token comparison and reply shape moved
+  to craft-libs' `craft-control-protocol` (`apps/filmcraft/src/control_server.rs`,
+  `crates/automation/src/bridge.rs`). `ui.inspect` now reports `control: {port, listening, error}`; a
+  bridge that reaches a foreign server says "not a FilmCraft control server"; the documented example port
+  is **9886** (was 9876).
+- **MCP 17 tools + 2 resources unchanged.** The stdio transport is craft-jsonrpc's bounded line adapter
+  (2 GiB cap each way) instead of the 1 MiB duplex pipe.
+- `media.relink` gained **`confirmScriptSameFootage`**; `media.replaceFootage` still checks Script marks
+  (`crates/engine/src/relink.rs`).
+
+## New capabilities
+
+- **Lined Script.** A Script project item (schema **19**) with screenplay rows, setups, takes bound to
+  rows (candles), script marks with source times, per-row colours, offscreen lines and independent
+  thumbnails; a Script panel and the **Script** workspace (menu label **Lined Script**); 29 `script.*`
+  commands (`crates/project/src/script.rs`, `crates/engine/src/script_commands.rs`,
+  `crates/ui-egui/src/panels/script.rs`, `docs/script-window-settings.md`). Partial by design: no font
+  family, word-wrap toggle, pre-roll, Show Frames, take filtering, continuous interpolated playback or
+  white canvas.
+- **Slip Monitor.** Four-up preview while the Slip tool drags; read-only `timeline.slipPreview` returns
+  `previous`/`in`/`out`/`next`, clamped `delta`, `offsetFrames`, `atLimit` and linked clips
+  (`crates/engine/src/slip.rs`, `crates/ui-egui/src/panels/slip_monitor.rs`).
+- **Export preview** (UI-only): seek bar, frame step, start/end, Play/Stop over the export range, ids
+  `export.preview.*` (`crates/ui-egui/src/panels/export_mode/preview.rs`).
+- **Export report** names the encoder (`NVENC`, `VideoToolbox` or `software`) and explains a hardware
+  decline in `warnings` (`crates/export/src/{lib,job}.rs`).
+- **APV 4:4:4 profiles write full-resolution chroma** (`crates/export/src/encoders.rs`).
+- **Project reads capped at 256 MiB** (`MAX_PROJECT_BYTES`, `crates/format/src/lib.rs`).
+- **Uncompressed / PackBits YCbCr TIFF stills apply their Orientation tag.**
+
+## Counts that moved
+
+| Surface | v0.20.1 | v0.21.0 |
+|---|---:|---:|
+| Engine command ids | 543 | **573** (+29 `script.*`, +`timeline.slipPreview`) |
+| UI-only ids | 223 | **236** (+13) |
+| Panels | 28 | **29** (+Script) |
+| Workspaces | 10 | **11** (+Script) |
+| Project schema | 17 | **19** (+v18 camera raw upstream, +v19 Script) |
+| Craft-libs pin | `b72cb4d6…` | **`a4db7995…`** (+`33fb95c7…` for `craft-fcproj-format`) |
+
+Counts that did **not** move: CLI subcommand words 13, MCP tools 17 + 2 resources, control methods 24,
+export formats 22, built-in presets 45, UI languages 17, caption formats 7, transitions 112, blend modes
+27, camera log curves 10, shortcut presets 4, effect catalogue 93 video across 16 folders / 53 audio.
+
+## Moved code, not moved capability
+
+Fourteen crates were deleted and their work now comes from craft-libs: `craft-video` (H.264 decode +
+encode, HEVC, VP9, AV1, MPEG-2/1, APV, ProRes, DNx), `craft-media` (AVI/OpenDML, MPEG-TS/PS, MXF, Ogg),
+`craft-audio` (AAC/AC-3/MPA/Opus/FLAC plus the MP3 encoder), `craft-timeline` (exact time, EDL, ALE,
+XML/OTIO, the interchange report), `craft-psd`, `craft-dpx`, `craft-exr`, `craft-tiff`, `craft-tga`,
+`craft-hdr`, `craft-raw`, `craft-control-protocol`, `craft-jsonrpc`, `craft-fcproj-format`.
+`crates/{time,captions,cfb,isobmff,matroska,bitstream}` are now re-export shims. No import or export
+format was lost.
+
+## Corrected / re-measured
+
+- **Kokoro natural voices are in official packages.** `packaging/macos/package.sh` (and the Linux,
+  Windows and FreeBSD scripts) build the app **and the CLI** with `--features filmcraft/neural-voices`;
+  the previous skill said they were off in releases. `whisper` remains unenabled by every packaging
+  script, so `transcript.generate` still reports "speech-to-text is not available in this build".
+- **Project schema 17 -> 19**, not "17 unchanged". v18 is camera raw Source Settings defined upstream and
+  not implemented here; v19 is Script items.
+- **Doc drift updated**: `docs/architecture.md` and the README layer table still list deleted crates;
+  `docs/roadmap.md` M6 still says 24 presets; `file.exportMedia`'s `audioCodec` doc still omits `mp3`.
+
+## Carried forward unchanged
+
+Feature prose for trimming / multicam / Essential Sound / proxies / ingest / Project Manager /
+GPU-CPU rendering / export ranges / interchange matrix; the limitation list (no `.prproj`, no plug-ins,
+AV1 has no encoder, HEVC hardware-only, DNG-only raw, no embedded caption codecs, one project at a time,
+external video output is a dead preference, AI minimal); the CLI 13-word surface and its non-Launcher
+flags; the token-authenticated control channel's 4 MiB / 16-connection / 120 s / 60 s limits; MCP's
+17-tool split; the `.prfpset` preset folder.
+
+## Method
+
+- Audit basis from `git rev-parse HEAD` = `1d72183dba1a424c16404741982472f98e294253` (tag `v0.21.0`, one
+  squashed release commit). The installed bundle prints `filmcraft 0.21.0`, `--help` matches the source,
+  and `Info.plist` says 0.21.0 / `ai.storyteller.filmcraft` / macOS 11.0. The GUI was never launched.
+- Round is a tree diff: `git diff --shortstat v0.20.1..HEAD` = 911 files, 39 051 insertions, 122 609
+  deletions.
+- Command ids: the union recipe above, run at both tags; set diff added 30, removed 0.
+- Other counts are code reads at this tag (`Format::ALL` 22; `p(` presets 45; `#[tool(` 17; `uic!` 236;
+  `WORKSPACES` 11; `PanelKind::ALL` 29; `SCHEMA_VERSION` 19; `tr(` 112; `BLEND_MODES` 27;
+  `LogCurve::ALL` 10; `BUILTIN_PRESETS` 4; `i18n/*.tsv` 16 + English).
+- Every repo path cited in `SKILL.md`, `evidence.md` and `references/` was re-resolved against this
+  checkout.
+
+## Known gap in this round
+
+- No runtime enumeration: the macOS bundle ships only the GUI binary, so `filmcraft-cli commands`,
+  `describe` and MCP `command_list` were not run. 573 is a static count.
+- The GUI was not launched: Script, Slip Monitor, export preview and the workspace changes are read from
+  code and tests.
+- craft-libs was consulted only for pins and feature lists; the moved codec/container/time/interchange
+  behaviour is not auditable in this repository.
+
 # FilmCraft — round 2026-11-12 changes
 
 ## 2026-11-28b — description trim (issue #3)
@@ -17,9 +135,9 @@ Re-pinned: v0.18.0 (`015d5b3`) -> v0.20.1 (`cedf0c9`, installed `filmcraft 0.20.
 ## Corrected / re-measured
 
 - **Export formats 21 -> 22.** The new variant is `Format::Mp3` (`crates/export/src/format.rs`,
-  `ALL: [Format; 22]`), written by a new in-repo encoder crate `crates/mp3enc` through
-  `crates/export/src/mp3_out.rs`. CBR only, 16-48 kHz, mono or stereo, no ID3 or gapless tag
-  (`crates/mp3enc/README.md` "Not yet"). CLI `--format mp3` and the `.mp3` extension guess were added
+  `ALL: [Format; 22]`), written by a new in-repo encoder crate (that crate was removed at v0.21.0;
+  the MP3 encoder is craft-audio's now) through `crates/export/src/mp3_out.rs`. CBR only, 16-48 kHz,
+  mono or stereo, no ID3 or gapless tag. CLI `--format mp3` and the `.mp3` extension guess were added
   (`apps/filmcraft-cli/src/main.rs`).
 - **Built-in export presets 44 -> 45**: one new preset, "MP3 48 kHz 320 kbps"
   (`crates/export/src/presets.rs`, counted as the `p(` entries of `builtin_presets`).
@@ -101,7 +219,8 @@ log curves 10, shortcut presets 4, effect catalogue (93 video across 16 folders,
 - Command-id delta by the same extraction at both tags: first string literal of every
   `cmd!`/`query!`/`spec(`/`query(` invocation plus every `CommandSpec { id: "…" }` literal under
   `crates/engine/src` (tests excluded). Set diff v0.18.0 -> v0.20.1: added `lumetri.exportCube`,
-  removed nothing. UI-only ids (`uic!`) stayed at 223, no addition.
+  removed nothing. UI-only ids (`uic!`) stayed at 223, no addition. *(Superseded: this extraction
+  undercounted; see the 2026-12-03 section.)*
 - Effect catalogue: the `CATALOGUE` table in `crates/project/src/effect/vfx.rs` sums to **16 folders /
   93 video effects** at both tags and `PREMIERE_AUDIO_EFFECTS: [&str; 53]` covers the audio set. The
   definition id set over `crates/project/src/effect.rs`, `crates/project/src/effect/vfx.rs`,
@@ -120,7 +239,7 @@ log curves 10, shortcut presets 4, effect catalogue (93 video across 16 folders,
   carried.
 - Limitations: no `.prproj`, no plug-in hosting, AV1 has no encoder, HEVC is hardware-only, camera raw
   is DNG only, no captions in the video stream, one project at a time, speech-to-text and Kokoro TTS
-  off in official builds.
+  off in official builds. *(The Kokoro statement was wrong; see the 2026-12-03 section.)*
 - The `.prfpset` effect-preset import and the preset scan folder (`crates/engine/src/prfpset.rs`,
   `presets.rs`) — untouched this round.
 

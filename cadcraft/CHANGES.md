@@ -1,3 +1,133 @@
+# 2026-12-03 — v0.20.1 -> v0.21.0
+
+Re-pinned: v0.20.1 (`7526dc62c14e71b3c8d46e73bbf1fa29ef506af1`) -> **v0.21.0**
+(`8c0f7658a3cadea9c9b303bd1cc80b5108328bc6`, "Release: CADCraft v0.21.0 (main 66931918cb)",
+2026-11-28). Installed bundle `CADCraft.app` reports 0.21.0, id `ai.storyteller.cadcraft`, and its
+binary prints `cadcraft 0.21.0 (8c0f7658a3cadea9c9b303bd1cc80b5108328bc6)`. Delta measured with
+`git diff v0.20.1..HEAD`: **799 files, +99,422/−14,414** (216 added, 566 modified, 17 deleted).
+
+## Counts that changed
+
+- **Engine command registry: 457 -> 483** (465 unique literal `CommandSpec::new` ids + 18 `gc!`/`dc!`
+  macro ids; 467 sites = 465 literal + 2 macro bodies; zero duplicate ids). **26 ids added, none
+  removed**: `ucs`, `ucs.world`, `ucs.origin`, `ucs.3point`, `ucs.view`, `ucs.z`, `ucsicon`,
+  `qleader`, `extrim`, `pdfimport`, `pastetable`, `properties.describe`, `hatchgenerateboundary`,
+  `layout.newarea`, `blocklibrary`, `blocklibraries`, `blocklibimport`, `blockspalette`,
+  `dimstyle.overrides`, `dimstyle.saveas`, `dimoverride.clear`, `-dimstyle`, `-pan`, `menubar`,
+  `toolbar`, `wblockpick`.
+- **UI-only commands: 60 -> 61** — `ui.toggle.ucsicon.origin` (View ▸ UCS Icon ▸ Origin) added.
+  **App-level catalog: 517 -> 544.**
+- **Interface languages: 19 -> 21** — Polish (`pl`) and Tamil (`ta`) added; Tamil needs an installed
+  Tamil font or the craft-fonts `Taml` face.
+- Unchanged, re-derived at the tag: **15 MCP tools** (12 headless + 3 app-only) and **2 resources**;
+  **27 app / 12 headless control methods** (same sets); **8 CLI verbs**; **23 built-in hatch
+  patterns**; **14 object snaps**; **4 drawing formats read / 6 written** plus **4 raster image
+  formats**; egui/eframe **0.37**.
+- The generated `docs/parity-checklist.md` now says **482 commands, menu breadth 306/491**
+  (2026-11-27) — one command and one day behind the tag; the code derives 483.
+
+## Automation surface
+
+- **Control channel authentication hardened, method set unchanged.** A request line is capped at
+  **64 KiB until a request on that connection has carried the token**; `params` are kept as raw text
+  and `id` is capped at 4,096 bytes until the token check passes, so an unauthenticated peer cannot
+  make the app build JSON values or many map nodes. The token file location (`$XDG_RUNTIME_DIR`, else
+  the home cache; `%LOCALAPPDATA%` on Windows), owner-only permissions, the exact-peer
+  `127.0.0.1:<port>` rule in the bridge and the other limits (16 connections, 64 queued, 256 MiB per
+  authenticated line, 512 MiB total, 60 s reply, 10 min idle, 30 s write) are unchanged. The bridge
+  now sends a short `ping` with the token before a longer request on a new connection.
+- **MCP: same 15 tools, new file confinement.** `cadcraft-cli mcp --automation-read-root DIR
+  --automation-write-root DIR` confines a **headless** server: reads under either root, writes only
+  under the write root (never the root itself), links followed, UNC/device paths refused, and only
+  commands listed in `crates/engine/src/file_access/commands.rs` may run under the roots. The flags
+  are refused with `--connect` (the app does not take them yet). `find_text` gained `query` as an
+  alias of `contains`.
+- **CLI: same 8 verbs, new input and flags.** `info`, `convert` and `run` accept a PDF whose first
+  page opens as editable vector content (`convert plan.pdf plan.dxf`); `mcp` takes the two automation
+  roots. Exports now report "undrawn" notes (for example dashed runs past a limit drawn continuous),
+  and proxy entities with graphics are not counted as undrawn.
+- **New engine surface for agents:** `pdfimport` (one PDF page to geometry), `properties.describe`
+  and the expanded `properties.set` (the Properties palette's rows and keys, dimension style
+  variables as per-dimension overrides), `ucs`/`ucsicon`, `blocklibrary`/`blocklibraries`/
+  `blocklibimport`, `-dimstyle`/`dimstyle.overrides`/`dimstyle.saveas`/`dimoverride.clear`,
+  `hatchgenerateboundary`, `layout.newarea`, `pastetable`, `qleader`, `extrim`, `menubar`, `toolbar`,
+  `-pan`, `wblockpick`.
+
+## Formats and files
+
+- **PDF is a new import source, not a drawing format:** `open`, `import` and `pdfimport` read one
+  page's vector content (lines, polylines, solid hatches, recoverable text) into editable objects;
+  scanned pages have no vectors. `Format::READ`/`WRITE` are unchanged (4 read / 6 written).
+- **DXF save default clarified and changed for new drawings:** new drawings carry `$ACADVER` AC1032
+  and save as **2018** by default; an opened drawing keeps its supported version (older maps to
+  2000, newer to 2018); SAVEAS `version` overrides and is remembered; DWG writes 2000–2018 and is at
+  least 2004 unless 2000 is asked. A save keeps the previous file as `.bak`.
+- **DXF/format work now runs on shared crates:** `craft-dxf`, `craft-dwg`, `craft-svg`,
+  `craft-shx`, `craft-image-codecs`, `craft-mcp`, `craft-jsonrpc`, `craft-pdf`, `craft-csv` and the
+  UI/update crates, all pinned at `storytold/craft-libs`
+  **`8fa4db64a9bb943520259ea95331a303ba788f21`** (previously three different revisions for
+  craft-libs, web and update). The in-repo DWG and DXF crates were deleted; acadrust stays **0.6.6**
+  behind `craft-dwg`, now a dev-dependency only.
+- **Proxy graphics**: DXF proxy entities are drawn from their proxy graphics as read-only entities,
+  and proxy objects keep their class through a DXF save (group 91 renumbered; class-less proxies
+  dropped). A dimension kept as read draws from its `*D` block and a save keeps it.
+
+## New user-facing features documented
+
+- **PDFIMPORT / File ▸ Import PDF...** and opening a PDF as a new drawing (first page).
+- **Blocks palette** with previews, block-library folders/files and placement; the **Write Block**
+  dialog and `wblockpick`; **Extended Trim** (`extrim`); **Quick Leader** (`qleader`); **Generate
+  Boundary** (`hatchgenerateboundary`); **New Layout from Area** (`layout.newarea`); **Paste
+  Table** (`pastetable`); **Menu Bar**/**Tool Bar** commands.
+- **Dimension Style Manager** (`DIMSTYLE`) with preview and seven tabs, plus `-DIMSTYLE`,
+  `dimstyle.overrides`, `dimstyle.saveas` and `dimoverride.clear`.
+- **2D-plane UCS** commands and the UCS icon toggle (origin and Z rotation in full; a tilted UCS is
+  stored but input falls back to World — still no 3D).
+- **Array window** editing the running ARRAYRECT/ARRAYPOLAR counts, spacing, fill, rotation and
+  centre; **dynamic-block reference actions** (visibility, lookups, distances, angles, positions,
+  flips) driving stretch/move/rotate/flip/scale/array actions.
+- **In-place editing of TEXT, ATTDEF and dimension text** (double-click/TEXTEDIT), alongside the
+  existing formatted MTEXT editor; **Edit Attributes dialog at ATTDIA 1**; **Tab cycles every snap
+  candidate**; **Greek keyboard layout** input for commands, aliases and prompt keywords.
+- **macOS file events** (Finder/Dock/`open -a`, AutoCAD/LibreOffice UTIs claimed; not yet run on a
+  Mac by its PR); **Windows single instance** (files open as tabs) and the **portable ZIP**
+  (`portable.txt` -> `CADCraftData`), with no 32-bit x86 build since v0.18.0; **Arch Linux** package
+  and **FreeBSD aarch64** tar; a **nightly channel** with its own bundle identity and launcher-owned
+  profile root.
+
+## Corrected / narrowed from the previous skill
+
+- **DWG proxy preservation is no longer claimed from repo code.** The bridge moved to `craft-dwg`,
+  which is not in this checkout; the skill now says DWG saves still drop custom-class entities and
+  objects, xdata on table records and blocks, colour books and reactors (`docs/gaps.md` FF1), while
+  DXF proxy graphics/classes are preserved and drawn.
+- **The macOS Finder `.dxf` association is no longer described as broken (#158).** Apple-event
+  opening landed; it is documented as implemented but not run on a Mac, with the window not brought
+  forward, and the control channel/MCP/scripts still opening a second copy.
+- **The old `crates/dwg`/`crates/dxf` citations were replaced**; `docs/file-format-parity.md` still
+  cites the removed DXF crate's version module — noted as doc drift.
+- README drift refreshed: SHX fonts "aren't read yet", "2D and 3D", 18 translations without Polish,
+  five CLI verbs and "SVG and PNG" export all lag the code.
+
+## Carried forward unchanged
+
+- The draw/modify/annotation/hatch/layout/inquiry/parametric/AutoLISP surfaces apart from the
+  additions above; the MCP tool set and control method set; the CLI verbs; drawing and raster
+  formats; the web host mode and `window.cadcraft`; native packaging targets; the control token
+  rules and resource limits.
+- No `references/` directory existed, so none was created. `agents/openai.yaml` is unchanged: the
+  display name and one-line description still match the app and its MCP/CLI automation surface.
+- Not re-measured: menu breadth 306/491 (generated file), the synthetic-file-test admission in
+  `docs/gaps.md` (needs test execution), and any runtime behaviour of the GUI, browser or a real
+  third-party DWG.
+
+## Known gaps in this round (v0.21.0)
+
+- No live catalog, no GUI, no browser and no real DWG save: the Blocks palette, Dimension Style Manager, Array window, Write Block dialog, in-place text editor, UCS icon, PDF import, macOS Apple events, Windows single instance/portable mode and the control pre-authentication cap are **code-read** (their in-repo tests exist but were not run). The DWG bridge itself is no longer in this checkout.
+- Menu breadth **306 / 491** is the 2026-11-27 generated checklist; it cannot be regenerated without a build, and it says 482 commands (the tag derives 483).
+- v0.21.0 is a release commit on top of v0.20.1 (one commit), so per-command landing dates cannot be recovered from `git log -S`.
+- With no CLI on the machine, the 483-command figure and the 61 UI-only entries are source derivations. The 0.21.0 bundle's `Contents/MacOS/` holds only `CADCraft`.
+
 # CADCraft — round 2026-11-12 changes
 
 ## 2026-11-28b — description trim (issue #3)

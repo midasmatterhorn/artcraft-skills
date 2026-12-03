@@ -1,84 +1,78 @@
-# EffectCraft — evidence ledger (tag v0.25.1)
+# EffectCraft — evidence ledger (tag v0.26.0)
 
-Audit basis: this checkout is tag **`v0.25.1`**, commit
-**`f5ce0dc56803a47ea9e483f400ab1c24426caa50`** (`git rev-parse HEAD` and `git describe --tags`
-agrees; inspection **2026-11-28**). The installed bundle is **0.25.1**, bundle id
-`ai.storyteller.effectcraft`, and the recorded `--version` string is `effectcraft 0.25.1`. The GUI
+Audit basis: this checkout is tag **`v0.26.0`**, commit
+**`c9339144c4ed1c5fc58292273b1c2c81c6116b58`** (`git rev-parse HEAD` and `git describe --tags`
+agree; inspection **2026-12-03**). The installed bundle is **0.26.0**, bundle id
+`ai.storyteller.effectcraft`, and the recorded `--version` string is `effectcraft 0.26.0`. The GUI
 was not launched and the app binary was not executed; only `Info.plist` and the repo were read. No
 `effectcraft-cli` binary is installed on this machine (the `.app` ships none), so no `--version`,
 `info` or `commands` run was possible — every count below is static, from the code. The previous
-release this skill described was v0.22.0 (`42e3c6a6c119d973aa59ab0437487ea6cae6a15d`); a read-only
+release this skill described was v0.25.1 (`f5ce0dc56803a47ea9e483f400ab1c24426caa50`); a read-only
 `git archive` extraction of that tree was used for every set and count diff.
 
-Delta headline, v0.22.0 -> v0.24.1: **476 files changed, +35,892/−4,162** (local diff; the
-two-commit shallow clone has no commit count, and the upstream compare API caps its file list at
-300). Engine command ids **700 -> 703 (+3, none removed)**: `layer.unprecompose`, `journal.export`,
-`help.exportRepro`. Everything else the skill counts is unchanged at v0.24.1 and marked so below.
+Delta headline, v0.25.1 -> v0.26.0: **396 files changed, +22,792/−2,961** (`git diff --shortstat
+v0.25.1..HEAD`). The registry set is **identical** (706 ids at both tags), effects stay at
+308/2,992, and the only new importable extension is `.pcraft`. One previous count was wrong:
+v0.25.1 had **18** still extensions (including `.vectorcraft`), not 17; v0.26.0 has **19**.
 
 ## 1. Capability claims -> evidence -> tier
 
 | # | Claim | Evidence (repo-relative) | Tier |
 |---|---|---|---|
 | 1 | Native `.ecproj` (schema 2 JSON) + `.ecprojx` XML round-trip; `repaired` list on open | `crates/project/src/lib.rs`, `crates/project/src/settings.rs`, `crates/project/src/limits.rs`, `crates/engine/src/cmd/file.rs` | implemented |
-| 2 | `.aep`/`.aepx` import, `.aep` export, loss policy (`allowLosses`, `dryRun`, per-category report with `unlisted`) | `crates/aep/src/{container,import,export}`, `crates/engine/src/cmd/aep.rs`, `crates/aep/src/import/report.rs`, `docs/aep-import.md`, `docs/aep-export.md` | implemented |
-| 3 | AEP import covers project tree/settings/comps/layers/transform/expressions/cameras/lights/text/masks/shapes/markers/time remap/styles/sequences and an effect table | `crates/aep/src/import/*.rs`, `crates/aep/src/container/effect_map.rs` | implemented (subset, reported) |
-| 4 | AEP import: Lumetri Color with master RGB curve, Hue vs Sat and colour wheels | `crates/aep/src/import/lumetri.rs`, `docs/aep-import.md` §Effects (Lumetri Color) | implemented |
-| 5 | AEP import: Puppet arrives with name/switch but without meshes/pins, reported per mesh | `crates/aep/src/import/puppet.rs`, `docs/aep-import.md` | partial (meshes/pins not decoded) |
-| 6 | `file.import` takes `.aep`/`.aepx`/`.ecproj`/`.ecprojx` and returns `projects` | `crates/engine/src/cmd/file.rs` (`projects`), `crates/ui-egui/src/menus/frontend.rs` | implemented |
-| 7 | Un-precompose with warnings/`force`/`dryRun`, one undo step | `crates/engine/src/cmd/layer.rs` (`layer.unprecompose`), `crates/engine/src/cmd/layer/timing.rs` (`unprecompose`), `crates/ui-egui/src/panels/unprecompose.rs` | implemented |
-| 8 | Source: every interactive action is an engine command; 703 registered ids | `crates/engine/src/cmd.rs` `command_specs()` (83 `specs()` modules); count method §3 | implemented |
-| 9 | UI-only ids dispatch in the app only: 111 | `crates/ui-egui/src/menus/commands.rs` (`uic!` sites) | implemented |
-| 10 | MCP server: 36 tools (27 headless + 9 bridge-only), resources `effectcraft://document`, `effectcraft://commands` | `crates/automation/src/tools.rs` (`ToolDef {` x36, `bridge_only: true` x9), `crates/automation/src/server.rs` | implemented |
-| 11 | Control channel: 24 methods over 21 arms; no auth; 16 connections; 4 MiB lines; 60 s timeout | `crates/ui-egui/src/control.rs` (dispatch match), `apps/effectcraft/src/control_server.rs` (`MAX_CONNECTIONS`, `MAX_LINE`) | implemented |
-| 12 | A wait for `renderQueue.render` keeps the window responsive; a whitelist of methods answers, the rest error; Stop Render id `scriptRender.stop` | `docs/control-protocol.md` §Waiting for a render, `crates/ui-egui/src/app/frame.rs`, `crates/ui-egui/tests/it/ui_script_render.rs` | implemented |
-| 13 | CLI: 13 subcommands, `replay SCRIPT.jsonl [--keep-going]`, `--exr-compression`/`--exr-depth`, `--template`/`--values` | `apps/effectcraft-cli/src/main.rs` (`USAGE`, `FLAGS`, dispatch match) | implemented |
-| 14 | Repro scripts: JSON-lines format, `journal.export`, `help.exportRepro`, crash repros in `Repros/`, 64 MiB cap | `crates/engine/src/replay.rs` (`MAX_SCRIPT_BYTES`), `crates/engine/src/cmd/journal.rs`, `docs/agents.md` §Repro scripts, `crates/host/tests/it/repros.rs`, `tests/repros/*.jsonl` | implemented |
-| 15 | 308 effects / 2988 parameters / 280 GPU / 21 categories / 0 partial | `docs/effects.md` lines 5–10 (generated; `effects_doc_is_current` in `crates/effects/src/catalog.rs` fails when stale) | implemented |
-| 16 | 72 effect display names renamed; ids/params stable; old names still resolve | `crates/effects/src/display_names.rs` (`RENAMED`, 72 rows), `crates/effects/src/lib.rs` (`lookup`, `name_matches`), `docs/feature-naming.md` | implemented |
-| 17 | WebAssembly plug-in ABI 2 (`ec_render2` with neighbour frames), ABI 1 still loads; native plug-in API 2 | `crates/effects/src/plugin.rs` (`WASM_API_VERSION = 2`, `MIN_WASM_API_VERSION = 1`, `PLUGIN_API_VERSION = 2`), `crates/plugin/src/lib.rs`, `crates/plugin/src/wasm.rs` (`MAX_MEMORY`, `FUEL_*`) | implemented |
-| 18 | Plug-in Library: 8 `library.*` commands, both ABIs, catalog <= 4 MiB, module <= 64 MiB, GitHub hosts only, SHA-256 | `crates/engine/src/system/library.rs` (`CATALOG_SCHEMA`, `HOSTS`, `MAX_CATALOG`, `MAX_MODULE`, `runs_here`) | implemented |
-| 19 | External helpers: protocol v1, opt-in start, blocklist after 3 stops, 120 s render / 600 s load timeouts | `crates/helper-host/src/{protocol,client,serve,blocklist}.rs`, `docs/external-helpers.md` | implemented |
-| 20 | 14 Render Queue formats; EXR compression x10 and bit depth half/float; output side cap 30 000 px; frame-rate override clamped | `crates/project/src/render_queue.rs` (`OutputFormat::ALL`, `ExrCompression::ALL`, `ExrBitDepth::ALL`, `MAX_OUTPUT_SIDE`) | implemented |
-| 21 | 38 blend modes; 9 layer styles; 7 mask modes; 76 presets (8/23/23/22) | `crates/color/src/blend.rs` (`ALL: [BlendMode; 38]`), `crates/project/src/styles.rs` (`STYLES`), `crates/project/src/props.rs` (`MaskMode::ALL`), `crates/engine/presets/*.json` | implemented |
-| 22 | 34 panel kinds (+`Viewer(u32)`, `ScriptPanel(u32)`), 15 named workspaces, 13 menu / 11 panel catalogs | `crates/ui-egui/src/dock.rs` (`ALL: [PanelKind; 34]`, `WORKSPACES`), `crates/ui-egui/src/i18n.rs` (`CATALOG_CODES`), `crates/ui-egui/src/i18n/ui.rs` (`catalog()`) | implemented |
-| 23 | Confined automation: batch steps cannot use `$N` for params; renders refuse outward links and bound numbered folders | `crates/automation/src/confine.rs`, `crates/automation/src/tests.rs` | implemented |
-| 24 | Import formats unchanged (stills 17, video 7, models 5, data 3, interchange 6, DPX/Cineon) | `crates/media/src/lib.rs` (`STILL_EXTENSIONS`, `MODEL_EXTENSIONS`), `crates/project/src/footage.rs` (`VIDEO_EXTENSIONS`), `crates/engine/src/cmd/file.rs` (`DATA_EXTENSIONS`), `crates/interchange/src/lib.rs` | implemented |
-| 25 | No `.ffx`, `.mogrt`, `.aex`, `.prproj`; `.aepx` never written; no hardware video decode/encode; no `.jsxbin`/Legacy engine/BridgeTalk | `docs/file-format-parity.md`, `docs/hardware-parity.md`, `docs/scripting-parity.md`, `crates/engine/src/cmd/aep.rs` | not implemented (verified absent) |
-| 26 | Render fidelity mostly unmeasured; 1–3/255 on the named effects, Brightness & Contrast up to 6.2/255 | `docs/fidelity/README.md` | carried, not re-verified |
+| 2 | `.aep`/`.aepx` import, `.aep` export, loss policy (`allowLosses`, `dryRun`, per-category report with `unlisted`) | `crates/aep/src/container`, `crates/aep/src/import`, `crates/aep/src/export`, `crates/engine/src/cmd/aep.rs`, `docs/aep-import.md`, `docs/aep-export.md` | implemented |
+| 3 | Sibling-document import: `.pcraft` as Footage (saved composite) or Composition (canvas layers, groups -> precomps, pass-through -> Collapse Transformations), with 512 MiB / 16,777,216-px composite / 12,582,912-px layer canvas / 4,096 layers / 16 group levels; `.vectorcraft` read through the PDF it carries | `crates/engine/src/interchange/pcraft_import.rs`, `crates/engine/src/cmd/file.rs`, `crates/media/src/pcraft.rs`, `crates/project/src/footage.rs`, `crates/pdf/src/lib.rs`, `docs/photocraft-import.md` | implemented (saved pixels; limits refused with instructions) |
+| 4 | Registry: 706 ids, the same set at v0.25.1 and v0.26.0 | `crates/engine/src/cmd.rs` `command_specs()` (83 `specs()` modules); count method §3 | implemented |
+| 5 | UI-only ids dispatch in the app only: 111 | `crates/ui-egui/src/menus/commands.rs` (`uic!` sites) | implemented |
+| 6 | MCP server: 36 tools (27 headless + 9 bridge-only), resources `effectcraft://document`, `effectcraft://commands` | `crates/automation/src/tools.rs` (`ToolDef {` x36, `bridge_only: true` x9), `crates/automation/src/server.rs` | implemented |
+| 7 | Control channel: 24 methods over 21 arms; no auth; 16 connections; 4 MiB lines; 60 s timeout; a not-yet-begun request is discarded; work runs in <=1/10 s slices | `crates/ui-egui/src/control.rs`, `apps/effectcraft/src/control_server.rs` (`MAX_CONNECTIONS`, `MAX_LINE`, abandoned flag), `docs/control-protocol.md` | implemented |
+| 8 | CLI: 13 subcommands; refuses `--launch-profile`/`--profile-root`; `render --json` adds `timing`/`timingSummary` | `apps/effectcraft-cli/src/main.rs` (dispatch match, `DESKTOP_PROFILE_FLAGS`, render result) | implemented |
+| 9 | 308 effects / 2,992 parameters / 280 GPU / 21 categories / 0 partial | `docs/effects.md` lines 5-12 (generated; `effects_doc_is_current` in `crates/effects/src/catalog.rs`) | implemented |
+| 10 | Import formats: 19 stills (`.pcraft` new), 7 video, 5 models, 3 data, 6 interchange, DPX/Cineon | `crates/media/src/lib.rs` (`STILL_EXTENSIONS`, `MODEL_EXTENSIONS`), `crates/project/src/footage.rs` (`VIDEO_EXTENSIONS`), `crates/engine/src/cmd/file.rs` (`DATA_EXTENSIONS`), `crates/interchange/src/lib.rs`, `crates/media/src/dpx.rs` | implemented |
+| 11 | 14 Render Queue formats; EXR compression x10 and bit depth half/float; output side cap 30,000 px | `crates/project/src/render_queue.rs` (`OutputFormat::ALL`, `ExrCompression::ALL`, `ExrBitDepth::ALL`, `MAX_OUTPUT_SIDE`) | implemented |
+| 12 | Hardware video encoding is a proposal: host side only, no real helper, export does not use it, no output-module setting | `docs/video-helper-protocol.md` (Status: proposed), `crates/helper-host/src/video`, absence of "Hardware Encoding" in `crates/project/src/render_queue.rs` | partial/stub (spec + host tests) |
+| 13 | Camera tools take `mode`/`cursor`/`point` and return `pivot` | `crates/engine/src/cmd/three_d.rs` (`camera.orbit`, `camera.pan`, `camera.dolly` param strings), `docs/control-protocol.md` | implemented |
+| 14 | Project-model fixes: Object Matte freezes survive project import; comp duplication remaps Layer-valued picker properties and keys; Source Text paste keeps the whole text document; `prop.set` moves several selected keys together | `crates/engine/src/cmd/import_project.rs`, `crates/engine/src/cmd/project_items.rs`, `crates/engine/src/cmd/anim.rs`, `crates/engine/src/cmd/prop.rs`, `crates/effects/src/object_matte.rs` | implemented |
+| 15 | GPU frames in flight and the upload cache are memory-budgeted; `EFFECTCRAFT_GPU_MEMCAP_MB`, `EFFECTCRAFT_GPU_UPLOAD_MB`, `EFFECTCRAFT_GPU_INFLIGHT` | `docs/preferences.md`, `crates/render/src/cache.rs`, `crates/gpu/src/upload.rs` | implemented |
+| 16 | Bridge refuses a serialized request over 4 MiB before sending; a `timeout` reply to a mutating call is an unknown outcome | `crates/automation/src/bridge.rs` (`MAX_REQUEST_BYTES`, `unknown`) | implemented |
+| 17 | WebAssembly plug-in ABI 2 (`ec_render2`), ABI 1 still loads; native plug-in API 2; 8 `library.*` commands | `crates/effects/src/plugin.rs` (`WASM_API_VERSION = 2`, `MIN_WASM_API_VERSION = 1`, `PLUGIN_API_VERSION = 2`), `crates/engine/src/system/library.rs` | implemented |
+| 18 | `nightly-v1` build channel: separate icon/profile/version suffix; stable build refuses it; CLI refuses launcher flags | `apps/effectcraft/src/build_channel.rs`, `apps/effectcraft/src/build_flavor.rs`, `apps/effectcraft/src/launch_profile.rs`, `apps/effectcraft-cli/src/main.rs` | implemented (Launcher-only) |
+| 19 | Not implemented: `.ffx`, `.mogrt`, `.aex`/`.plugin`, `.prproj`, `.aepx` write, hardware decode/encode, `.jsxbin`, Legacy ExtendScript, BridgeTalk | `docs/file-format-parity.md`, `docs/scripting-parity.md`, `docs/hardware-parity.md`, `crates/engine/src/cmd/aep.rs` | not implemented (verified absent) |
+| 20 | Render fidelity mostly unmeasured; 1-3/255 on the named effects, Brightness & Contrast up to 6.2/255 | `docs/fidelity/README.md` | carried, not re-verified |
 
-## 2. Counts: v0.22.0 -> v0.24.1
+## 2. Counts: v0.25.1 -> v0.26.0
 
-| Surface | v0.22.0 | v0.24.1 (measured) | Change |
+| Surface | v0.25.1 | v0.26.0 (measured) | Change |
 |---|---:|---:|---|
-| Registered engine command ids | 700 | **703** | +3, removed 0 |
-| — of which visible to the `cmd!`/`query!` extractor | 697 | **698** | +1 |
-| `specs()` modules wired in `command_specs()` | 82 | **83** | +`journal` |
-| UI-only ids | 111 | **111** | unchanged |
-| MCP tools | 36 (27+9) | **36 (27+9)** | unchanged |
-| Control methods / arms | 24 / 21 | **24 / 21** | unchanged |
-| CLI subcommands | 12 | **13** | +`replay` |
-| Render Queue formats | 14 | **14** | unchanged |
-| Effects / parameters | 308 / 2988 | **308 / 2988** | unchanged |
-| GPU / categories / partial | 280 / 21 / 0 | **280 / 21 / 0** | unchanged |
-| Blend modes | 38 | **38** | unchanged |
-| Layer styles | 9 | **9** | unchanged |
-| Mask modes | 7 | **7** | unchanged |
-| Menu / panel catalogs | 13 / 11 | **13 / 11** | unchanged |
-| Panel kinds | 34 (+2) | **34 (+2)** | unchanged |
-| Named workspaces | 15 | **15** | unchanged (last round said 13 — wrong) |
-| Built-in presets | 76 | **76** | unchanged |
-| WebAssembly plug-in ABI | 1 | **1 and 2** | ABI 2 added, 1 still loads |
-| Renamed effect display names | 0 | **72** | naming pass |
+| Registered engine command ids | 706 | **706** | 0; id set identical |
+| — of which visible to the `cmd!`/`query!` extractor | 701 | **701** | 0 |
+| `specs()` modules wired in `command_specs()` | 83 | **83** | 0 |
+| UI-only ids | 111 | **111** | 0 |
+| MCP tools | 36 (27+9) | **36 (27+9)** | 0 |
+| Control methods / arms | 24 / 21 | **24 / 21** | 0 (semantics changed) |
+| CLI subcommands | 13 | **13** | 0 (2 flags refused) |
+| Render Queue formats | 14 | **14** | 0 |
+| Effects / parameters | 308 / 2992 | **308 / 2992** | 0 |
+| GPU / categories / partial | 280 / 21 / 0 | **280 / 21 / 0** | 0 |
+| Blend modes | 38 | **38** | 0 |
+| Layer styles | 9 | **9** | 0 |
+| Mask modes | 7 | **7** | 0 |
+| Menu / panel catalogs | 13 / 11 | **13 / 11** | 0 |
+| Panel kinds | 34 (+2) | **34 (+2)** | 0 |
+| Named workspaces | 15 | **15** | 0 |
+| Built-in presets | 76 | **76** | 0 |
+| Still extensions | 18 (skill said 17 — wrong) | **19** | +`.pcraft`; `.vectorcraft` was already there |
+| WebAssembly plug-in ABI | 1 and 2 | **1 and 2** | 0 |
 
 ## 3. Count method (repeatable)
 
-Engine ids, part 1 — the unique first string argument of every `cmd!` / `query!` registry invocation
-under `crates/` and `apps/`, test trees excluded, multi-segment ids matched whole:
+Engine ids, part 1 — the unique first string argument of every `cmd!` / `query!` registry
+invocation under `crates/` and `apps/`, test trees excluded, multi-segment ids matched whole:
 
 ```sh
-# 703 macro sites at v0.24.1 (702 at v0.22.0)
+# 706 macro sites at both v0.25.1 and v0.26.0
 rg -U -o --no-filename '\b(cmd|query)!\s*\(' crates/ apps/ --glob '!**/tests/**' | wc -l
-# 698 unique command ids (697 at v0.22.0)
+# 701 unique command ids at both tags
 rg -U -o --no-filename -r '$2' '\b(cmd|query)!\s*\(\s*"([a-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)+)"' \
    crates/ apps/ --glob '!**/tests/**' | sort -u | wc -l
 ```
@@ -87,121 +81,111 @@ Part 2 — commands the macros cannot see, i.e. ids built as literal `CommandSpe
 through the `spec()` helper in `crates/engine/src/cmd/journal.rs`:
 
 ```sh
-# Excluding the macro definitions in cmd.rs and stubs.rs: batch.rs (engine.batch) and
-# content_fill.rs (contentFill.generate, layer.newContentAwareFill); journal.rs builds its two
-# ids through spec(), below.
+# engine.batch (cmd/batch.rs), contentFill.generate and layer.newContentAwareFill
+# (cmd/content_fill.rs)
 rg -n 'CommandSpec \{' crates/engine/src --glob '!**/tests/**'
-# journal.export, help.exportRepro — and test.panic, which is #[cfg(test)] and not registered
+# journal.export, help.exportRepro — test.panic is #[cfg(test)] and not registered
 rg -U -o -r '$1' 'spec\(\s*"([a-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)+)"' crates/engine apps/ \
    --glob '!**/tests/**' | sort -u
 ```
 
-Three ids at v0.22.0 (`engine.batch`, `contentFill.generate`, `layer.newContentAwareFill`) and five
-at v0.24.1 (those three plus `journal.export`, `help.exportRepro`) are outside the macro count:
-700 -> 703. `journal.rs` also defines `test.panic` under `#[cfg(test)]`, which is not registered.
+Three literal ids plus two `spec()` ids = 5 outside the macro count: 701 + 5 = **706** at both
+tags. Diffing the two sorted id lists proves the set did not move:
 
-**Why this changed.** The previous round quoted 697 as "the command registry". That was the macro
-count; the registry was 700, because the three literal ids above were never in it. The same
-extractor is used at both tags, so the +3 delta is like-for-like; only the total is restated. To
-confirm the total on a real install, `effectcraft-cli info --json` prints
-`command_specs().len()` under `"commands"`, and `app.capabilities` reports the same number.
+```sh
+git archive v0.25.1 | tar -x -C "$OLD_TREE"          # any scratch dir outside the repo
+# run the extractor against "$OLD_TREE" and the checkout, then: diff old.txt new.txt
+```
 
-Other surfaces are the literal declarations named in the evidence column; nothing is taken from
-README, release notes or `docs/*.md` except the generated, test-enforced `docs/effects.md`.
+Other surfaces, each the literal declaration named in the evidence column:
 
-## 4. Uncertain / not verified
+```sh
+awk '/static TOOLS/,/^];/' crates/automation/src/tools.rs | grep -cE 'ToolDef \{'   # 36
+grep -c 'bridge_only: true' crates/automation/src/tools.rs                          # 9
+sed -n '244,264p' crates/ui-egui/src/control.rs                                     # 24 methods, 21 arms
+rg -n '"info"|"commands"|"exec"|"run"|"props"|"get"|"set"|"render-frame"|"render"|"bench"|"script"|"replay"|"mcp"' apps/effectcraft-cli/src/main.rs
+python3 -c "import re;t=open('crates/media/src/lib.rs').read();print(len(re.search(r'STILL_EXTENSIONS.*?\[(.*?)\];',t,re.S).group(1).split(',')))"  # 19
+sed -n '5,12p' docs/effects.md                       # 308 / 2992 / 280 / 21 categories / 0 partial
+grep -c '^## ' docs/effects.md                       # 21 categories
+grep -n 'pub const ALL: \[OutputFormat' crates/project/src/render_queue.rs   # [OutputFormat; 14]
+grep -n 'CATALOG_CODES' crates/ui-egui/src/i18n.rs                            # [&str; 13]
+grep -n 'pub const WORKSPACES' -A 18 crates/ui-egui/src/dock.rs               # 15 entries
+grep -n 'MAX_CONNECTIONS\|MAX_LINE' apps/effectcraft/src/control_server.rs    # 16 / 4 MiB
+python3 -c "import json,glob;print(sum(len(json.load(open(f))['presets']) for f in glob.glob('crates/engine/presets/*.json')))"  # 76
+rg -n 'Hardware Encoding' crates/project/src/render_queue.rs                  # no match: not implemented
+```
 
-- **No live CLI.** No `effectcraft-cli` binary is installed here and the `.app` contains only the
-  app binary, so `info`, `commands`, `app.capabilities`, `render` and `replay` were not executed.
-  The 703 figure, the 36 MCP tools and the 24 control methods are static counts.
-- The `.aep` coverage tables are quoted from the code paths plus `docs/aep-{import,export,format}.md`
-  (import note last updated 2026-11-11). The corpus tests behind them are **opt-in** and skip
-  themselves when `EFFECTCRAFT_AEP_FIXTURES` is unset (`crates/aep/tests/it/common/mod.rs`); only
-  `crates/aep/tests/fixtures/synthetic.aep` ships in the repo, so no import/export round trip was
-  produced in this audit.
-- The 12-entry **audio** extension list is not in this repository:
-  `crates/media/src/lib.rs` re-exports `filmcraft_media::AUDIO_EXTENSIONS` from a FilmCraft revision
-  no local checkout matches. It is carried, not re-derived.
-- No render, build or GUI run happened here. Every "renders within N/255" figure is carried from
-  `docs/fidelity/README.md` and is **not** re-verified.
-- The WebAssembly ABI 2 export table is read from `crates/plugin/src/lib.rs` and
-  `docs/plugins.md`; no `.wasm` module was loaded.
+**Why the still count changed.** `STILL_EXTENSIONS` at v0.25.1 was
+`png jpg jpeg gif webp tif tiff bmp exr tga hdr psd psb svg pdf ai eps vectorcraft` — 18 entries.
+The previous skill listed 17 and left `vectorcraft` out while quoting the array; v0.26.0 inserts
+`pcraft` (19). To confirm on a real install, `effectcraft-cli info --json` prints
+`command_specs().len()` under `"commands"`; the file-dialog extension list is in
+`crates/ui-egui/src/menus/frontend.rs`.
 
-## 5. Doc-vs-code drift found at this tag (code wins)
+## 4. CLI release asset (0.26.0)
+
+- Asset: `effectcraft-cli-0.26.0-macos-universal.zip`, **97,277,056 bytes (92.8 MB)**, from
+  `https://github.com/storytold/effectcraft/releases/download/v0.26.0/effectcraft-cli-0.26.0-macos-universal.zip`.
+- `SHA256SUMS.txt` on the same release lists:
+  `07bab56824ada3801cefee396beb901b275196fcbe9da80dc967744dc1703a90  effectcraft-cli-0.26.0-macos-universal.zip`
+  (and `0e522f524168be056d575c216f8ff0c94ecf917f3b1f806e352c82af60209179  effectcraft-0.26.0-macos-universal.dmg`).
+- Bundle check: `Contents/MacOS` holds only `EffectCraft`; `find "/Applications/EffectCraft.app" -name 'effectcraft-cli'` finds nothing, and `command -v effectcraft-cli` is empty here.
+
+## 5. Uncertain / not verified
+
+- **No live CLI.** The `.app` contains only the app binary, so `info`, `commands`,
+  `app.capabilities`, `render` and `replay` were not executed. The 706 figure, the 36 MCP tools and
+  the 24 control methods are static counts.
+- **PhotoCraft import was not run.** No `.pcraft` fixture was available and no build/test/render
+  happened; the limits and warnings above are read from the importer and the format note.
+- **Video helper was not run.** Its host tests use a stand-in helper
+  (`crates/helper-host/tests/it/video.rs`); there is no real `effectcraft-helper-video`, and the
+  protocol page is marked proposed.
+- The `.aep` coverage tables come from the code paths plus `docs/aep-{import,export,format}.md`; the
+  corpus tests are **opt-in** and skip themselves when `EFFECTCRAFT_AEP_FIXTURES` is unset
+  (`crates/aep/tests/it/common/mod.rs`). No import/export round trip was produced.
+- The **audio** extension list is re-exported from the pinned shared media crate
+  (`craft_media_source::AUDIO_EXTENSIONS`), not declared here; it is carried, not re-derived.
+- Render fidelity figures are carried from `docs/fidelity/README.md` and are not re-measured.
+
+## 6. Doc-vs-code drift found at this tag (code wins)
 
 | Doc statement | Code reality |
 |---|---|
 | "306 effects" in `docs/architecture.md`, `docs/roadmap.md`, `docs/gaps.md`, `docs/hardware-parity.md`, `docs/target-app-parity.md` | 308 (`docs/effects.md`, test-enforced) |
-| `docs/target-app-parity.md`: "411 registered engine commands" | 703 ids in the registry |
-| `crates/engine/src/cmd/query.rs` `PARITY` string (returned by `app.capabilities`): "all After Effects effects present (307 registered)" | 308 |
-| `README.md`: "Proprietary project formats and After Effects SDK plug-ins are not supported" | `.aep`/`.aepx` import and `.aep` export have existed since v0.22.0 (subset with a loss report); the SDK plug-in half is still true |
+| `docs/target-app-parity.md`: "411 registered engine commands" | 706 ids in the registry |
+| `crates/engine/src/cmd/query.rs` `PARITY` string: "all After Effects effects present (307 registered)" | 308 |
+| `README.md`: "Proprietary project formats and After Effects SDK plug-ins are not supported" | `.aep`/`.aepx` import and `.aep` export have existed since v0.22.0; the SDK plug-in half is still true |
 | `docs/gaps.md` row "Opening existing After Effects work ≈ 0% … `.aep` / `.aepx` … can't be read" | stale: the importer/exporter exist and are documented in `docs/aep-*.md` |
-| `docs/gaps.md` "Ready for real work ≈ 45% … projects we can't open (`.aep`)" | the parenthetical is stale; the percentage is a self-estimate, not a measurement |
-| CLI usage line lists 12 subcommands | 13 exist; `bench` is documented in the usage body, not the one-line synopsis |
+| `docs/video-helper-protocol.md` describes an "output module says Hardware Encoding: Auto" | no such setting exists in `crates/project/src/render_queue.rs`; the page is marked proposed |
+| Previous skill's still count (17) and omission of `.vectorcraft` | 18 at v0.25.1, 19 at v0.26.0 |
 
-## 6. Verification commands (read-only)
+## 7. Verification commands (read-only)
 
 ```sh
-git rev-parse HEAD                                   # 582344dd4ef462362c02e56e3094de7af01847ab
-git describe --tags                                  # v0.24.1
-git diff --shortstat v0.22.0..HEAD                   # 476 files changed, 35892 insertions(+), 4162 deletions(-)
-sed -n '5,10p' docs/effects.md                       # 308 / 2988 / 280 / 32 / 0 partial
-awk '/static TOOLS/,/^];/' crates/automation/src/tools.rs | grep -cE 'ToolDef \{'   # 36
-grep -c 'bridge_only: true' crates/automation/src/tools.rs                          # 9
-grep -n 'pub const ALL: \[OutputFormat' crates/project/src/render_queue.rs          # [OutputFormat; 14]
-grep -n 'CATALOG_CODES' crates/ui-egui/src/i18n.rs                                  # [&str; 13]
-grep -n 'pub const WORKSPACES' -A 18 crates/ui-egui/src/dock.rs                     # 15 entries
-grep -n 'WASM_API_VERSION\|MIN_WASM_API_VERSION' crates/effects/src/plugin.rs        # 2 / 1
-grep -n 'MAX_CONNECTIONS\|MAX_LINE' apps/effectcraft/src/control_server.rs          # 16 / 4 MiB
-python3 -c "import json,glob;print(sum(len(json.load(open(f))['presets']) for f in glob.glob('crates/engine/presets/*.json')))"  # 76
+git rev-parse HEAD                                   # c9339144c4ed1c5fc58292273b1c2c81c6116b58
+git describe --tags                                  # v0.26.0
+git diff --shortstat v0.25.1..HEAD                   # 396 files changed, 22792 insertions(+), 2961 deletions(-)
+/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "/Applications/EffectCraft.app/Contents/Info.plist"  # 0.26.0
+ls "/Applications/EffectCraft.app/Contents/MacOS"    # EffectCraft (no CLI)
 ```
 
-## Round 2026-11-28 (refresh)
+## Round 2026-12-03 (refresh)
 
-- Re-pinned v0.24.1 (`582344dd…`) -> **v0.25.1** (`f5ce0dc56803a47ea9e483f400ab1c24426caa50`,
-  "Release: EffectCraft v0.25.1 (main 86af5cba7f)", 2026-11-23); installed `effectcraft 0.25.1`.
-- Code diff `v0.24.1..HEAD`: **677 files, +61,326 / −54,560** (in-tree encoders and media code
-  moved to craft-libs; craft-libs pins fractioned to six+ revs).
-- Registry re-measured with the §3 method: macro sites **703 -> 706**, unique macro ids
-  **698 -> 701** (+`path.toggleClosed`, `scriptui.fileDialog`, `scriptui.fileDialogs`; none
-  removed), `spec()`/`CommandSpec` extras identical at both tags (`engine.batch`,
-  `contentFill.generate`, `layer.newContentAwareFill`, `journal.export`, `help.exportRepro`;
-  `test.panic` stays `#[cfg(test)]`) -> **706** live ids vs 703.
-- `docs/effects.md` (test-enforced): **308 effects / 2992 parameters** (2988; +4), 280 GPU, 21
-  categories. UI 111, control strings, CLI 13, MCP tools, presets, panels, languages: unchanged
-  sets at both tags.
-- Feature citations verified: `path.toggleClosed` (`crates/engine/src/cmd/paths.rs`,
-  `paths/closed.rs` refuses an unlocked path), `scriptui.fileDialog(s)`
-  (`crates/engine/src/cmd/scripts.rs`), Effect Controls lock
-  (`crates/ui-egui/src/panels/effect_controls.rs`), 1|2|4 views
-  (`crates/ui-egui/src/panels/viewer_tools.rs`), reversed-layer audio
-  (`crates/project/src/layer.rs`), cache rebuild (`crates/render/src/cache.rs` "memory-budgeted
-  cache", `crates/media/src/{cache,disk_cache}.rs`), `.aep` placeholders
-  (`crates/aep/src/import/placeholder.rs`).
-- CLI asset re-measured: `effectcraft-cli-0.25.1-macos-universal.zip`,
-  `content-length: 85214080` (85.2 MB), `SHA256SUMS.txt` line
-  `f498e407a82f6ba08067160025301e64723706efc45c963c495a0f7fed78c8ff`.
-
-## Round 2026-11-12 (refresh)
-
-- Pinned to `v0.24.1` = `582344dd4ef462362c02e56e3094de7af01847ab`; installed bundle 0.24.1
-  (`effectcraft 0.24.1`). Previous pin: v0.22.0 = `42e3c6a…`.
-- Re-measured from code at both tags with one extractor: registry ids 700 -> 703 (+3),
-  `specs()` modules 82 -> 83; UI 111, MCP 36 (9 bridge-only), control 24/21, formats 14, effects
-  308/2988, blend 38, styles 9, masks 7, panels 34, presets 76, catalogs 13/11 all unchanged.
-- Corrected this round: command total restated as 703 (the macro-only 697 was three short);
-  workspaces 15 not 13; CLI 13 not 12; WebAssembly ABI 2 not 1; menu label "Adobe After Effects
-  Project…"; 72 display names renamed with ids and legacy aliases intact.
-- New surfaces added to the skill: replay/journal, un-precompose, the AEP import growth (Lumetri,
-  Puppet, quick-wins, third-party effects, ArtBox framing, `unlisted` report counts), the
-  render/GPU memory settings, the sequence/text/stretch limits, the control-channel render wait and
-  the tightened confinement.
-- Not re-derived from scratch: per-feature render fidelity, GUI behaviour, the audio extension
-  list, `.aep` corpus results (see §4).
-
-## CLI availability (measured 2026-11-15)
-
-- **Release asset:** `effectcraft-cli-0.24.1-macos-universal.zip`, 77 299 801 bytes (77.3 MB), on tag `v0.24.1`; it is the only CLI asset on that release.
-- **`SHA256SUMS.txt` entry:** `2781eda194372ad47f4c0c7df8b1d38501a3e90bb499282f57e9598a85958673  effectcraft-cli-0.24.1-macos-universal.zip`, read from the release's own sums file; the asset name and byte size were re-read from the release API.
-- **Bundle `find`:** `find "/Applications/EffectCraft.app" -name 'effectcraft-cli'` prints nothing — `Contents/MacOS` holds only `EffectCraft` — so a launcher-only install has no CLI. `command -v effectcraft-cli` is empty here, which is why §4's "no live CLI" note still stands.
-- **Ran:** bundle `ls`/`find`, `Info.plist` version read (0.24.1), `curl` of the release `SHA256SUMS.txt`, and the release-API asset listing. The full download → checksum compare → unzip → `install -m 0755` → `--version` recipe was proven once on the smallest CLI in this batch (SoundCraft, 9.0 MB), not on this 77.3 MB zip.
+- Re-pinned v0.25.1 (`f5ce0dc…`) -> **v0.26.0** (`c9339144c4ed1c5fc58292273b1c2c81c6116b58`);
+  installed `effectcraft 0.26.0`.
+- Code diff: **396 files, +22,792 / −2,961**. Registry macro sites **706 -> 706**, unique ids
+  **701 -> 701**, and the sorted id sets are **identical** (no command added or removed).
+- New import: `.pcraft` (PhotoCraft) as Footage or Composition; stills **18 -> 19** (and the
+  previous skill's 17 was one short at the old tag because `.vectorcraft` was omitted).
+- New proposed surface: video helper protocol v1 (`docs/video-helper-protocol.md`,
+  `crates/helper-host/src/video/`), not used by export.
+- Behaviour: control requests not begun by the timeout are discarded; requests run in <=1/10 s
+  slices; bridge caps requests at 4 MiB and reports a timeout as unknown; camera tools gained
+  `mode`/`cursor`/`point`/`pivot`; Object Matte freezes survive project import; duplicate remaps
+  Layer values; Source Text paste keeps the document; `prop.set` moves selected keys; render
+  timing in `--json`; BT.2020 PQ/HLG -> Rec. 2100; Lottie `closed` flag and `chars` warning.
+- craft-libs pins collapsed to `8fa4db64…` (formats/UI/update) and `33be3562…` (media); new shared
+  crates `craft-behavior` and `craft-host`; `crates/media` uses `craft-doc`'s `pcraft-pixels`.
+- CLI asset re-measured: `effectcraft-cli-0.26.0-macos-universal.zip`, 97,277,056 bytes,
+  SHA256SUMS line `07bab568…`.

@@ -1,3 +1,102 @@
+# 2026-12-03 — v0.51.2 -> v0.53.0
+
+Re-pinned: v0.51.2 (`23e6bdd82ca01af9eef4c38c78473ea1e7b0b1d2`) → **v0.53.0**
+(`3e72c48cab23928618506027d7832d0477d56b56`, "Merge main into release for 0.53.0", 2026-11-30).
+Installed bundle: 0.53.0, `io.tangencylabs.solidcraft`, binaries print `solidcraft 0.53.0` /
+`solidcraft-cli 0.53.0`. Diff: **3 521 files, +514 239 / −57 525** (one squashed release merge, so
+the tree diff is the delta).
+
+**Registry: 952 → 1012 ids (+60, none removed, live-verified).** New ids include: 36 `form.*` (the SubD Forms
+workbench), 6 `sketch.*ink` grease-pencil commands (`sketch.brush_3d`, `edit_ink`, `erase_ink`,
+`move_ink`, `paste_ink`, `scale_ink`), `solid.tab_slot`, `solid.transform_face`,
+`surface.chamfer`, `surface.morph`, `surface.offset_curve`, `assembly.propagate`,
+`component.link_mode`, `occurrence.enable`, `inspect.where_used`, `inspect.fastener_rationalize`,
+`file.locks`, `document.close`, `plugin.precompile`, `sketch.constraint.pierce`, `view.frame`,
+`browser.opacity`, `browser.show_hidden_at` (plus the renamed `drawing.hole_callout.planned`
+placeholder). **`surface.fillet` was already an id at v0.51.2 (planned); it is now implemented**
+(issue #769), so the planned set is 45 — all `drawing.*`, 14 of them `.planned` placeholders beside
+a real id (31 genuinely unimplemented). **The previous skill's "exactly one planned" was wrong even
+at v0.51.2**: it counted only `surface.rs`, while `drawing_ui.rs` already held 45 `planned!` entries.
+
+**Typed schemas: 882/950 → 945/1012** (65 describe neither, 2 input only). `unconverted.txt`
+stays at **2** ids (`solid.hole`, `solid.loft`, also 2 at v0.51.2 — the previous skill's "6" was
+stale); of the other 63 without both schemas, 53 are `drawing.*` and 10 are file, solid,
+component, assembly, occurrence, inspect and view utilities (none are panel/app commands).
+Coverage still warns (`SCHEMA_RULE_STRICT: false`).
+
+**MCP: 27 → 35 tools, and the default listing inverted.** `tools/list` now returns **8 core tools**
+(`find_commands`, `call_command`, `batch`, `inspect_design`, `measure`, `body_topology`, `pending`,
+`skill_reference`); the other 27 still answer by name and `--all-tools` /
+`SOLIDCRAFT_MCP_ALL_TOOLS=1` lists all 35. New tools: `find_commands`, `call_command`, and six
+desktop-only `assistant_*` bridges (`list`, `read`, `send`, `stop`, `reset`, `wait`). New
+`--http 127.0.0.1:PORT` serves Streamable HTTP on loopback with a Bearer token
+(`--http-token-file`, `SOLIDCRAFT_MCP_TOKEN`, or OS entropy written to `--http-info-file`).
+`skill_reference` is unchanged from v0.51.2 (it already required `skill` and serves the same six skills).
+
+**Control channel: 96 → 104 methods** (+6 `assistant.*`, none removed). The previous 96 was 2 low:
+the same extraction gives 98 at v0.51.2 (multi-id rows such as `panel.focus.next`,
+`panel.focus.previous` and `panel.sash.*` were counted once). Auth, token, port 27878 and the
+16-connection / 16 MiB / 60 s limits are unchanged; **the 16 MiB line cap is now enforced for
+newline-terminated lines too** (`crates/control/src/server.rs`, a real fix — an over-long line
+used to be buffered before the check).
+
+**CLI: 27 → 28 verbs** (23 listed + 5 unlisted; new `export-snapshot`; the code moved from
+`main.rs` to `lib.rs`). New flags: `--all-tools`, `--http`, `--http-token-file`,
+`--http-info-file`, `--tolerance`, `--relative-tolerance`, `--suppress`, `--edits`, `--record`,
+`--chord`. `--compact` and `--structured` predate this range but were not documented before; they
+are now. `commands --id COMMAND` and `commands --schemas` are the one-shot way to get a contract.
+
+**New automation surface: the exchange snapshot.** Crate `crates/exchange`
+(`solidcraft-exchange`), CLI `export-snapshot`, schema 1: parameters, materials, a welded mesh per
+body with named typed faces/edges/corners, and the timeline, at chosen parameter values, with
+`--param`, `--tolerance`/`--relative-tolerance`, `--body`, `--suppress`, `--edits` (suppress /
+partition / split_face) and `--record`; byte-identical output for the same input
+(`docs/formats/exchange-snapshot.md`). A Rhai scripting runtime is **not** part of this: `crates/script`
+exists but nothing depends on it (`docs/design/scripting.md` says "nothing in it is built yet").
+
+**File formats.** Registry rows stay **26**. STEP Open/Insert gained `split_to_files` +
+`split_folder` (+ `overwrite`): each leaf product is written once as a `.sc` and each assembly node
+as a `.sc` that links its children. `file.export` accepts an installed exporter plugin's
+`plugin_id.entry`. **Design format 74 → 76** (28 change files in `crates/doc/src/format/v76/`,
+no pending changes; a probe save writes `"format": "solidcraft/76"`). **Drawing format 11 → 13**
+(`crates/doc/src/drawing/format/v13/`). The design container layout, provenance envelope, KiCad
+import options and forward-compatibility behaviour are unchanged.
+
+**Crates: 39 → 43** (`exchange`, `script`, `ui-text-macros`, `window-gpu`). **Top-level docs pages 161 → 164**
+(new `forms.md`, `package-inputs.md`, `render-flakes.md`; `docs/design/`, `docs/formats/` and `docs/rfcs/` also gained pages that this count excludes).
+**In-repo agent skills 6 → 7** (`solidcraft-plugins`, not embedded); still **6 embedded** in the
+binary and served by `skill_reference`.
+
+**Plugins: 11 → 12 commands** (+`plugin.precompile`; `plugin check`/`plugin test` are CLI verbs).
+The WIT package was already `craft:plugin@0.2.0` at v0.51.2 (the previous skill's `0.1.0` /
+`commands@0.1` was stale). New this range: export slots may return a zip of several files
+(`output: file|files`, `crates/craft-plugin/src/lib.rs`), and a kit-generated panel
+vocabulary is designed and partly wired (`docs/design/plugin-ui.md`,
+`crates/craft-plugin/src/ui_controls.rs`). No browser execution.
+
+**Product changes behind the counts:** linked assemblies (a link can keep the linked design's
+components as a linked subassembly; occurrences rigid or flexible; STEP split-to-files; Break Link
+brings the history in; a placement can be disabled while still counting in mass/BOM/joints); welds
+(9 types, passes, backing strip) and frame trim/extend with a weld gap; Tab and Slot; surface
+fillet/chamfer/morph/offset curve; Forms; 3D ink; Where Used / Propagate Changes / design file
+locks; fastener rationalization; `document.close`; `view.frame`; browser opacity and
+show-hidden-under-cursor; drawings at 139 ids / 94 implemented (one more than v0.51.2's 138 / 93:
+`drawing.hole_callout` became real) with `drawing.check` and `drawing.export` (SVG/PNG/PDF/DXF).
+
+**Corrections to the previous skill (measured wrong, now fixed):** planned commands ("one" → 45 at
+HEAD, 46 at v0.51.2); control methods (96 → 98 at v0.51.2, 104 at HEAD); MCP tool count (27 was the
+total, the default listing is now 8); `view.pick` (a registry command since before v0.51.2, not a
+control-only method); plugin commands (four → 11 at v0.51.2, 12 now) and the WIT version (already
+`craft:plugin@0.2.0` at v0.51.2, not 0.1.0); `unconverted.txt` (2 ids, not 6); drawings
+("groundwork only" → a real workspace).
+
+**Carried forward unchanged after re-checking:** the command-is-the-API rule and the sketch
+`created:` contract, the `.sc` container layout, the COSE/OpenPGP provenance chain and the
+app-only signing refusal, the MCP file-scope fences, the control token/limits and port 27878, the
+KiCad import behaviour, the plugin sandbox (no WASI/network, one call one undo step), the oracle
+90/90 summary, and the licensing/clean-room statements. The frontmatter `description` was rewritten
+to this tag's facts and measures **936** characters folded (cap 950).
+
 # SolidCraft — changes: 2026-11-28 round and earlier rounds
 
 ## 2026-11-28b — v0.51.2 refresh

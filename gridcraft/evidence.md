@@ -1,157 +1,181 @@
-# GridCraft — evidence ledger (tag v0.19.1)
+# GridCraft — evidence ledger (tag v0.20.0)
 
-Audit basis: this checkout is tag **`v0.19.1`**, commit **`476448d7d9f3a5f8e93fcf7d98b47fd52293fe7f`** ("Merge tested main for Flatpak update patch release"). Inspection date **2026-11-12**. The installed GridCraft bundle matches the tag: `Info.plist` `CFBundleShortVersionString` 0.19.1, `CFBundleIdentifier` `ai.storyteller.gridcraft`, and its binary prints `GridCraft 0.19.1` (run with `--version` only; the GUI was never launched). The previous release this skill described was **v0.17.0** (`a6a6a49a0415087474251b08e887a3581fab9e14`), also present in the checkout and inspected for id/count diffs.
+Audit basis: this checkout is tag **`v0.20.0`**, commit **`fc9fd456b70041e7beced6d295085b83349c3ea3`** ("Release: GridCraft v0.20.0"). Inspection date **2026-12-03**. The installed GridCraft bundle matches the tag: `Info.plist` `CFBundleShortVersionString` 0.20.0, `CFBundleIdentifier` `ai.storyteller.gridcraft`, and its binary prints `GridCraft 0.20.0` (run with `--version` only; the GUI was never launched). The previous release this skill described was **v0.19.1** (`476448d7d9f3a5f8e93fcf7d98b47fd52293fe7f`), also present in the checkout and inspected for id/count diffs.
 
-**v0.17.0 → v0.19.1 delta (from `git diff v0.17.0..HEAD`, not release notes):** 238 files changed, +18,427/−1,483 lines. **No register change**: 385 command ids at both tags, set-diff +0/−0; catalog 281/296; 22 MCP tools; 35 control names / 30 arms; 18 UI-only ids; 72 shortcut bindings; 413 key-tips; 19 languages; 26 chart kinds; 513/523 functions — all identical. New surfaces: **`gridcraft-cli sandbox-check`** (12th subcommand) over a new **`crates/sandbox`** crate (Landlock ABI 3 + seccomp on Linux, `sandbox-exec` on macOS, canary enforcement check, layer 0 in `xtask/src/layers.rs`); **`window.gridcraft`** page API in the web build (`apps/gridcraft-web/src/api.rs`, shared `craft-web-api`); **cell reading direction** (`ReadingOrder` in `crates/model/src/style.rs`, XLSX `readingOrder` in `crates/xlsx/src/styles.rs`, `crates/ui-egui/src/text_direction.rs`); **Arabic bidi/shaping** and Arabic font fallback; **`B1`/`B2` Hijri calendar** (`crates/numfmt/src/calendar.rs`) plus Excel-exact 15-digit rounding (`crates/numfmt/src/decimal.rs`); **legacy array-formula reading** (`crates/xlsx/src/array_formula.rs`); **chart point/trendline budgets** (`crates/chart/src/resolve.rs`); **MCP 16 MB message cap** (`crates/mcp/src/server.rs`); **64 MiB SVG budget for HTML export** (`crates/engine/src/chart_svg.rs`); catalog labels SmartArt → **Diagram**, WordArt → **Decorative Text** (`docs/feature-names.md`). Groundwork that is *not* wired: `crates/core/src/region.rs` regional formats and `Workbook::region` (`crates/model/src/workbook.rs:271-276`) have no setter, UI or reader.
+**v0.19.1 → v0.20.0 delta (from `git diff v0.19.1..HEAD`, not release notes):** 511 files changed, +59,871/−13,858 lines. **+6 command ids, none removed** (385 → 391): `analysis.addSparklines`, `analysis.addTotal`, `chart.setValuesRange`, `data.validationList`, `insert.wordArt`, `wordArt.set`. Catalog **282/296 (95.3%)** (was 281/296; `insert.wordArt` added). Chart kinds **26 → 28** (`LineStacked100`, `LineStacked100Markers`); shape kinds **10 → 11** (WordArt); functions **513 → 514 by name / 504 → 505 working** (GETPIVOTDATA); advertised UI-only ids **18 → 23** (`ui.window.{minimize,maximize,close,beginResize}`, `ui.selectionMode`; `ui.quickAnalysis` served but unlisted). MCP tools 22 and CLI subcommands 12 are unchanged; control methods stay 35 names / 30 arms; shortcuts 72 (+5 macOS); key-tips 413; languages 19; check categories 14. New behaviour: PDF Arabic shaping/embedding and RTL PDF geometry; `.xls` cell formatting + validation import; ODS displayed text; native JSON through `craft-gridcraft-format`; MCP `--connect` loopback-only; nightly channel isolation; print caps (2,000 pages, 4,000,000 chart primitives, 512 MiB images); unedited chart XML preserved. **Correction:** `insert.pivotChart` existed at v0.19.1 (the previous skill wrongly said it did not).
 
-## CLI availability (measured 2026-11-15)
+## CLI availability and live measurements (2026-12-03)
 
 The ArtCraft Launcher installs `GridCraft.app` only; `gridcraft-cli` is a separate release asset, so a
 launcher-only install has no `gridcraft-cli` on `PATH`. Measured this round:
 
 | Fact | Measured value |
 |---|---|
-| Release asset | `gridcraft-cli-0.19.1-macos-universal.zip` |
-| Size | 16.0 MB — `content-length: 16006487` on the release asset |
-| `SHA256SUMS.txt` entry | `7c2895ebad0bbd92b65c622ba7e22ada56e0498065dfdbd433111ba1e225eb8a  gridcraft-cli-0.19.1-macos-universal.zip` |
-| Release URL | `https://github.com/storytold/gridcraft/releases/download/v0.19.1/gridcraft-cli-0.19.1-macos-universal.zip` |
-| Bundle `find` result | `ls /Applications/GridCraft.app/Contents/MacOS` → `GridCraft`; `find "/Applications/GridCraft.app" -name 'gridcraft-cli'` → no output (the bundle ships no CLI) |
+| Release asset | `gridcraft-cli-0.20.0-macos-universal.zip` |
+| Size | 20.1 MB — `content-length: 21049868` |
+| `SHA256SUMS.txt` entry | `bc35bdc767ee4e058688d4c96b70946163bfb2ed5aea009af6d9521d2b14f9cd  gridcraft-cli-0.20.0-macos-universal.zip` |
+| Release URL | `https://github.com/storytold/gridcraft/releases/download/v0.20.0/gridcraft-cli-0.20.0-macos-universal.zip` |
+| Bundle `find` result | `ls /Applications/GridCraft.app/Contents/MacOS` → `GridCraft`; `find "/Applications/GridCraft.app" -name 'gridcraft-cli'` → no output |
 | On `PATH` | `command -v gridcraft-cli` → nothing |
+| Extracted binary | Mach-O universal (x86_64 + arm64), 53,737,376 bytes; one folder with 19 files (binary, README, ATTRIBUTION, NOTICE, 3 licences and 13 OFL font licences) |
 
-What was run, end to end, with the recipe that now sits in `SKILL.md` › How to operate › Getting the
-CLI (`$SCRATCH` is a throwaway scratch directory holding the installed binary — the shipped recipe
-installs to `~/.local/bin`):
+What was run end to end (throwaway scratch directory; the shipped recipe installs to `~/.local/bin`):
 
 ```sh
-$ ASSET="gridcraft-cli-0.19.1-macos-universal.zip"
-$ REL="https://github.com/storytold/gridcraft/releases/download/v0.19.1"
-$ curl -fLO "$REL/$ASSET" && curl -fLO "$REL/SHA256SUMS.txt"
-$ grep -F "$ASSET" SHA256SUMS.txt
-7c2895ebad0bbd92b65c622ba7e22ada56e0498065dfdbd433111ba1e225eb8a  gridcraft-cli-0.19.1-macos-universal.zip
-$ expected=$(grep -F "$ASSET" SHA256SUMS.txt | awk '{print $1}')
-$ actual=$(shasum -a 256 "$ASSET" | awk '{print $1}')
-expected=7c2895ebad0bbd92b65c622ba7e22ada56e0498065dfdbd433111ba1e225eb8a
-actual  =7c2895ebad0bbd92b65c622ba7e22ada56e0498065dfdbd433111ba1e225eb8a
-checksum OK
-$ unzip -oq "$ASSET"
-$ file gridcraft-cli-0.19.1-macos-universal/gridcraft-cli
-gridcraft-cli-0.19.1-macos-universal/gridcraft-cli: Mach-O universal binary with 2 architectures: [x86_64:Mach-O 64-bit executable x86_64] [arm64]
-$ install -m 0755 gridcraft-cli-0.19.1-macos-universal/gridcraft-cli "$SCRATCH/gridcraft-cli"
-$ ls -l "$SCRATCH/gridcraft-cli"
--rwxr-xr-x@ 1 user  staff  41698848 gridcraft-cli
-$ "$SCRATCH/gridcraft-cli" --version
-gridcraft-cli 0.19.1
-$ "$SCRATCH/gridcraft-cli" commands --search chart | head -3
-insert.chart                 Insert Chart (Insert > Charts)
-                               {range?, type?: column|bar|line|pie|doughnut|area|scatter|bubble|radar|combo|histogram|waterfall|funnel|treemap|sunburst|boxWhisker|stock, subtype?: clustered|stacked|stacked100|markers, title?, at?: "H2", width?, height?}
-insert.recommendedCharts     Recommended Charts (Insert > Charts)
-$ PATH="$SCRATCH:$PATH" command -v gridcraft-cli
-$SCRATCH/gridcraft-cli
+$ curl -fsSLO ".../v0.20.0/gridcraft-cli-0.20.0-macos-universal.zip"   # plus SHA256SUMS.txt
+$ shasum -a 256 gridcraft-cli-0.20.0-macos-universal.zip
+bc35bdc767ee4e058688d4c96b70946163bfb2ed5aea009af6d9521d2b14f9cd  gridcraft-cli-0.20.0-macos-universal.zip
+$ grep 'cli-0.20.0' SHA256SUMS.txt
+bc35bdc767ee4e058688d4c96b70946163bfb2ed5aea009af6d9521d2b14f9cd  gridcraft-cli-0.20.0-macos-universal.zip
+$ unzip -oq gridcraft-cli-0.20.0-macos-universal.zip
+$ ./gridcraft-cli-0.20.0-macos-universal/gridcraft-cli --version
+gridcraft-cli 0.20.0
+$ ./gridcraft-cli-0.20.0-macos-universal/gridcraft-cli --help | head -1
+usage:
+$ ./gridcraft-cli-0.20.0-macos-universal/gridcraft-cli --launch-profile nightly-v1 --version
+gridcraft-cli: --launch-profile belongs to the GridCraft desktop app, not this CLI   # exit 2
 ```
 
-`--version` and `commands --search chart` both exited 0; the `commands` query reported `16 commands`
-on stderr. `unzip` yields one top-level directory, `gridcraft-cli-0.19.1-macos-universal/`, with 19
-entries: `ATTRIBUTION.md`, `LICENSE-APACHE`, `LICENSE-MIT`, `NOTICE`, 13 `OFL-*.txt` font licences,
-`README.md` and the 41,698,848-byte universal executable `gridcraft-cli`. The binary runs standalone
-(no app launch, no GUI) and reports the version this skill is written against.
+Live counts from the **shipped 0.20.0 binary** (not from source reading):
 
-The other three apps in this writer's batch were measured the same way short of the download:
-`curl -fSIL` on the asset (HTTP 200 + byte size), `SHA256SUMS.txt` fetched and the asset's line read,
-`ls`/`find` on the bundle and `command -v` on `PATH`.
+```text
+$ gridcraft-cli commands --json | python3 ...
+commands: 391
+shortcut-bearing specs: 72
+$ gridcraft-cli functions --json | python3 ...
+functions listed: 516            # 514 Excel names + USDOLLAR + ECMA.CEILING
+categories: 14
+$ printf initialize/tools-list/resources-list/prompts-list | gridcraft-cli mcp
+protocol: 2025-06-18
+tools: 22
+resources: 3
+prompts: []
+```
+
+Live headless behaviour checks:
+
+```text
+$ gridcraft-cli run --out t.xlsx --cmd 'file.new' \
+    --cmd 'range.setValues={"range":"A1","values":[["مرحبا بالعالم","123"],["x",5],["y",7]]}' \
+    --cmd 'insert.wordArt={"text":"HELLO","style":"Midnight","at":"D2"}' \
+    --cmd 'analysis.addTotal={"range":"B2:B3","function":"sum"}' \
+    --cmd 'analysis.addSparklines={"range":"B2:B3","type":"line"}' --quiet
+wrote t.xlsx (5424 bytes)
+$ gridcraft-cli check t.xlsx
+t.xlsx  formulas 1: 1 checked, 1 matched, 0 mismatched … round trip: ok   # exit 0
+$ gridcraft-cli run --in t.xlsx --cmd 'file.exportPdf={"path":"t.pdf"}' --quiet
+$ grep -a -c '/Subtype /Type3' t.pdf        # 1
+$ grep -a -c '/ActualText' t.pdf            # 1  (UTF-16BE FEFF0645… = the Arabic string)
+$ gridcraft-cli run --in t.xlsx --cmd 'wordArt.set={"id":1,"text":"BYE"}' --out t3.xlsx --quiet
+# succeeds, so the WordArt shape survived the XLSX round trip
+$ gridcraft-cli convert t.xlsx t.json && gridcraft-cli convert t.json t2.xlsx
+$ gridcraft-cli check t2.xlsx                # round trip: ok (native JSON keeps the workbook)
+$ gridcraft-cli run --quiet --out p.xlsx … insert.pivotTable … && gridcraft-cli eval \
+    '=GETPIVOTDATA("Sum of Sales",Sheet2!A3,"Region","East")' --in p.xlsx
+15
+$ gridcraft-cli eval '=GETPIVOTDATA("Sum of Sales",Sheet2!A3,"Region","Nowhere")' --in p.xlsx
+#REF!
+$ gridcraft-cli sandbox-check
+sandbox: available (sandbox-exec with a deny-by-default profile (checked again at each launch))
+denied: read the canary … denied: UDP socket … denied: list the home directory
+works: start a thread … works: read an allowed file
+result: every attempt is as the sandbox requires        # exit 0
+```
 
 ## 1. Capability claims → evidence → tier
 
 | # | Claim | Evidence (repo-relative) | Tier |
 |---|---|---|---|
-| 1 | **385 engine commands** at v0.19.1 (same 385 at v0.17.0, set-diff +0/−0) | `cmd!` first-literal ids reachable from `command_specs()` (`crates/engine/src/cmd.rs:160`) plus the explicit `CommandSpec { id: "review.allowEditRanges", … }` (`crates/engine/src/cmd/review.rs`); id sets compared between tags | implemented |
-| 2 | **281/296 Excel catalog ids (94.9%)**, unchanged | `crates/engine/src/catalog.rs` (296 distinct ids) ∩ registered ids = 281; matches generated `docs/parity-checklist.md`; 15 missing: `insert.smartArt/screenshot/map/timeline/wordArt/signatureLine/object`, `data.fromWeb/stocks/geography/relationships/analyzeData`, `review.smartLookup/translate/showChanges` | implemented metric |
-| 3 | **Cell reading direction** Context/LTR/RTL per cell, independent of sheet RTL, XLSX `readingOrder` | `crates/model/src/style.rs:354,372` (`ReadingOrder`, `Align::reading_order`), `crates/engine/src/cmd/format.rs:88` (`home.formatCells` params), `crates/xlsx/src/styles.rs:272,616-618`, `crates/ui-egui/src/dialogs/format_cells.rs:103`, `crates/ui-egui/src/text_direction.rs` (Context = first non-whitespace bidi class), `crates/ui-egui/src/formula_bar.rs:249,501-505` | implemented |
-| 4 | **Arabic shaping + bidi in cells, editor and formula bar**; caret and word deletion navigate visually | egui 0.37 shaping + `unicode-bidi = "=0.3.18"` (`crates/ui-egui/Cargo.toml`), `crates/ui-egui/tests/arabic_bidi.rs`, `crates/ui-egui/tests/arabic_editing.rs`; Arabic fallbacks `crates/ui-egui/src/theme/font_fallback.rs:316-327`, craft-fonts face `crates/ui-egui/src/craft_fonts_policy.rs:27` | implemented (visual/screen-reader behaviour unverified) |
-| 5 | **`B1`/`B2` calendar prefixes**: hidden, `B2` = tabular Hijri in Arabic, misplaced prefix → General and `TEXT` `#VALUE!` | `crates/numfmt/src/calendar.rs`, `crates/numfmt/src/parse.rs`, `crates/numfmt/src/lib.rs` (`invalid`), tests `crates/numfmt/src/tests.rs:944-964` | implemented |
-| 6 | **Excel-exact decimal rounding** (15 significant digits, half away from zero) | `crates/numfmt/src/decimal.rs:1-30,293-294`, `crates/numfmt/tests/golden/{general,codes}.txt`, `crates/numfmt/tests/render_equality.rs` | implemented |
-| 7 | **Legacy (no-`cm`) formulas read with implicit `@`**, do not spill; save adds `cm` only to genuinely dynamic formulas | `crates/xlsx/src/array_formula.rs` (`apply_legacy`, `export`), `crates/xlsx/src/read.rs:473`, `crates/xlsx/src/xls.rs:253`, `crates/xlsx/src/sheet_write.rs:655-660`; `crates/engine/tests/legacy_array_functions.rs` | implemented |
-| 8 | **Lookups keep an empty target blank** (0 only as the displayed final result) | `crates/functions/src/lookup.rs` (removal of `cell_result`, #374) | implemented |
-| 9 | **`crates/sandbox`**: Landlock ABI 3 + seccomp (Linux), `sandbox-exec` (macOS), canary enforcement check, cleared env but `LANG`/`LC_*`/`TZ`, launcher exit 97 when refused, layer 0 | `crates/sandbox/src/{lib,policy,canary,probe,macos,linux}.rs`, `crates/sandbox/Cargo.toml`, `xtask/src/layers.rs:33`, `docs/sandbox.md` | implemented (groundwork: no caller but `sandbox-check`) |
-| 10 | **`gridcraft-cli sandbox-check`**: self-test or confined `-- PROGRAM`, `--read`/`--exec`, exit 0/1/2 | `apps/gridcraft-cli/src/sandbox_check.rs`, `apps/gridcraft-cli/src/main.rs:91`, `apps/gridcraft-cli/tests/it/sandbox.rs` | implemented |
-| 11 | **`window.gridcraft`** page API: `request`, `execute`, `commands`, `docInspect`, `uiInspect`, `screenshot`; 30 s promise timeout; abandoned call released | `apps/gridcraft-web/src/api.rs`, `apps/gridcraft-web/src/main.rs:16-20,28`, `packaging/web/README.md`; the shared `craft-web-api` crate in craft-libs (`crates/web-api/src/page.rs` there: default timeout 30 s) | implemented (wasm; not exercised in a browser here) |
-| 12 | **Chart budgets**: 100,000 points/series, 255 series, 2,000,000 points/chart (points clipped, no series dropped), 16 trendlines/chart | `crates/chart/src/resolve.rs:11-18`, `crates/chart/src/tests/budget.rs`, `crates/chart/src/render_perf_tests.rs` | implemented |
-| 13 | **MCP stdio caps a message at 16 MB** (`-32600` invalid request, rest of the line dropped) | `crates/mcp/src/server.rs` (`read_message`, `skip_line`), `crates/mcp/src/tests.rs` | implemented |
-| 14 | **Control channel requires a token**; 10 s auth, 4 KiB first line, 16 waiting; 64 MiB later lines | `apps/gridcraft/src/control_server.rs:4-5,23-29,59-73,110-140`; `crates/mcp/src/control_auth.rs:19-21` | implemented |
-| 15 | **22 MCP tools** (same names at both tags), 3 resources, protocol `2025-06-18`, 30 s remote timeout | `crates/mcp/src/tools.rs`, `crates/mcp/src/server.rs:11-36,190`, `crates/mcp/src/backend.rs:21` | implemented |
-| 16 | **12 CLI subcommands** (11 at v0.17.0; `sandbox-check` new) | `Some(…)` dispatch arms of `main()`: `apps/gridcraft-cli/src/main.rs:85-96` | implemented |
-| 17 | **`check` compares 14 categories** with the cached-value oracle | `apps/gridcraft-cli/src/check/fidelity.rs` (14 `Diffs::new`, incl. `package`), `apps/gridcraft-cli/src/check/calc.rs`, `apps/gridcraft-cli/src/check/package.rs` | implemented |
-| 18 | **35 control method names / 30 dispatch arms**, plus any command id as a method | `crates/ui-egui/src/control.rs` `handle()` + `find_command` fallthrough | implemented |
-| 19 | **18 UI-only command ids** (unchanged) | the `(id, label, params)` array pushed with `"ui": true` in `crates/ui-egui/src/control.rs`; handlers in `crates/ui-egui/src/app/commands.rs` | implemented |
-| 20 | **72 shortcut bindings** on command specs + 5 macOS-only overrides | non-`None` fourth `cmd!` argument; `shortcut_mac: Some(...)` ×5; `crates/ui-egui/src/keymap.rs` | implemented |
-| 21 | **413 key-tip sequences** | `crates/ui-egui/src/keytips/keytips.json` `sequences` (413) = `crates/ui-egui/src/keytips/keytip_table/generated.rs` entries (413); generated by `xtask/src/keytips.rs` | implemented |
-| 22 | **19 languages**, unchanged | `crates/ui-egui/src/i18n.rs` (`ALL: [Self; 19]`), `crates/ui-egui/src/i18n/` | implemented |
-| 23 | **26 ChartKinds**, unchanged; 6 trendline types; doughnut = one ring per series | `crates/model/src/features.rs:428`, `crates/chart/src/render/kinds.rs`, `crates/chart/src/trend.rs` | implemented |
-| 24 | **513/523 functions by name, 504 working**, unchanged | `f!` names outside `#[cfg(test)]` (491) ∪ `SPECIAL_FUNCTIONS` (33) = 515 distinct, minus `USDOLLAR`/`ECMA.CEILING` = 513; 7 CUBE + `WEBSERVICE` + `FILTERXML` are `#VALUE!`/`#N/A` stubs (9) → 504 working; 10 absent (GETPIVOTDATA, IMAGE, STOCKHISTORY, TRANSLATE, DETECTLANGUAGE, CALL, REGISTER.ID, RTD, COPILOT, PY) | implemented metric |
-| 25 | **Python cells exist but never run**; no `PY` function | `crates/engine/src/cmd/python.rs` (`python.set`, `python.output`, `#BLOCKED!`), `crates/xlsx/src/python_part.rs`, `ui.pythonMode` | implemented (storage only) |
-| 26 | **Equations**: LaTeX source, OMML subset, caps 4 KB / depth 32 / 2,500 matrix cells / no macros | `crates/engine/src/cmd/equation.rs`, `crates/xlsx/src/omml.rs`, `crates/math/src/lib.rs:28-38,229-232` | implemented |
-| 27 | **Regional formats are groundwork only**: CLDR table + `Workbook::region`, no setter/UI/reader | `crates/core/src/region.rs`, `crates/model/src/workbook.rs:271-276`; the only other use is the re-export in `crates/core/src/lib.rs:18` — nothing sets a region and no formatter reads it (grep) | not implemented (verified absent) |
-| 28 | **No `.xls`/`.xlsb`/`.ods`/`.slk` write; encryption read-only; macros never run; slicers/timelines not saved; no Power Query/data model/From Web** | `crates/engine/src/io.rs` (save refusals), `docs/gaps.md` §3/§7/§8/§12, catalog missing list (`data.fromWeb` absent) | not implemented (verified absent) |
-| 29 | **Save semantics**: only `.xlsx`/`.json` clear the dirty flag | `crates/engine/src/cmd/file.rs:133-146` | implemented |
-| 30 | **HTML export caps one page's chart SVG at 64 MiB** and fails rather than dropping a chart | `crates/engine/src/chart_svg.rs:13-15,34-40` | implemented |
+| 1 | **391 engine commands** at v0.20.0 (385 at v0.19.1; +6/−0) | `cmd!` first-literal ids reachable from `command_specs()` (`crates/engine/src/cmd.rs:162-194`) plus explicit `CommandSpec { id: … }` literals; live `gridcraft-cli commands --json` = 391 | implemented |
+| 2 | **282/296 Excel catalog ids (95.3%)**; all 282 headless | `crates/engine/src/catalog.rs` (296 ids) ∩ registry = 282; generated `docs/parity-checklist.md` ("282 / 296", headless 282 yes / 14 no); 14 missing listed there | implemented metric |
+| 3 | **WordArt / Decorative Text**: `insert.wordArt`, `wordArt.set`, 10 presets, 1,000 chars, XLSX round-trip | `crates/engine/src/cmd/wordart.rs:31,85,94`; `crates/model/src/features.rs:921`; `crates/xlsx/src/drawing.rs:273-282,721,751-762`; live insert + reopen + `wordArt.set` succeeded | implemented |
+| 4 | **Quick Analysis**: `analysis.addTotal`, `analysis.addSparklines`, 5-tab Ctrl+Q popup, `ui.quickAnalysis` | `crates/engine/src/cmd/quick_analysis.rs:15-47`; `crates/ui-egui/src/quick_analysis.rs:1-40,94-95`; `crates/ui-egui/src/app/commands.rs:308`; `crates/ui-egui/src/ribbon/shortcuts.rs:3,55`; `crates/ui-egui/src/keymap.rs:44-45,185` | implemented |
+| 5 | **Chart source outline drag → `chart.setValuesRange`** (four corners, Esc cancels, series formatting kept) | `crates/engine/src/chart_data.rs:1-30`; `crates/engine/src/cmd/extra.rs:66`; `crates/engine/src/cmd/extra/chart.rs:243-256`; `docs/chart-parity.md` "Drag the source-data outline" | implemented |
+| 6 | **28 ChartKinds** (+2: 100% stacked line ± markers); doughnut = one ring per series | `crates/model/src/features.rs:504-505`; `crates/model/src/features.rs` `ChartKind`; `docs/chart-parity.md` "Total 28 (~47%)" | implemented metric |
+| 7 | **11 shape kinds incl. WordArt** | `crates/model/src/features.rs:905-925` (`ShapeKind` variants: Rectangle … Ink, WordArt, Equation) | implemented |
+| 8 | **514/523 worksheet functions, 505 working** (+GETPIVOTDATA) | `crates/functions/src/*.rs` `f!` outside tests ∪ `SPECIAL_FUNCTIONS` minus `USDOLLAR`/`ECMA.CEILING`; live `functions --json` = 516; `docs/function-parity.md` "514 / 523 … 505"; stubs 7 CUBE + WEBSERVICE + FILTERXML (`crates/functions/src/info.rs:429-489`) | implemented metric |
+| 9 | **GETPIVOTDATA evaluates** (126 pairs max; missing item → `#REF!`) | `crates/calc/src/pivotdata.rs:1-15`; dispatch `crates/calc/src/eval/call.rs:86`; live CLI returned 15 and `#REF!` | implemented |
+| 10 | **PDF Arabic shaping/embedding + RTL PDF geometry** | `crates/pdf/src/arabic.rs:1-107` (harfrust, `unicode_bidi`, subset Type3, ActualText); `crates/pdf/src/lib.rs:10,925-970`; `crates/engine/src/cmd/print.rs:173-190,228`; live PDF contains Type3 + UTF-16BE ActualText; `docs/localization-parity.md` line 10/94 | implemented (rendered PDF inspected) |
+| 11 | **`.xls` import now carries cell formatting and data validation** | `crates/xlsx/src/xls.rs:100-149` (styles, overview text), `:235-290` (widths/heights/view/validations), `:335-430` (`font_of`, `border_style`, `style_of`); conditional formats read then dropped with a warning (`:117-124`) | implemented (no `.xls` corpus exercised) |
+| 12 | **ODS import includes displayed text** | `crates/xlsx/src/ods.rs:1-35` (`craft-ods`, typed values, displayed text, merges; cached results as constants) | implemented |
+| 13 | **Native JSON workbook** (`.json`/`.scjson`) read/write, byte-golden, macros kept | `crates/engine/src/io.rs:45,324`; `crates/engine/src/tests/json_golden.rs`; `Cargo.toml` `craft-gridcraft-format`; live xlsx→json→xlsx round trip clean | implemented |
+| 14 | **Unedited embedded chart keeps its original chart part** | `crates/model/src/preserved.rs` `PreservedChart`; `crates/xlsx/src/passthrough.rs`; `docs/chart-parity.md` "A chart that was not edited keeps its original chart part … (#1668)" | implemented |
+| 15 | **Print caps**: 2,000 pages, 4,000,000 chart primitives, 512 MiB images | `crates/engine/src/cmd/print.rs:54,109`; `crates/pdf/src/lib.rs:647` `MAX_DOC_IMAGE_BYTES` | implemented |
+| 16 | **Control channel token required**; 10 s auth, 4 KiB first line, 16 waiting, 64 MiB later lines | `apps/gridcraft/src/control_server.rs:23-38`; `crates/mcp/src/control_auth.rs:19-21` (`MIN_TOKEN_LEN`, `MAX_AUTH_LINE`), `:59-68` (constant-time check) | implemented |
+| 17 | **MCP `--connect` only dials loopback** (token never crosses the network) | `crates/mcp/src/backend.rs:56-65` (`!sa.ip().is_loopback()` → `PermissionDenied`) | implemented |
+| 18 | **Nightly isolation**: separate profile/icons, refuses `--control`, own token root | `apps/gridcraft/src/main.rs:307-409` (`prepare_launch`, `nightly_control_refused`, `set_token_root`); `crates/mcp/src/control_auth.rs:71-105`; `apps/gridcraft/src/build_flavor.rs` | implemented |
+| 19 | **CLI**: 12 subcommands, `--help` now works, launcher flags exit 2, strict script JSON | `apps/gridcraft-cli/src/main.rs:56-115` (usage, `--help`, `launch_profile_argument` refusal), `:417-445` (unknown JSON keys error); live `--help` and exit-2 check | implemented |
+| 20 | **22 MCP tools / 3 resources / protocol 2025-06-18 / prompts empty** | `crates/mcp/src/{tools,server}.rs`; live `tools/list`, `resources/list`, `prompts/list`; `craft-mcp-server` re-export | implemented |
+| 21 | **23 advertised UI-only ids** (+5) plus unlisted `ui.quickAnalysis` | `crates/ui-egui/src/control.rs:262-300`; handlers `crates/ui-egui/src/app/commands.rs:196-215,308,330`; `ui.quickAnalysis` absent from the array (grep) | implemented |
+| 22 | **35 control method names / 30 arms**, plus command-id passthrough | `crates/ui-egui/src/control.rs` `handle()` + `find_command` fallthrough; unchanged name set between tags | implemented |
+| 23 | **`check` compares 14 categories**, 100,000-file / depth-32 directory scan | `apps/gridcraft-cli/src/check.rs:51-53,192-231`; `apps/gridcraft-cli/src/check/fidelity.rs` (14 `Diffs::new`) | implemented |
+| 24 | **Sandbox is real on this Mac** (`sandbox-exec`, deny-by-default, exit 0) | `crates/sandbox/src/{lib,policy,canary,probe,macos,linux}.rs`; `apps/gridcraft-cli/src/sandbox_check.rs`; live run printed 10 denials + 2 works, exit 0 | implemented (groundwork: only `sandbox-check` starts it) |
+| 25 | **Python cells never run**; no `PY` function | `crates/engine/src/cmd/python.rs:3,106`; 9 absent names include PY | implemented (storage only) |
+| 26 | **Regional formats are groundwork only** | `crates/core/src/region.rs`, `crates/model/src/workbook.rs:331-335`; only re-export + default constructor use it (grep) | not implemented (verified absent) |
+| 27 | **No `.xls`/`.xlsb`/`.ods`/`.slk` write; encryption read-only; macros never run; slicers/timelines not saved; no Power Query/From Web** | `crates/engine/src/io.rs:504-540` (save refusals); `crates/xlsx/src/crypto.rs:1-40`; `docs/gaps.md`; catalog missing list | not implemented (verified absent) |
+| 28 | **Save semantics**: only `.xlsx`/`.json` clear the dirty flag | `crates/engine/src/cmd/file.rs:133-200` (`save`) | implemented |
+| 29 | **Excel-open harness exists**; project reports 24/25 synthetic files clean | `packaging/windows/excel-open-check/{README.md,check.ps1}`; `docs/gaps.md` §1 | implemented (project-reported; not run here) |
+| 30 | **Web API `window.gridcraft`** with `request/execute/commands/docInspect/uiInspect/screenshot` | `apps/gridcraft-web/src/api.rs:1-12,73-105`; `apps/gridcraft-web/src/host.rs`; the timeout comes from shared `craft-web-api` (30 s default) | implemented (not exercised in a browser here) |
 
-## 2. Count ledger — v0.17.0 → v0.19.1 (method named)
+## 2. Count ledger — v0.19.1 → v0.20.0 (method named)
 
-| Surface | v0.17.0 (measured) | v0.19.1 (measured) | Method |
+| Surface | v0.19.1 (measured) | v0.20.0 (measured) | Method |
 |---|---:|---:|---|
-| Engine commands | 385 | **385** (unchanged; set-diff +0/−0) | `cmd!` first-literal ids reachable from `command_specs()` + explicit `CommandSpec` ids, compared as sets |
-| Catalog coverage | 281 / 296 | **281 / 296** (unchanged) | distinct `crates/engine/src/catalog.rs` ids ∩ registered ids; cross-checked against `docs/parity-checklist.md` |
-| MCP tools | 22 | **22** (unchanged) | `tool(` definitions in `crates/mcp/src/tools.rs`; same 22 names |
-| CLI subcommands | 11 | **12** (`sandbox-check` new) | `Some(…)` arms of `main()`'s dispatch; `--version`/`-V` share `version`, `--help` is not a subcommand |
-| Control method names / arms | 35 / 30 | **35 / 30** (unchanged) | `handle()` match arms in `crates/ui-egui/src/control.rs` (aliases share an arm) |
-| UI-only command ids | 18 | **18** (unchanged) | entries in the `engine.commands` "ui" array |
-| Shortcut bindings (command specs) | 72 | **72** (unchanged) | non-`None` 4th `cmd!` argument (+5 `shortcut_mac` overrides) |
-| Key-tip sequences | 413 | **413** (unchanged) | `keytips.json` `sequences` length = generated table entries |
-| Interface languages | 19 | **19** (unchanged) | `Language::ALL` |
-| Chart kinds | 26 | **26** (unchanged) | `ChartKind` variants |
-| Worksheet functions | 513 / 523 by name, 504 working | **513 / 523, 504 working** (unchanged) | `f!` names outside test modules ∪ `SPECIAL_FUNCTIONS` − non-Excel names; stubs subtracted |
-| MCP resources | 3 | **3** (unchanged) | resource URIs in `crates/mcp/src/server.rs` |
-| `check` categories | 14 | **14** (unchanged) | `Diffs::new` calls in `apps/gridcraft-cli/src/check/fidelity.rs` (13 + `package`) |
-| Backstage pages | 9 | **9** (unchanged) | `Page::ALL` in `crates/ui-egui/src/backstage.rs` |
-| Built-in samples | 3 | **3** (unchanged) | `SAMPLES` in `crates/engine/src/sample.rs` |
-| Shape kinds | 10 | **10** (unchanged) | `ShapeKind` variants in `crates/model/src/features.rs:657` |
+| Engine commands | 385 | **391** (+6, none removed) | `cmd!` first-literal ids reachable from `command_specs()` + explicit `CommandSpec` ids; live CLI `commands --json` |
+| Catalog coverage | 281 / 296 | **282 / 296** (95.3%) | distinct `crates/engine/src/catalog.rs` ids ∩ registered ids; cross-checked with generated `docs/parity-checklist.md` |
+| MCP tools | 22 | **22** (same names) | `tool(` definitions in `crates/mcp/src/tools.rs`; live `tools/list` |
+| CLI subcommands | 12 | **12** (same names) | `Some(…)` arms of `main()`'s dispatch; `--help` is not a subcommand |
+| Control method names / arms | 35 / 30 | **35 / 30** | `handle()` match arms in `crates/ui-egui/src/control.rs` (aliases share an arm) |
+| Advertised UI-only ids | 18 | **23** (+5: `ui.window.minimize/maximize/close/beginResize`, `ui.selectionMode`) | entries in the `engine.commands` "ui" array; `ui.quickAnalysis` is served but unlisted |
+| Shortcut bindings (command specs) | 72 | **72** | non-`None` 4th `cmd!` argument (+5 `shortcut_mac` overrides); live CLI agrees |
+| Key-tip sequences | 413 | **413** | `crates/ui-egui/src/keytips/keytips.json` `sequences` = generated table entries |
+| Interface languages | 19 | **19** | `Language::ALL` in `crates/ui-egui/src/i18n.rs` |
+| Chart kinds | 26 | **28** (+`LineStacked100`, `LineStacked100Markers`) | `ChartKind` variants in `crates/model/src/features.rs` |
+| Shape kinds | 10 | **11** (+`WordArt`) | `ShapeKind` variants in `crates/model/src/features.rs` |
+| Worksheet functions | 513 / 523 by name, 504 working | **514 / 523, 505 working** (+`GETPIVOTDATA`) | `f!` names outside test modules ∪ `SPECIAL_FUNCTIONS` − non-Excel names; live `functions --json` = 516 |
+| MCP resources | 3 | **3** | `resources()` in `crates/mcp/src/server.rs`; live `resources/list` |
+| `check` categories | 14 | **14** | `Diffs::new` calls in `apps/gridcraft-cli/src/check/fidelity.rs` |
+| Backstage pages | 9 | **9** | `Page::ALL` in `crates/ui-egui/src/backstage.rs` |
+| Built-in samples | 3 | **3** | `SAMPLES` in `crates/engine/src/sample.rs` |
+| Paper sizes | — | **24** | `PAPERS` in `crates/model/src/paper.rs` |
+| WordArt presets | — | **10** | `STYLES` in `crates/engine/src/cmd/wordart.rs` |
 
-Deliberately **not** counted as headline numbers: formats (enumerated from `FileKind` and the save/export paths), token/queue/screenshot limits (quoted from constants), chart point budgets (quoted from constants), and the project's own estimate percentages (`docs/target-app-parity.md`: ~75% breadth, ~50% ready), which are estimates rather than measurements.
+Deliberately **not** counted as headline numbers: formats (enumerated from `FileKind` and save/export paths), control/synthetic-input limits (quoted from constants), chart point budgets (quoted from constants), and the project's own estimate percentages (`docs/target-app-parity.md`: ~75% breadth, ~50% ready), which are estimates.
 
 ## 3. Uncertain / not verified
 
-- **GUI behaviour is not exercised.** No window was launched; UI claims rest on command/spec/UI code and unit/integration tests, not on screenshots. Anything phrased "the dialog does X" is code-derived.
-- **`window.gridcraft` was not exercised in a browser.** The wiring is in `apps/gridcraft-web/src/api.rs` and the shared crate's documentation/tests; the 30 s timeout is `craft-web-api`'s default, read in craft-libs, not observed.
-- **The sandbox was not exercised on this machine.** `gridcraft-cli` is not installed system-wide (`command -v gridcraft-cli` finds nothing and the bundle holds none); for this round's CLI proof the release binary was installed into a throwaway scratch directory and run only for `--version` and `commands --search`, so `sandbox-check` was never executed and no build was run. The claims come from `crates/sandbox` + `docs/sandbox.md`. Its behaviour on a machine without Landlock 6.2 or without `/usr/bin/sandbox-exec` is documented, not tested here.
-- **Arabic rendering was not observed.** Shaping/bidi claims rest on egui's renderer, `crates/ui-egui/tests/{arabic_bidi,arabic_editing}.rs` and `crates/ui-egui/tests/cjk_baseline.rs`; physical screen-reader behaviour in bidi text is explicitly unverified (`docs/localization-parity.md`).
-- **Excel-repair-free output remains unproven by the project** (`docs/gaps.md` §1): `check` validates GridCraft against itself and the file's cached values, not against Excel.
-- **Accessibility tree coverage** (grid cells and ribbon not exposed) and **PDF glyph coverage** for CJK/Arabic/Devanagari/Thai are carried from the previous audit; the PDF crate did not change in this delta (`crates/pdf` is absent from the diff).
-- **`.xlsb`/`.ods`/`.xls` import depth** carried from the previous audit; the readers were not re-exercised (no corpus files in the checkout). `.xls` was only re-read for the legacy-formula path.
-- Chart subtype coverage ("~26 of Excel's ~60") is the previous audit's ratio; only the enum count (26) was re-measured.
-- **v0.18.0 and v0.19.0 are not in this checkout** (two release tags only), so the v0.17.0 → v0.19.1 diff is the aggregate delta; intermediate release boundaries cannot be attributed.
+- **GUI behaviour is not exercised.** No window was launched. Anything phrased "the dialog does X" is code-derived.
+- **`.xls`, `.xlsb`, `.ods` import depth** was read from the adapters and compared with v0.19.1; no corpus files were available, so the new `.xls` formatting/validation path was not exercised on a real file.
+- **Excel compatibility** was not run here (the COM harness needs Windows + Excel). `docs/gaps.md` reports 24/25 synthetic files opening cleanly; a real-world corpus remains unproven.
+- **Arabic PDF** was verified only by inspecting one exported PDF (Type3 font object + UTF-16BE `ActualText` for the Arabic string); page appearance was not viewed, and RTL mirroring rests on `crates/engine/src/cmd/print.rs:173-190` + `tests`.
+- **`window.gridcraft`** was not exercised in a browser; the 30 s timeout is `craft-web-api`'s default in craft-libs.
+- **Nightly channel** was not run; claims rest on `build_flavor.rs`, `launch_profile.rs`, `main.rs` and the release workflow files.
+- **UI-only command behaviour** (`ui.window.*`, `ui.selectionMode`, `ui.quickAnalysis`) was read in `app/commands.rs`, not observed.
+- **Chart outline drag** was not dragged; it rests on `chart_data.rs`, the command and the UI test `crates/ui-egui/tests/it/chart_data_drag.rs`.
+- **Accessibility-tree coverage**, **PDF CJK coverage**, **Devanagari/Thai** and **large-workbook limits** are carried from the previous audit / project docs.
+- Counts from `commands --json` and `functions --json` were taken from the shipped 0.20.0 CLI, which matches the tag (`--version` 0.20.0); the CLI and app share the engine crate.
 
 ## 4. Doc-vs-code drift found at this tag (code wins)
 
 | Doc statement | Code reality |
 |---|---|
-| `README.md:207`: "covers 89% of standard ribbon commands" | 281/296 = 94.9% (generated checklist) |
-| `docs/target-app-parity.md:58`: "321 command ids registered" | 385 registered (384 `cmd!` + 1 `CommandSpec`) |
-| `docs/gaps.md` §9: "59 command shortcuts" | 72 shortcut bindings on command specs (+5 macOS overrides) |
-| `docs/function-parity.md` headline: 513/523 by name, 504 working | agrees with code |
-| `docs/function-parity.md` totals row: 505/496, "18 missing, 9 stubs" | 513 present / 10 absent / 9 stubs; the row also lists PERCENTOF and TRIMRANGE as missing although both are registered |
-| `docs/localization-parity.md` script paragraph | merged badly too: it says "egui uses harfrust shaping and Unicode bidi layout" and, a few lines later, "There is no complex-text shaping: Arabic and Devanagari don't join or reorder, and there is no bidirectional layout" |
-| `docs/gaps.md` §5 | merged badly: an updated "Missing/Evidence" pair (Arabic shaping/bidi landed) is followed by the obsolete pair (no shaping, no bidi); the file now contradicts itself |
-| `crates/core/src/region.rs` docs and `Workbook::region` comment say "(Options › Region)" and describe typing/display | no Options page, command, or reader consumes the table; every workbook is en-US |
-| `ATTRIBUTION.md` row for CLDR data | accurate as attribution for the new data module, but the module is unused so far |
-| `docs/parity-checklist.md` | matches code (281/296; generated by `cargo xtask parity`) |
-| `docs/control-protocol.md` auth section | describes the token and limits correctly |
-| `docs/sandbox.md` "Python cells don't run" | agrees with `crates/engine/src/cmd/python.rs` (`#BLOCKED!`) |
+| `README.md:211`: "covers 89% of standard ribbon commands" | 282/296 = 95.3% (generated checklist) |
+| `docs/target-app-parity.md:16`: "281 / 296 (94.9%)" | 282/296 (95.3%) |
+| `docs/target-app-parity.md:58`: "321 command ids registered" | 391 registered (live CLI + source extraction) |
+| `docs/gaps.md:116`, `docs/ui-parity.md:111`: "59 command shortcuts" | 72 shortcut bindings on command specs (+5 macOS overrides) |
+| `docs/cli.md:4-7`: `.xls` imports values/formulas/number formats/widths/heights/names, "fonts, fills, borders … are not imported" | `crates/xlsx/src/xls.rs` maps fonts, fills, borders, alignment and data validation |
+| `docs/feature-names.md:9`: SmartArt/WordArt are "catalog labels for pending features" | `insert.wordArt` is implemented (282/296) |
+| `docs/localization-parity.md` CJK row: "PDF can't export" | line 94 says CJK uses the predefined CID font; row is stale |
+| `docs/control-protocol.md` method table | omits the new `ui.window.*`/`ui.selectionMode` UI-only commands (handlers + `engine.commands` are authoritative) |
+| `docs/function-parity.md` | now agrees with code (514/523 by name, 505 working, 9 missing, 9 stubs) |
+| `docs/parity-checklist.md` | matches code (282/296; generated) |
 
 ## 5. Verification (read-only, reproduced for this ledger)
 
-All counts were produced with one script run at each tag; it uses `git show <ref>:<path>`, so nothing is checked out or modified. It is the method of record for this round:
+Counts from source at each tag (uses `git show <ref>:<path>`, so nothing is checked out or modified):
 
 ```python
-# run from the checkout root: python3 counts.py HEAD   /   python3 counts.py v0.17.0
+# run from the checkout root: python3 counts.py HEAD   /   python3 counts.py v0.19.1
 import json, re, subprocess, sys
 REF = sys.argv[1] if len(sys.argv) > 1 else "HEAD"
 def show(p):
@@ -178,8 +202,6 @@ print("catalog:", sum(i in ids for i in cat_ids), "/", len(cat_ids))
 print("mcp tools:", len(re.findall(r'\btool\(\s*"[a-z_]+"', show("crates/mcp/src/tools.rs"))))
 
 main = show("apps/gridcraft-cli/src/main.rs")
-# A subcommand is a `Some("...")` arm of main()'s dispatch; `--version`/`-V` share the `version` arm,
-# `--help`/`-h` share `help`, which is not a subcommand.
 disp = re.search(r'let r = match args\.first\(\).*?\n    \};', main, re.S).group(0)
 subs = set()
 for arm in re.findall(r'Some\(([^)]*)\)\s*=>', disp):
@@ -222,6 +244,8 @@ print("keytips:", len(json.loads(show("crates/ui-egui/src/keytips/keytips.json")
 print("languages:", re.search(r'ALL: \[Self; (\d+)\]', show("crates/ui-egui/src/i18n.rs")).group(1))
 ck = re.search(r'pub enum ChartKind \{(.*?)\n\}', show("crates/model/src/features.rs"), re.S).group(1)
 print("chart kinds:", len([l for l in ck.splitlines() if re.match(r'\s+[A-Z][A-Za-z0-9]+,$', l)]))
+sk = re.search(r'pub enum ShapeKind \{(.*?)\n\}', show("crates/model/src/features.rs"), re.S).group(1)
+print("shape kinds:", len([l for l in sk.splitlines() if re.match(r'\s+[A-Z][A-Za-z0-9]+,$', l)]))
 
 fnames = set()
 for f in files("crates/functions/src"):
@@ -236,7 +260,24 @@ ours = (fnames | set(re.findall(r'"([A-Za-z0-9._]+)"', sp))) - {"USDOLLAR", "ECM
 print("functions present:", len(ours), "f!:", len(fnames))
 ```
 
-Output at `HEAD` (v0.19.1):
+Output at `HEAD` (v0.20.0):
+
+```text
+engine commands: 391
+catalog: 282 / 296
+mcp tools: 22
+cli subcommands: 12 ['cat', 'check', 'commands', 'convert', 'eval', 'functions', 'info', 'mcp', 'run', 'sandbox-check', 'send', 'version']
+control names: 35 arms: 30
+ui-only ids: 23
+shortcut bindings: 72
+keytips: 413
+languages: 19
+chart kinds: 28
+shape kinds: 11
+functions present: 514 f!: 491
+```
+
+Output at `v0.19.1`:
 
 ```text
 engine commands: 385
@@ -249,42 +290,29 @@ shortcut bindings: 72
 keytips: 413
 languages: 19
 chart kinds: 26
+shape kinds: 10
 functions present: 513 f!: 491
 ```
 
-Output at `v0.17.0`:
-
-```text
-engine commands: 385
-catalog: 281 / 296
-mcp tools: 22
-cli subcommands: 11 ['cat', 'check', 'commands', 'convert', 'eval', 'functions', 'info', 'mcp', 'run', 'send', 'version']
-control names: 35 arms: 30
-ui-only ids: 18
-shortcut bindings: 72
-keytips: 413
-languages: 19
-chart kinds: 26
-functions present: 513 f!: 491
-```
-
-A second script compared the two id sets: `v0.17.0: 385 HEAD: 385`, `added: []`, `removed: []`.
+Id-set comparison between tags: `385 → 391`, added `['analysis.addSparklines', 'analysis.addTotal', 'chart.setValuesRange', 'data.validationList', 'insert.wordArt', 'wordArt.set']`, removed `[]`.
 
 Other spot checks (plain shell):
 
 ```sh
-git -C <checkout> rev-parse HEAD                     # 476448d7d9f3a5f8e93fcf7d98b47fd52293fe7f
-git -C <checkout> describe --tags                    # v0.19.1
-git -C <checkout> diff --shortstat v0.17.0..HEAD     # 238 files changed, 18427 insertions(+), 1483 deletions(-)
-git -C <checkout> rev-list --count v0.17.0..HEAD     # 1: one release commit per tag, so the diff is the delta evidence
-"GridCraft.app/Contents/MacOS/GridCraft" --version    # GridCraft 0.19.1 (read-only)
+git -C <checkout> rev-parse HEAD                     # fc9fd456b70041e7beced6d295085b83349c3ea3
+git -C <checkout> describe --tags                    # v0.20.0
+git -C <checkout> diff --shortstat v0.19.1..HEAD     # 511 files changed, 59871 insertions(+), 13858 deletions(-)
 grep -c 'Diffs::new(' apps/gridcraft-cli/src/check/fidelity.rs   # 14
-grep -rn --include='*.rs' -e 'region::' -e '\.region' crates apps   # re-export + the default value only
+grep -c 'shortcut_mac: Some' crates/engine/src/cmd/*.rs          # 5 (summed)
+grep -n 'MAX_TOTAL_POINTS\|MAX_POINTS\|MAX_TRENDLINES' crates/chart/src/resolve.rs  # 2_000_000 / 100_000 / 16
+grep -n 'MAX_CHART_PRIMS\|MAX_PAGES' crates/engine/src/cmd/print.rs                  # 4_000_000 / 2000
+grep -n 'MAX_DOC_IMAGE_BYTES' crates/pdf/src/lib.rs                                   # 512 MiB
+"GridCraft.app/Contents/MacOS/GridCraft" --version    # GridCraft 0.20.0 (read-only)
 ```
 
-## 6. Carried forward from the v0.17.0 ledger
+## 6. Carried forward from the v0.19.1 ledger
 
-- Control-channel limits (64 MiB line, 10,000 pointer events, 8 MiB synthetic input, 60 s UI wait, 10 s auth, 4 KiB auth line, 16 waiting), MCP error codes, the 30 s remote socket timeout and the `check` exit-code contract were re-read in code and are unchanged.
-- Hard caps (512 MB XLSX part, 1 GB package, 2 GB file read, 100,001 HTML rows, 512 MiB CSV, 16M array cells) were re-read from their constants and are unchanged; the 64 MiB per-page SVG budget is new.
-- Text shaping/PDF font limitations beyond Arabic, accessibility coverage, large-workbook limits and the Excel-verification gap are carried from the previous round (see §3).
-- Shared-code pins were refreshed: craft-libs `6e03f65b…` (craft-update, craft-window, craft-ui, craft-print), `craft-web-host`/`craft-web-api` `fd5e2feff…`, egui 0.37 fork `6d518fc7…`. The previous `c5a1cbfb…` and `2e2312dd…` pins are superseded.
+- Control-channel limits (64 MiB line, 10,000 synthetic events, 8 MiB synthetic input, 60 s UI wait, 10 s auth, 4 KiB auth line, 16 waiting), MCP error codes, the 30 s remote socket timeout and the `check` exit-code contract were re-read in code and are unchanged (MCP now adds the loopback-only dial).
+- Hard caps (512 MB XLSX part, 1 GB package, 2 GB file read, 100,001 HTML rows, 512 MiB CSV, 16M array cells, 64 MiB per-page SVG) were re-read from constants; print caps (2,000 pages / 4M primitives / 512 MiB images) are the new bounded-output work.
+- Text shaping/PDF limitations beyond Arabic, accessibility coverage, large-workbook limits and the Excel-verification gap are carried from the previous round (see §3), with PDF Arabic now removed from the limitation list.
+- Shared-code pins were refreshed: every craft-libs crate at `8fa4db64…`; egui 0.37 fork `b9770908…`; winit `a517b384…`. The previous `6e03f65b…`/`fd5e2feff…`/`6d518fc7…` pins are superseded.

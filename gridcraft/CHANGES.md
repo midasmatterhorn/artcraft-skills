@@ -1,3 +1,151 @@
+# 2026-12-03 — v0.19.1 -> v0.20.0
+
+Re-pinned: v0.19.1 (`476448d7d9f3a5f8e93fcf7d98b47fd52293fe7f`) -> **v0.20.0
+(`fc9fd456b70041e7beced6d295085b83349c3ea3`)**, installed `GridCraft 0.20.0`
+(`Info.plist` 0.20.0, bundle id `ai.storyteller.gridcraft`). `git diff v0.19.1..HEAD`:
+**511 files, +59,871/−13,858 lines** (one release commit per tag, so the diff is the delta).
+
+## Counts and command registry
+
+- **Engine commands: 385 -> 391** (+6, none removed): `analysis.addSparklines`,
+  `analysis.addTotal`, `chart.setValuesRange`, `data.validationList`, `insert.wordArt`,
+  `wordArt.set`. Verified twice: source extraction from `command_specs()` and the shipped
+  0.20.0 CLI's `commands --json` (391).
+- **Catalog: 281/296 (94.9%) -> 282/296 (95.3%)**; `insert.wordArt` ("Decorative Text") is the
+  one addition. The generated `docs/parity-checklist.md` now also reports headless reach:
+  282 yes, 14 no, 0 partial, 0 unknown.
+- **Chart kinds: 26 -> 28** (`LineStacked100`, `LineStacked100Markers`).
+- **Shape kinds: 10 -> 11** (`WordArt`).
+- **Worksheet functions: 513/523 by name, 504 working -> 514/523, 505 working**; `GETPIVOTDATA`
+  landed (`crates/calc/src/pivotdata.rs`). 9 names remain absent, 9 are stubs. Live
+  `functions --json` lists 516 including USDOLLAR and ECMA.CEILING.
+- **Advertised UI-only command ids: 18 -> 23**: `ui.window.minimize`, `ui.window.maximize`,
+  `ui.window.close`, `ui.window.beginResize`, `ui.selectionMode`. `ui.quickAnalysis` is a
+  UI-only handler that the advertised array still omits (counted separately, not as 24).
+- **Unchanged:** 22 MCP tools (same names), 3 resources, protocol `2025-06-18`, 12 CLI
+  subcommands, 35 control method names in 30 arms, 72 shortcut bindings (+5 macOS overrides),
+  413 key-tips, 19 interface languages, 14 `check` categories, 9 Backstage pages, 3 samples.
+- New measured details: 24 paper sizes (`crates/model/src/paper.rs`), 10 WordArt presets,
+  2,000-page / 4,000,000-primitive / 512 MiB print budgets.
+
+## Control channel, MCP and CLI
+
+- **Control auth is unchanged**: token required, 16-character minimum, 10 s to authenticate,
+  4 KiB first line, 16 waiting connections, 64 MiB later lines. New: a **nightly profile uses
+  its own token root** (`set_token_root`, `crates/mcp/src/control_auth.rs:71-105`;
+  `apps/gridcraft/src/main.rs:401-409`), so nightly and stable can never authenticate each
+  other; the stable token path is unchanged.
+- **MCP `--connect` now dials only loopback**: a non-loopback resolved address fails with
+  `PermissionDenied` because the token travels in plain TCP (`crates/mcp/src/backend.rs:56-65`).
+  Tools, resources, protocol and the 16 MB message cap are unchanged.
+  `crates/mcp/src/server.rs` was rewritten onto the shared `craft-mcp-server` crate (behaviour
+  verified live).
+- **CLI: still 12 subcommands**, but `--help`/`-h`/`help` now prints usage (not a subcommand),
+  and `--launch-profile`/`--profile-root` are refused with **exit 2** because they belong to the
+  desktop app (`apps/gridcraft-cli/src/main.rs`). `run`/`--script` JSON lines now reject unknown
+  keys (`{"command": …, "args": …}` used to run with no params and exit 0, #2256); `id` is an
+  accepted alias for `command`.
+
+## Automation and features added
+
+- **WordArt**: `insert.wordArt` / `wordArt.set` (10 presets, 1,000-character text cap); saved as
+  a text box with Excel's `textNoShape` marker and read back as `ShapeKind::WordArt`.
+- **Quick Analysis**: `analysis.addTotal` and `analysis.addSparklines`, plus the Ctrl+Q
+  (Control+Q on macOS) 5-tab popup and the `ui.quickAnalysis` handler.
+- **Chart data editing**: a selected chart outlines its names/categories/values; dragging the
+  values block's corners runs `chart.setValuesRange` (one undo step, series formatting kept).
+- **`data.validationList`**: a cell's list-validation entries, searched like the in-cell
+  dropdown (10,000 matches from 200,000 source cells).
+- **UI-only window/selection commands**: `ui.window.minimize|maximize|close|beginResize` and
+  `ui.selectionMode` (F8 extend, Shift+F8 add).
+- **PDF Arabic**: harfrust shaping + Unicode bidi + embedded subset Type3 fonts with `ToUnicode`
+  and logical `ActualText` (`crates/pdf/src/arabic.rs`); RTL sheet geometry mirrors in print.
+  Verified by exporting a workbook with Arabic through the 0.20.0 CLI and finding a Type3 font
+  object and the UTF-16BE `ActualText` string in the PDF. Devanagari/Thai still cannot export;
+  CJK remains a non-embedded CID font.
+- **Chart XML preservation**: an unedited embedded chart keeps its source chart part, style,
+  colour and user-shape parts (`PreservedChart`, `crates/model/src/preserved.rs`;
+  `crates/xlsx/src/passthrough.rs`), so options GridCraft does not model survive a save.
+- **Print**: output bounded at 2,000 pages, 4,000,000 chart primitives and 512 MiB of image
+  data; a page past the image budget prints without its pictures rather than failing.
+
+## Formats and craft-libs
+
+- File-format work moved onto shared craft-libs crates at **`8fa4db64a9bb943520259ea95331a303ba788f21`**:
+  `craft-xls` (`.xls`), `craft-csv` (CSV/TSV, SYLK), `craft-opc` (OPC packages),
+  `craft-offcrypto` + `craft-cfb` (encrypted workbooks), `craft-ods` (ODS), `craft-mcp-server`,
+  `craft-xlsx`/`craft-xml`/`craft-drawingml`, `craft-math`, and **`craft-gridcraft-format`** for
+  the native JSON workbook. `craft-behavior`/`craft-host`/`craft-keymap`/`craft-theme` joined
+  `craft-print`, `craft-window` and `craft-update` at the same rev. egui 0.37 fork moved to
+  `b9770908e0f304896f9658d239a7b29cf8af1564`, winit to `a517b3846ee8457d84ee4975110bfda6797c44dc`.
+- **`.xls` import is deeper**: cell formatting (fonts, fills, borders, alignment), data
+  validation, widths/heights, print areas/titles and display settings now map onto the model;
+  conditional formats are read then dropped with a warning. Charts, pictures, comments,
+  hyperlinks and freeze panes are still not imported. (No `.xls` corpus was available to
+  exercise this.)
+- **ODS import** now includes displayed text; cached formula results still become constants.
+- **Native JSON** (`.json`/`.scjson`) is a real read/write format through
+  `craft-gridcraft-format`, with byte-for-byte golden tests and macros kept — no longer a debug
+  serde dump.
+- Save refusals, encryption read-only, macro non-execution, hard caps and the `check` contracts
+  are unchanged.
+
+## Corrected from the previous skill
+
+- **`insert.pivotChart` exists — and already existed at v0.19.1.** The previous SKILL said
+  "there is no Insert ▸ PivotChart command" in two places. The command, its catalog entry and
+  its key-tip are present at both tags. Corrected in *Capabilities* and removed from the
+  PivotTable limitation.
+- **PDF Arabic** was described as impossible ("no glyphs … no bidi"). It is now shaped,
+  embedded and mirrored; the limitation text was rewritten and the Devanagari/Thai limitation
+  kept.
+- **`.json`/`.scjson`** was described as a "debug serde dump"; it is a first-class native
+  workbook format with golden tests.
+- **`.xls` formatting** was described as not imported; fonts/fills/borders/alignment and
+  validation now are.
+- **PivotTable filter wording** kept: `pivot.filter` still selects labels only, while sheet
+  AutoFilter supports Top-N/custom/above-average (as before).
+
+## Carried forward unchanged (re-verified paths)
+
+- Token authentication and its limits; control method name/arm counts; command-id passthrough;
+  72 shortcut bindings and 413 key-tips; 19 languages; 22 MCP tools/3 resources/protocol; the
+  16 MB MCP cap and 30 s remote timeout; the 30 s `window.gridcraft` promise budget.
+- 14 `check` categories, 9 Backstage pages, 3 samples, 100,001-row HTML cap, 512 MiB CSV cap,
+  64 MiB per-page SVG budget, chart point budgets (100,000/series, 2,000,000/chart, 16
+  trendlines), XLSX package caps (512 MB part, 1 GB total, 2 GB read).
+- Python cells storage-only, macros never executed, encryption read-only, slicers/timelines not
+  saved, no Power Query/data model, regional formats unwired, single-threaded recalc, chart and
+  PivotTable depth gaps, accessibility coverage.
+- Stale-doc list refreshed: README still 89%, `docs/target-app-parity.md` still 281/296 and
+  "321 command ids", `docs/gaps.md`/`docs/ui-parity.md` still 59 shortcuts, `docs/cli.md` still
+  says `.xls` imports no fonts/fills/borders, `docs/feature-names.md` still calls WordArt
+  pending, and the control-protocol method table omits the new UI-only commands.
+
+## Method
+
+- Read-only audit: `git show`/`git diff`/`git grep`, file reads, and the installed bundle's
+  `--version`. No build, no GUI launch, no checkout modification.
+- One count script (in `evidence.md` §5) run at `HEAD` and `v0.19.1`; id sets compared as sets.
+- The released `gridcraft-cli-0.20.0-macos-universal.zip` (21,049,868 bytes,
+  SHA-256 `bc35bdc767ee4e058688d4c96b70946163bfb2ed5aea009af6d9521d2b14f9cd`) was
+  checksum-verified and used headlessly for live counts (`commands --json` 391, `functions
+  --json` 516, MCP `tools/list` 22, `resources/list` 3, `prompts/list` empty), a WordArt +
+  Quick Analysis + Arabic-PDF + JSON round-trip, a PivotTable + `GETPIVOTDATA` evaluation, and
+  `sandbox-check` (exit 0 on this Mac).
+- Every repo-relative path cited in `SKILL.md` was resolved against `HEAD`.
+
+## Known gaps in this round
+
+- No GUI launch: dialog/visual behaviour and the new UI-only commands are code-derived.
+- No `.xls`/`.xlsb`/`.ods` corpus: import depth is adapter-read, not exercised.
+- No Excel run: the COM harness result (24/25 synthetic) is project-reported.
+- Arabic PDF verified by PDF object inspection (Type3 + ActualText), not by viewing pages.
+- Chart outline dragging and RTL PDF mirroring rest on code and repo tests, not observation.
+- Nightly channel and `window.gridcraft` were not run.
+
+---
+
 # GridCraft — changes: 2026-11-12 round and 2026-11-15b CLI round
 
 ## 2026-11-28b — description trim (issue #3)

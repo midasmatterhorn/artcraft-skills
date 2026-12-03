@@ -2,25 +2,25 @@
 
 All paths are repo-relative to https://github.com/storytold/designcraft.
 
-Verified at tag **v0.20.1**, commit `33a467872268c98536231491865b4011b0275b17`, 2026-11-12; the
-previous pin was v0.18.0 (`58ac6d2`). The installed app bundle is 0.20.1 and its bundled CLI prints
-`designcraft-cli 0.20.1`.
+Verified at tag **v0.22.0**, commit `d1cedf0989c950dabd1204e6e343b40510f42feb`, 2026-12-03; the
+previous pin was v0.21.1 (`7470feae`). The installed app bundle is 0.22.0 and its bundled CLI prints
+`designcraft-cli 0.22.0`.
 
-At v0.20.1 the registry is unchanged from v0.18.0 (555 engine ids, 190 UI rows, 26 MCP tools, 11
-CLI subcommands, format 4). New behaviour under existing ids: `layout.pages.delete` →
-`{deleted}`, `layout.pages.applyParent` → `{applied}` and out-of-range indices refused;
-`preflight.run` gained `whiteOverprint`; scripts have depth/step/byte bounds; table commands accept
-`story?`/`table?` without a table selection; anchored text frames keep their own stories; links
-checks run on a worker thread with a document-side size+time fingerprint (see §12).
+At v0.22.0 the registry is **570 engine ids** (568) and **198 UI rows** (196); MCP stays 26 tools,
+the control channel 28 arms / 31 method strings, the CLI 11 subcommands, the native format version 5
+(craft-libs pin unchanged), and hyphenation now covers 11 languages. New under existing surfaces:
+save-as-IDML with its loss guard (§1, §7), `links.relinkFiles`, `file.new {binding}` plus the
+`rtlFeatures` interface preference (§10), and `ui.set {linkBadge}` (§4).
 
 ## 1. CLI (`designcraft-cli`)
 
 Source: `apps/designcraft-cli/src/main.rs` (module doc; the `USAGE` const; subcommand dispatch in
 `main`). The macOS DMG installs it **inside the bundle** at
 `Contents/MacOS/designcraft-cli` (`docs/mcp.md` §Where the CLI is), and the same binary is the release
-asset `designcraft-cli-0.20.1-macos-universal.zip` — checksum-verified against `SHA256SUMS.txt`,
-installed into `~/.local/bin`, exactly as `Getting the CLI (the launcher installs the app, not the CLI)`
-in `SKILL.md` lays out.
+asset `designcraft-cli-0.22.0-macos-universal.zip` (124,500,957 bytes; SHA-256
+`f960151bfabac87b6aa413a7ebe92722127db3c9ce2d02b2b6353627ef0e5680`) — checksum-verified against
+`SHA256SUMS.txt`, installed into `~/.local/bin`, exactly as `Getting the CLI (the launcher installs
+the app, not the CLI)` in `SKILL.md` lays out.
 `cargo install --path apps/designcraft-cli --locked` / `cargo build --release -p designcraft-cli` is a
 developer path only (full Rust toolchain and a source checkout), never the agent's first route — the
 release asset above is the portable copy.
@@ -36,7 +36,7 @@ designcraft-cli app [--port PORT] COMMAND [JSON]
 designcraft-cli app [--port PORT] --method METHOD [JSON]
 designcraft-cli mcp [--connect PORT] [--sample]
                     [--automation-read-root DIR]... [--automation-write-root DIR]...
-designcraft-cli perf [--pages N] [--runs N] [--strict]
+designcraft-cli perf [--pages N] [--frames N] [--chars N] [--images N] [--runs N] [--strict]
 designcraft-cli bench FILE [--runs N]
 designcraft-cli validate-pdf FILE.pdf [--standard x4|x1a]   # default: the file's own GTS_PDFXVersion
 designcraft-cli thumbnail FILE.designcraft OUT.png [SIZE]   # the saved first-page preview
@@ -60,8 +60,16 @@ designcraft-cli --version
   stay refused. A kind left out grants none of its access; combining the roots with `--connect` is
   an error (`apps/designcraft-cli/src/automation_args.rs`, `docs/mcp.md`).
 - `script --save` is Save As after the script succeeds; `--export` routes like `run` but
-  `.designcraft` writes a copy (`file.saveACopy`).
+  `.designcraft` writes a copy (`file.saveACopy`). Since v0.22.0 a `--save` to a `.idml` name
+  writes IDML and **fails** when that would lose editorial notes or endnotes (the CLI passes no
+  `allowLoss`). `--export out.idml` is different: it calls `file.exportIdml`, which does not run
+  the loss guard, so check `file.idmlLosses` yourself before exporting IDML for handoff.
 - Exit status is non-zero on failure; `script --keep-going` records errors per step instead.
+- **Launcher-only flags are refused.** `--launch-profile` and `--profile-root` belong to the
+  ArtCraft Launcher's nightly-v1 protocol. The CLI answers
+  `designcraft-cli: nightly-v1 is supported only by the DesignCraft desktop launcher protocol` and
+  exits 2 before any subcommand parses them; a file name after `--` is still a file
+  (`apps/designcraft-cli/src/main.rs`).
 - `validate-pdf FILE.pdf [--standard x4|x1a]` prints `{path, standard, valid, issues, warnings}` and
   exits non-zero when a check fails; without `--standard` it picks PDF/X-1a:2003 when the file's own
   `GTS_PDFXVersion` says so, else PDF/X-4. Checks: PDF version, output intent and profile, Info and
@@ -78,8 +86,8 @@ designcraft-cli --version
   channel reject a key the command's params description doesn't name (`crates/engine/src/cmd/
   params.rs`, `check_params`; `apps/designcraft-cli/src/main.rs`; `crates/ui-egui/src/control.rs`).
   `Session::execute` itself only checks in `#[cfg(test)]` builds, so the in-app Scripts panel is the
-  one path that may ignore an unknown key. `docs/agents.md`'s "most commands ignore parameters they
-  don't know" is stale for the CLI/MCP/control path.
+  one path that may ignore an unknown key. `docs/agents.md`'s and `SCRIPT_HELP`'s "most commands
+  ignore parameters they don't know" is stale for the CLI/MCP/control path.
 
 ## 2. Script syntax and limits (`designcraft-cli script`, `script.run`, MCP `batch`)
 
@@ -101,21 +109,21 @@ command.id {"param": 1}            # one step per line; also command.id={json} o
   failure; `--keep-going` converts failures to `{"error": …, "command": …}` results.
 - `script.run` (the Scripts panel) runs the same text as one undo step and restores the document,
   selection and history when a step fails (`crates/engine/src/cmd/scripts.rs`).
-- **Limits at v0.20.1** (`crates/engine/src/script.rs`): nesting depth 8
+- **Limits** (`crates/engine/src/script.rs`): nesting depth 8
   (`MAX_SCRIPT_DEPTH`); 100,000 steps for one outermost script including the scripts it runs
   (`MAX_SCRIPT_STEPS`); 16 MiB for one `${…}` interpolation (`MAX_INTERPOLATED_BYTES`); 64 MiB for
   one `$N.path` string copy (`MAX_REFERENCED_BYTES`); 256 MiB of strings in one step's resolved
   parameter tree (`MAX_STEP_PARAM_BYTES`). A script that reads a story and pastes it back stops at
   these limits with an error instead of doubling until memory runs out.
 
-## 3. MCP tools (`designcraft-cli mcp`) — 26, unchanged at v0.20.1
+## 3. MCP tools (`designcraft-cli mcp`) — 26, unchanged at v0.22.0
 
 Source: `crates/mcp` (`tools.rs` — `tool_definitions`, `dispatch`; `server.rs`, `headless.rs`,
 `backend.rs`); `docs/mcp.md`. Every input schema is closed (`additionalProperties: false`) and the
 server checks keys at every level it lists (a misspelt key in a `batch` step, a `pointer` event or
 `mods` is a `-32602` naming its path); every tool carries all four MCP hints — `readOnlyHint`,
 `destructiveHint`, `idempotentHint`, `openWorldHint`. Protocol: newline-delimited JSON-RPC 2.0 on
-stdin/stdout (`2025-06-18`, also `2025-03-26`, `2024-11-05`); logs on stderr. An argument a tool
+stdin/stdout through the shared `craft-mcp-server`; logs on stderr. An argument a tool
 doesn't take, and a command `params` key the command doesn't name, are invalid-params errors;
 `execute` and `batch` check every step before the first runs.
 
@@ -134,12 +142,15 @@ doesn't take, and a command `params` key the command doesn't name, are invalid-p
   (`screenshot`, `click`, `drag`, `menu_list`, `ui_inspect`, `ui_set`, `dialog_*`) return an
   error in headless mode, and UI-only commands (`view.*`, `window.*`, `help.*`,
   `edit.dynamicSpelling`, `app.*` except `app.links`) error too (`docs/mcp.md` "Modes"). This is
-  how `window.importShortcuts`, `view.goBack`/`view.goForward` and the paragraph dialogs are
-  reached from MCP.
+  how `window.importShortcuts`, `view.goBack`/`view.goForward`, `view.linkBadge` and the paragraph
+  dialogs are reached from MCP.
 - Connected `list_commands` returns engine **and** UI commands (UI entries carry `"ui": true`);
   headless `list_commands` returns engine commands only.
-- Resources: `designcraft://document`, `designcraft://commands`. `app.links` works everywhere;
-  `help.about {tab?}` opens the About window in the running app.
+- Resources: `designcraft://document`, `designcraft://commands` (`resources/list` / `resources/read`
+  since v0.21.1). `app.links` works everywhere; `help.about {tab?}` opens the About window in the
+  running app.
+- **New schema keys at v0.22.0:** `new_document` takes `binding: leftToRight|rightToLeft`;
+  `ui_set` takes `linkBadge` (View › Extras › Show/Hide Link Badge). The tool names are unchanged.
 - **Tables without a selection:** a table command whose params list `story?`/`table?` can be
   driven by `table` (the id `table.insert`/`table.get` return) and optionally `story`, even with
   nothing in a table selected; a range is optional and the whole table is the default. A missing
@@ -151,15 +162,17 @@ doesn't take, and a command `params` key the command doesn't name, are invalid-p
 Source: `apps/designcraft/src/control_server.rs` (`MAX_LINE` = 4 MiB, `MAX_CONNECTIONS` = 16);
 `crates/ui-egui/src/control.rs` (`handle_request`); `docs/control-protocol.md`. Start with
 `designcraft --control PORT` or `DESIGNCRAFT_CONTROL_PORT`. JSON lines on `127.0.0.1`; one
-request/one reply per line (the reply echoes the request's `id`). `control.rs` and
-`control_server.rs` are **byte-identical to v0.18.0**: 28 unique dispatch arms and 31 accepted
-method strings (30 dotted names plus the legacy `command` alias) — unchanged at v0.20.1. Earlier
-notes said 26 or 27 arms; those were undercounts of the same file.
+request/one reply per line (the reply echoes the request's `id`). **28 unique dispatch arms and 31
+accepted method strings** (30 dotted names plus the legacy `command` alias) — unchanged at v0.22.0;
+the only surface change is the `linkBadge` key in `ui.set`. Earlier notes said 26 or 27 arms; those
+were undercounts of the same file.
 
 Rules that matter: only requests are read; a line that is not a JSON object with a string `method`
 gets one error reply and the connection is closed, so anything after it on that connection never
-runs; max 16 connections; lines are capped at 4 MiB; no authentication (enable only while in use);
-the web build has no control channel. Clients that get an error reply should reconnect
+runs; an HTTP request line (a browser's cross-origin `fetch`, `GET /`) is rejected and the
+connection closed **before** the body runs, so a web page cannot drive the channel; max 16
+connections; lines are capped at 4 MiB; **no authentication** (enable only while in use); the web
+build has no control channel. Clients that get an error reply should reconnect
 (`docs/control-protocol.md`).
 
 | Method | Params / purpose |
@@ -172,9 +185,9 @@ the web build has no control channel. Clients that get an error reply should rec
 | `ui.pointer` | `{events:[{kind: down\|drag\|up\|move\|doubleclick, x, y, space? ("screen"\|"canvas"; default doc points), clicks?, mods?}], mods?}` through the active tool; returns selection, tool, cursor |
 | `ui.key` / `ui.text` | `{key, shift?, alt?, cmd?, ctrl?}` synthetic key / `{text}` inserts at the explicit caret, or types into a focused field or dialog |
 | `ui.ime` | `{preedit?, active?: [start, end], commit?}` input-method events as the system IME sends them |
-| `ui.paste` | `{text}`: what Ctrl/Cmd+V delivers (text, or SVG markup as editable paths); the system clipboard is never read |
+| `ui.paste` | `{text}` (what Ctrl/Cmd+V delivers: text, or SVG markup as editable paths) or `{image}` (an image file as base64 into the selected empty frame); the system clipboard is never read |
 | `ui.move` / `ui.click` / `ui.drag` | real egui pointer input in screen points (reaches widgets/menus/dialogs); `button?`, `count?` (1–255), `steps?` (drag, default 8) |
-| `ui.set` | `brightness`, `panel`, `status`, `rulers`, `frameEdges`, `guides`, `baselineGrid`, `documentGrid`, `textThreads`, `screenMode`, `zoom`, `page` (1-based), `fit`, `controlBar`, `closePanel`, `dockExpanded` |
+| `ui.set` | `brightness`, `panel`, `status`, `rulers`, `frameEdges`, `guides`, `baselineGrid`, `documentGrid`, `textThreads`, `linkBadge`, `screenMode`, `zoom`, `page` (1-based), `fit`, `controlBar`, `closePanel`, `dockExpanded` |
 | `ui.dialog.open` / `.set` / `.confirm` / `.cancel` | open a dialog by id (`{id, fields?}`) and fill/close it |
 | `ui.resize` / `ui.focus` | window size / focus |
 | `ui.screenshot` / `ui.render` | window PNG / headless page render (page 0-based, scale, bleed; PNG, or base64 without a path) |
@@ -207,6 +220,10 @@ Headless window screenshots with no visible window:
   0-based; commands that create items take `spread` (body index,
   `{"kind":"parent","index":0}`, or `{"kind":"doc","index":n}`) (`docs/mcp.md`). `pointer`
   events may use `"space": "screen"` (egui points, see `ui_inspect` → `canvasRect`).
+- **Binding changes what a spread means:** with `binding: rightToLeft` page 1 is the left page and
+  the spread order runs right to left, so on a facing spread the first page starts at `x = 0` and
+  the second at `x = page width`. Read `document.inspect` spreads rather than assuming left to right
+  (`crates/doc/src/lib.rs` `right_to_left_binding`).
 - `guide.*` and `layout.moveColumnGuide` take `page` as the page's index **within its spread**;
   `document.inspect` page `index` is absolute and each spread lists its own `pages` array — map
   between them by position.
@@ -220,6 +237,10 @@ Headless window screenshots with no visible window:
   at or past `page_count`, or a list entry that is not a whole number, is an error naming the page
   count. Their replies are `{deleted}` and `{applied}`, counting a repeated index once
   (`crates/engine/src/cmd/layout/registry.rs` `page_indices`, `distinct_pages`).
+- **Hyperlink page destinations are 1-based and validated** (`crates/engine/src/cmd/interactive.rs`
+  `dest_param`): `page 0`, a page past the end, and a value that would truncate where `usize` is
+  32 bits are refused with the page count in the message, instead of becoming page 1 or being
+  dropped from the export.
 
 ## 6. Guides and custom column guides
 
@@ -269,7 +290,7 @@ left edge) and validated: finite, ascending, first 0, last margin width, ≤ 216
   gutters/margins. The reply's `positions` are offsets from the margin-box left edge; `left` is in
   spread x.
 
-## 7. Placed graphics, placed PDFs and layer options
+## 7. Placed graphics, placed PDFs, layer options and Save as IDML
 
 ### Placed-PDF layer visibility
 
@@ -308,7 +329,32 @@ left edge) and validated: finite, ascending, first 0, last margin width, ≤ 216
   import warning, a persistent `unsupportedGraphicLayers` preflight issue and a PDF export warning.
   Do not promise appearance fidelity from a retained IDML layer choice.
 
-## 8. Earlier engine/UI surfaces (v0.13–v0.18) still current
+### Save as IDML
+
+| Command | Params / result |
+|---|---|
+| `file.save` | `{path?, allowLoss?}` → `{path, bytes, warnings}`; a `.idml` path writes IDML with images embedded, anything else gets `.designcraft` added |
+| `file.saveAs` | `{path, allowLoss?}` → `{path, bytes, warnings}`; same routing |
+| `file.saveACopy` | `{path, embedLinks?, allowLoss?}` → `{path, bytes, warnings}`; leaves the open document and its unsaved state alone |
+| `file.idmlLosses` | `{}` → `{editorialNotes, endnotes}`; what an IDML save would lose |
+| `prefs.set` | `{saveFormat?: designcraft\|idml}` — "Save documents as"; also `rtlFeatures?: bool\|null` |
+
+- IDML holds no editorial notes and only flattened endnotes, so a save is refused while either
+  count is non-zero unless `allowLoss: true`; the error starts
+  `saving as IDML would lose content` and names both counts
+  (`crates/engine/src/cmd/file/bytes.rs` `LOSSY_IDML_SAVE`, `bytes_for_path`).
+- The save route is by extension, case-insensitively (`crates/engine/src/lib.rs`
+  `SaveFormat::of_path`); a name with neither extension gets the chosen save format's extension.
+- Under `saveFormat: idml`, opening an `.idml` makes it the document's file, so Save writes IDML
+  back; a converted `.indd` or any other name still opens unsaved
+  (`crates/engine/src/cmd/interchange.rs`).
+- During a data-merge preview, Save and Export IDML write the unfilled template — the preview's
+  fill is session state (`crates/engine/src/cmd/interchange.rs` `export_idml`, `preview_stash`).
+- The UI asks before a lossy IDML save with Save Anyway / Save in DesignCraft's format / Cancel and
+  a session-only Don't Ask Again; a headless caller must opt in with `allowLoss`
+  (`crates/ui-egui/src/menus/run.rs` `guard_idml_loss`).
+
+## 8. Earlier engine/UI surfaces (v0.13–v0.21) still current
 
 ### EPUB Split Document
 
@@ -336,6 +382,13 @@ left edge) and validated: finite, ascending, first 0, last margin width, ≤ 216
 | `app.hyphenationDialog` | `{}` — Hyphenation Settings of the selected paragraphs (UI command; connected app only) |
 | `app.keepOptionsDialog` / `app.nestedStylesDialog` / `app.grepStylesDialog` | `{}` — the matching Paragraph Style Options sections for the selected paragraphs (UI commands) |
 
+- `anchored.insert {ids, story?, pos?, position?, yOffset?, align?, …}` also takes **text frames**:
+  the frame keeps its story, text, styles, corners and appearance, and a cycle in the resulting
+  threads is refused before the edit (`crates/engine/src/cmd/anchored.rs` `check_anchored`).
+- Document-wide list/footnote/endnote numbering is built once per document version
+  (`crates/doc/src/numbering.rs` `NumberStarts`, `Document::number_starts`); use it instead of
+  asking per story when creating many stories.
+
 ### Alignment, navigation and recent files
 
 | Command | Params / result |
@@ -343,9 +396,11 @@ left edge) and validated: finite, ascending, first 0, last margin width, ≤ 216
 | `selection.key` | `{id}` — makes a selected item (≥ 2 selected) the Align key object; toggling clears it |
 | `object.align` | `{edge, to?: selection\|keyObject\|margins\|page\|spread, ids?}`; `to` defaults to `keyObject` while a key object is set |
 | `view.goBack` / `view.goForward` | `{}` (UI, `Cmd+PageUp`/`Cmd+PageDown`) — retrace page jumps at the current zoom (`crates/ui-egui/src/page_history.rs`) |
+| `view.linkBadge` | `{}` (UI) — Show/Hide Link Badge in View › Extras; control `ui.set {linkBadge}`, MCP `ui_set` |
+| `view.storyEditorParagraphMarks` | `{}` (UI) — Show/Hide Paragraph Break Marks in the Story Editor |
 | `file.openRecent` | `{index}` (engine) — open an entry from File › Open Recent |
 | `app.openRecent` | `{index}` (UI) — the same with an alert when the file can't be opened |
-| `prefs.set` | `recentFilesMax?: 0–100` (default 20) trims/extends the recent list |
+| `prefs.set` | `recentFilesMax?: 0–100` (default 20) trims/extends the recent list; `saveFormat?`, `rtlFeatures?` |
 
 ### Export and print changes
 
@@ -355,6 +410,13 @@ left edge) and validated: finite, ascending, first 0, last margin width, ≤ 216
   draw visible text without an embedded font program, including inside placed PDF forms; invisible
   (render mode 3) text is exempt. Nothing embeds, substitutes or outlines those fonts automatically
   (`docs/gaps.md` §28).
+- Hyperlink rectangles for text inside anchored frames are found as well
+  (`crates/pdf/src/links.rs` `source_rects`).
+- Compress Images also compresses greyscale images coloured by a swatch, as a grey JPEG
+  (`crates/pdf/src/export/graphics.rs`, `crates/pdf/src/export.rs` `CoverageImage::jpeg`).
+- The Export PDF dialog keeps live transparency for a non-X-1a preset until a flattener is chosen
+  explicitly; a saved preset that predates that flag is migrated on load
+  (`crates/ui-egui/src/state.rs` `PdfExportSettings`, `crates/ui-egui/src/prefs.rs`).
 
 ## 9. Shortcut import (`window.importShortcuts`)
 
@@ -389,7 +451,7 @@ window.importShortcuts {path | text}
 
 | Command | Params (from the command registry) |
 |---|---|
-| `file.new` | `{preset?, intent?, units?, width?, height?, pages?, startPage?, facingPages?, columns?, gutter?, margins?, bleed?, slug?, title?, primaryTextFrame?}` — new documents get `[Basic Paragraph]` hyphenation defaults (capitalized/last word/across column off); a negative gutter is clamped to 0 |
+| `file.new` | `{preset?, intent?, units?, width?, height?, pages?, startPage?, facingPages?, binding?: leftToRight\|rightToLeft, columns?, gutter?, margins?, bleed?, slug?, title?, primaryTextFrame?}` — new documents get `[Basic Paragraph]` hyphenation defaults (capitalized/last word/across column off); a negative gutter is clamped to 0; a misspelt binding is refused |
 | `file.newSample` | `{}` — multi-page magazine (`crates/engine/src/sample.rs`) |
 | `frame.create` | `{spread?, rect: [x0,y0,x1,y1], shape?, content?, sides?, starInset?, text?, caret?, vertical?}` → `{id, story?}` |
 | `text.thread` | `{from?, to?, rect?, spread?, autoflow?}` → `{story, from, to, overset, pagesAdded}`; autoflow fills the following pages before adding pages |
@@ -400,6 +462,9 @@ window.importShortcuts {path | text}
 | `file.exportEpub` / `file.exportFixedEpub` | `{path?, title?, author?, language?, identifier?, coverImage?, tocTitle?, cover?, embedFonts?, split?, fixedLayout?}` / `{path?, title?, author?, language?}` |
 | `file.exportPptx` / `file.exportHtml` | `{path?, pages?, lineBreaks?: keep\|reflow, rasterize?, embedFonts?, title?, author?}` / `{path?, title?, language?}` |
 | `file.exportIdml` | `{path?, embedImages? (default true)}` — also `file.exportText`, `file.exportXml`, `file.printBooklet`, `file.print` |
+| `file.save` / `file.saveAs` / `file.saveACopy` | `{path?, allowLoss?}` / `{path, allowLoss?}` / `{path, embedLinks?, allowLoss?}` — `.idml` paths write IDML (§7) |
+| `file.idmlLosses` | `{}` → `{editorialNotes, endnotes}` |
+| `links.relink` / `links.relinkFolder` / `links.relinkFiles` | `{asset\|story, path}` / `{dir?, extension?, assets?, missingOnly?}` → `{relinked, notFound}` / `{files: [{name, base64, path?}], asset?}` → `{relinked, notFound, ambiguous, failed, unused}` |
 | `object.qrCode` | `{type?: url\|text\|sms\|email\|vcard, content, …, color?, rect?, spread?}` → `{id, content}` |
 | `math.insert` / `math.svg` | `{latex, size?, x?, y?, spread?}` / `{latex, size?}` → `{svg, width, height}` |
 | `color.extractTheme` → `swatch.addColorTheme` | `{id?}` → up to five colours from a placed raster / `{colors, name?}` |
@@ -418,41 +483,45 @@ automation boundaries validate keys against it (`crates/engine/src/cmd/params.rs
 
 ## 11. Live discovery and pitfalls
 
-- `designcraft-cli commands` lists the **555 engine commands** at this tag and does not list the
-  **190** UI commands. In a running app, `engine.commands` (control) / `list_commands` (MCP
+- `designcraft-cli commands` lists the **570 engine commands** at this tag and does not list the
+  **198** UI commands. In a running app, `engine.commands` (control) / `list_commands` (MCP
   connected) returns both, with UI entries marked `"ui": true`. `describe` works for engine
   commands.
-- Counts are code-derived: 555 unique `cmd!` registrations across the `specs()` lists, plus 190
-  `UI_COMMANDS`, both unchanged since v0.18.0. MCP stays 26; the control surface is byte-identical
-  to v0.18.0 (28 arms / 31 method strings).
+- Counts are code-derived: 570 unique `cmd!` registrations across the `specs()` lists (571 sites
+  including the `#[cfg(test)]` `test.nestedFailure`), plus 198 `UI_COMMANDS`. MCP stays 26; the
+  control surface stays 28 arms / 31 method strings.
 - UI-only commands (`view.*`, `window.*`, `help.*`, `edit.dynamicSpelling`, `app.*` except
   `app.links`) work only in the desktop app; headless MCP errors. This includes
-  `window.importShortcuts`, `view.lockGuides`, `view.goBack`/`view.goForward`,
-  `app.openRecent`, the paragraph dialogs and panel docking.
+  `window.importShortcuts`, `view.lockGuides`, `view.linkBadge`,
+  `view.storyEditorParagraphMarks`, `view.goBack`/`view.goForward`, `app.openRecent`, the paragraph
+  dialogs and panel docking.
 - `file.close` and control `app.quit` do not ask; the UI Close/Quit and the `app.quit` command do.
   Save first when driving either from an agent.
-- A `.designcraft` package's `meta.json` version above 4 is refused. Prefer open → edit → save
+- A `.designcraft` package's `meta.json` version above 5 is refused. Prefer open → edit → save
   through commands over hand-editing `document.json` and re-zipping.
+- Save as IDML is refused while `file.idmlLosses` reports editorial notes or endnotes; pass
+  `allowLoss` only after the client accepts the loss, and re-open the written file.
 - Placed-PDF layer choices are validated before editing: a rejection leaves the document and undo
   state untouched. Retained IDML graphic-layer options warn instead of rendering — check
   `preflight.run` for `unsupportedGraphicLayers`.
-- The control channel has no authentication and only binds loopback; do not expose the port.
+- The control channel has no authentication and only binds loopback; HTTP request lines are
+  rejected before running, but do not expose the port.
 - Whole-file reads (open, place, import) accept **regular files only, at most 4 GiB**
   (`crates/engine/src/io.rs`); a FIFO or device is an error, not a hang.
 
-## 12. New and changed surfaces at v0.20.1 (v0.18.0 → v0.20.1)
+## 12. New and changed surfaces at v0.22.0 (v0.21.1 → v0.22.0)
 
 | Area | Change | Evidence |
 |---|---|---|
-| Anchored text frames | Copy, paste (also into another document, with placed graphics), duplicate, release and delete keep each frame's story and ids; nesting ≤ 64 | `crates/doc/src/anchored.rs`, `crates/engine/src/cmd/anchored.rs` |
-| Preflight | New issue kind `whiteOverprint` for white/[Paper] fills, strokes, gaps, ruby and kenten set to overprint | `crates/engine/src/cmd/preflight.rs`, `crates/engine/src/cmd/preflight/white_overprint.rs` |
-| Pages | `layout.pages.delete` → `{deleted}`, `layout.pages.applyParent` → `{applied}`; out-of-range or non-integer indices refused | `crates/engine/src/cmd/layout/registry.rs` `page_indices` |
-| Tables | `story?`/`table?` targeting without a table selection; whole table by default | `crates/engine/src/cmd/table/target.rs`, `docs/mcp.md` |
-| Scripts | Depth 8, 100,000 steps, 16 MiB interpolation, 64 MiB reference, 256 MiB resolved step | `crates/engine/src/script.rs` |
-| Links | Panel checks on a worker thread; per-asset size+time fingerprint in the document; `links.list` shape unchanged | `crates/ui-egui/src/links_worker.rs`, `crates/engine/src/cmd/links.rs`, `crates/doc/src/assets.rs` |
-| Text | Hyperlink and data-merge source ranges adjust on story edits | `crates/doc/src/edit.rs` `adjust_text_ranges`, `crates/engine/tests/hyperlink_offsets.rs` |
-| GREP | Subroutine calls and recursion refused; empty-match scans budgeted | `crates/compose/src/grep.rs` |
-| Files | Whole-file reads refuse devices/FIFOs and cap at 4 GiB; recovery entries refuse links | `crates/engine/src/io.rs`, `crates/engine/src/recovery.rs` |
-| Package | Copies the bytes it loaded; refuses a font destination that changed | `crates/engine/src/cmd/package.rs` |
-| Canvas | Spread spine hairline where pages meet; screen only | `crates/doc/src/page.rs`, `crates/ui-egui/src/canvas/page_decor.rs` |
-| Updates | Installs at exit, reports installing/ready/installed/failed; Flatpak permissions repaired in 0.20.1 | `crates/ui-egui/src/updates_ui.rs`, `packaging/linux/flatpak/` |
+| Save | A `.idml` path writes IDML with images embedded; refused while editorial notes/endnotes would be lost unless `allowLoss` | `crates/engine/src/cmd/file/bytes.rs`, `file/save.rs`, `crates/engine/src/lib.rs` `SaveFormat` |
+| Save | `file.idmlLosses` → `{editorialNotes, endnotes}`; the UI asks before a lossy IDML save | `crates/engine/src/cmd/file/registry.rs`, `crates/ui-egui/src/menus/run.rs` |
+| Preferences | `saveFormat: designcraft\|idml`; an opened `.idml` becomes the document file under the IDML default | `crates/engine/src/cmd/prefs.rs`, `crates/engine/src/cmd/interchange.rs` |
+| Layout | `file.new {binding: leftToRight\|rightToLeft}` (validated); presets report it; `rtlFeatures` shows the RTL controls | `crates/engine/src/cmd/file/new.rs`, `crates/engine/src/cmd/prefs.rs`, `docs/arabic-typography.md` |
+| Links | `links.relinkFiles` for named/base64 files; Relink to Folder opens a folder picker and relinks missing graphics, defaulting to each link's own folder | `crates/engine/src/cmd/links.rs`, `crates/ui-egui/src/panels/properties/links.rs`, `docs/linked-artwork.md` |
+| Text | Croatian hyphenation (11 languages); `anchored.insert` takes text frames and refuses cycles; one-pass numbering | `crates/compose/src/hyphen.rs`, `crates/engine/src/cmd/anchored.rs`, `crates/doc/src/numbering.rs` |
+| Validation | Hyperlink page destinations outside 1..page_count refused; a stroke that has a colour but 0 pt gets a weight | `crates/engine/src/cmd/interactive.rs`, `crates/engine/src/cmd/object.rs` |
+| PDF | Link rectangles in anchored frames; greyscale swatch images compress; non-X-1a presets keep live transparency | `crates/pdf/src/links.rs`, `crates/pdf/src/export/graphics.rs`, `crates/ui-egui/src/state.rs` |
+| MCP | `new_document.binding`, `ui_set.linkBadge`; still 26 tools | `crates/mcp/src/tools.rs` |
+| Control | `ui.set {linkBadge}`; 28 arms / 31 strings unchanged; HTTP request lines still rejected | `crates/ui-egui/src/control.rs`, `apps/designcraft/src/control_server.rs` |
+| CLI | `--launch-profile`/`--profile-root` refused with exit 2; still 11 subcommands | `apps/designcraft-cli/src/main.rs` |
+| UI | `view.linkBadge`, `view.storyEditorParagraphMarks`; Story Editor ¶ marks | `crates/ui-egui/src/menus/ui_commands.rs`, `crates/ui-egui/src/story_editor.rs` |
