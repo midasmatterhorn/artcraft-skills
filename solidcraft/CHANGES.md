@@ -1,3 +1,134 @@
+# 2026-12-05 — v0.54.1 -> v0.55.0
+
+Re-pinned: v0.54.1 (`c8cf30aafdb524964e11f46a48bc2ccd4009da0f`) → **v0.55.0**
+(`021f71592a29056834e713a49926b41980b15825`, "Merge main into release for 0.55.0", 2026-12-04;
+released 2026-12-04T19:35Z). Installed bundle: 0.55.0, `io.tangencylabs.solidcraft`, binaries print
+`solidcraft 0.55.0` / `solidcraft-cli 0.55.0`, and MCP `version` reports
+`commit 021f71592a29056834e713a49926b41980b15825`, so this round's live counts come from the
+0.55.0 bundle. The range is one squashed merge: `git diff --shortstat v0.54.1..HEAD` reports
+**7 027 files, +1 473 454 / −1 660 532** (git skipped exhaustive rename detection, so the line
+counts renames as delete+add; treat the file count and the id deltas as the meaningful size).
+
+**Registry: 1 028 → 1 062 ids (+34, none removed).** The 34 new ids, all absent as quoted literals
+from `crates/engine/src` at v0.54.1 and all present in the live registry:
+
+- **GD&T on drawings (10):** `drawing.gdt.choices`, `drawing.gdt.datum.add|edit|inspect|remove`,
+  `drawing.gdt.frame.add|edit|inspect|remove`, `drawing.gdt.standard` (`docs/drawing-gdt.md`).
+- **Drawings otherwise (5):** `drawing.hardware_callout.add`, `drawing.symbol.place`,
+  `drawing.symbol.placed.delete|edit|inspect`.
+- **Part generators from ordering codes (6):** `generator.check|code|insert|list|parse|template`
+  (`crates/engine/src/generator/`, `docs/formats/generator.md`).
+- **Sketch groups (5):** `sketch.group.make|close|open|ungroup|properties`
+  (`docs/design/sketch-groups.md`).
+- **Loft handles (2):** `solid.loft.handles`, `surface.loft.handles`.
+- **Single ids (6):** `component.set_color`, `component.set_link_parameters`, `file.save_all`,
+  `parameters.name_driven`, `route.check` (cable route check), `select.parallel_edges`.
+
+1 028 + 34 = 1 062 also proves no id was removed.
+
+**Typed schemas: 961/1 028 → 995/1 062** with both input and output; still **65** with neither and
+**2** with input only (`solid.hole`, `solid.loft` in `crates/engine/src/schema/unconverted.txt`).
+Every one of the 34 new commands ships both schemas. The coverage test still only warns
+(`SCHEMA_RULE_STRICT: false`, `crates/engine/src/schema/coverage_tests.rs`).
+
+**Planned ids stay 45**, all `drawing.*`: 14 `.planned` placeholders beside a working id, so 31
+genuinely unimplemented. Drawings grow **139 → 154** ids and **94 → 109** without a planned marker;
+the fifteen new drawing ids are all real (none is in the planned set).
+
+**MCP: 35 tools, 8 listed by default** — the name set is unchanged. Two behaviour changes:
+- Bridged to the running desktop app for an external client, the default listing now adds the six
+  `assistant_*` tools (8 + 6 = 14); headless and the in-app Assistant still list 8
+  (`crates/mcp/src/server.rs` `Tools::list`, `crates/mcp/src/options.rs`, `docs/mcp.md`).
+- A bridged server with `--allow-path` now **refuses commands on an active design whose saved file
+  lies outside the caller's folders** (the folder fence moved from path arguments to the design
+  itself; `document.list`/`document.activate` and `doc.open`/`file.new` with `new_tab: true` stay
+  available), and the same folder set is sent to the control channel as `allow_paths` /
+  `design_folders` (`docs/mcp.md`, `docs/control-protocol.md`).
+
+**Control channel: 104 documented methods, set unchanged.** Responses and transport gained:
+`control.capabilities` reports the app `version`; `document.export` also returns `document_id`;
+`design.changed` can carry `changes {since, features{created,changed,deleted}}` for subscribers that
+sent `changes: true`; a connection the process has no thread for is refused with a named error
+instead of a crash (`crates/control/src/{request.rs,server.rs}`, `docs/control-protocol.md`).
+Token, port 27878, 16 connections, 16 MiB per line and 60 s/3600 s limits are unchanged, and the
+channel is still **off on a new install** (`agent_control: bool = false`).
+
+**CLI: 28 → 29 verbs (24 listed + 5 unlisted).** The one addition is `skill [NAME [FILE]]`, which
+prints the built-in agent guides and is listed first. No flag was added or removed: the
+`--[a-z-]+` literal set in `apps/solidcraft-cli/src` is identical (103), and the app's flags in
+`apps/solidcraft/src` are identical too. `run`/`eval`/`snapshot`/`script`/`export-snapshot` now
+**refuse a second positional file** instead of ignoring it.
+
+**Files: design format 77 → 78, drawing format 14 → 15.** Format 78 folds **29** change files
+(`crates/doc/src/format/v78/`) and drawing 15 folds **7** (`crates/doc/src/drawing/format/v15/`);
+`crates/doc/src/format/pending/` holds only its README — no pending changes. Verified live: a probe
+`run --save part.sc` writes `document.json` `"format": "solidcraft/78"`, and `--save part.json`
+writes plain JSON at the same format. Format-registry rows stay **26**. New in `file.save` /
+`file.save_as`: `cache_level: 1..9` (default the design's own, else 6). New on `file.insert_step` and
+`doc.open`: `reader: solidcraft|cadmpeg`; new on `file.export`: `writer: solidcraft|cadmpeg`
+(STEP/IGES), with IGES and Rhino `.3dm` written by `crates/cadmpeg` (`export_write.rs`,
+`export_physics.rs`, `usd_meshes.rs`) — cadmpeg gained **export** this round; the crate itself is
+older. `doc.open`/`file.insert_step` also gained `reuse_import` (reuse an unchanged STEP/IGES
+import from the saved-model cache).
+
+**Crates 45 → 58** (+14, −1): added `bookmarks` (Mac App Store security-scoped bookmarks), `math`,
+and twelve `feature-*` crates (`cam`, `cell-grid`, `drawing`, `fabrication`, `frames`, `holes`,
+`mesh-fit`, `plastic`, `route`, `shaft-spline`, `sheet-metal`, `weld`); removed `develop`.
+`space-mouse` already existed. **Top-level docs pages 166 → 167** (`+drawing-gdt.md`,
+`+tool-panel-audit.md`, `−kernel-smlib-history.md`). In-repo agent skills stay **7**, embedded **6**
+(unchanged).
+
+**New product surface behind the counts:** GD&T frames/datum features on drawings; part generators
+(a manufacturer's ordering code → a parametric linked part, logic in sandboxed Rhai —
+`craft-script` is now a real dependency of the engine, which retires the "nothing depends on
+`crates/script`" note); sketch groups; a cable route check (`route.check`); File ▸ Save All
+(`file.save_all`); two-distance fillets (`solid.fillet type: two_distance` with `distance`,
+`distance2`, `flip`); a 3D equation curve (`sketch.equation_curve` `z(t)`); `sketch.transform`
+`scale_x`/`scale_y`; `select.parallel_edges`; 100 000 parameters (`MAX_PARAMS`,
+`crates/doc/src/document.rs`); a Mac App Store build flavour (`packaging/macos/mas*.sh`,
+`mas = ["…ui-egui/mas", "…bookmarks/mas"]` in `apps/solidcraft/Cargo.toml`). SpaceMouse Enterprise
+LCD support is documented in `docs/3d-mouse.md` and affects the GUI only.
+
+**Corrections and drift.** Three baseline statements were wrong or became wrong, and are corrected here:
+1. `docs/features.md` held **1 002** ids at v0.54.1, not 1 004 (the id column parses to 1 002 unique
+   ids at both tags; the page is unchanged between the two releases). At this tag it lists
+   **1 002 of 1 062**, so **60** ids are missing: the 10 long-standing omissions, the 16 from
+   0.54.0/.1, and all 34 new ids.
+2. The baseline said "Rhai … nothing depends on `crates/script`". That is no longer true:
+   `crates/engine/Cargo.toml` now depends on `craft-script`, used only by generators. The general
+   script path is still a JSON command list.
+3. The baseline's "`screenshot`/`ui.render`" is wrong: there is no `ui.render` id (the `ui.*` registry
+   is `ui.assistant`, `ui.palette`, `ui.toggle_visibility`, `ui.dialog_ok`, `ui.appBarCustomize`,
+   `ui.appBarReset`); use MCP `screenshot`, the CLI's `snapshot`/`render`, or `compare_picture`.
+4. The release notes announce a "new app ID" and a macOS bundle-ID change. At v0.54.1
+   `packaging/macos/package.sh` already set `MACOS_BUNDLE_ID=io.tangencylabs.solidcraft` and the
+   `PREVIOUS_APP_IDS` adoption shim already shipped (`crates/io/src/legacy_dir.rs`), so the change
+   belongs to the 0.54.0 → 0.54.1 range the notes cover, not to v0.55.0. Do not present it as new.
+
+Also verified absent despite a notes line: per-face shell wall thickness (#19715) is **not** in the
+`solid.shell` contract at this tag (`crates/engine/src/cmd/features.rs` — `faces`, `thickness`,
+`direction`, `tangent_chain`, `body` only).
+
+Standing drifts still hold: `README.md`/`docs/capabilities.md` say "75 of 76" oracle parts where
+`docs/oracle.md` says 90/90; `ROADMAP.md` says drawings are "not in the app yet";
+`docs/control-protocol.md`'s launch table still calls the control channel "on (the default)";
+`docs/design/scripting.md` still says "nothing in it is built yet"; `skills/README.md` still says
+`solidcraft-reporting` is not embedded.
+
+**Release assets (GitHub API, tag v0.55.0):** `solidcraft-cli-0.55.0-macos-universal.zip`
+234 425 804 bytes (223.6 MB), SHA-256
+`4b32f57a7cbee6bf2df16e84821ddcb6169077334414fed16a0bf499f75f07d6`; wheel
+`solidcraft-0.55.0-py3-none-any.whl` 576 314 bytes, SHA-256
+`3688d062f3c839fc2a816cb1805f71519ef8e68a9a1a792a39bb11fd3780c0b8`; DMG
+`solidcraft-0.55.0-macos-universal.dmg` 248 054 789 bytes.
+
+**Carried forward after re-checking:** the command-is-the-API rule and the sketch `created:`
+contract, the `.sc` container layout (`container.json` + `document.json` + `blobs/`, now format 78)
+and forward compatibility, the COSE/OpenPGP provenance chain and the app-only signing refusal, the
+MCP tool set and file-scope rules, the control token/port/limits, the KiCad import options, the
+plugin sandbox and WIT `craft:plugin@0.2.0` with `screen@0.1`, the oracle 90/90 summary, and the
+licensing/clean-room statements. The GUI was not launched and nothing in the checkout was modified.
+
 # 2026-12-03b — v0.53.0 -> v0.54.1
 
 Re-pinned: v0.53.0 (`3e72c48cab23928618506027d7832d0477d56b56`) → **v0.54.1**
@@ -66,7 +197,6 @@ contract, the `.sc` container layout and forward compatibility, the COSE/OpenPGP
 and the app-only signing refusal, the MCP file-scope fences, the control token/limits and port
 27878, the KiCad import behaviour, the plugin sandbox, the oracle 90/90 summary, and the
 licensing/clean-room statements. The GUI was not launched and nothing in the checkout was modified.
-
 # 2026-12-03 — v0.51.2 -> v0.53.0
 
 Re-pinned: v0.51.2 (`23e6bdd82ca01af9eef4c38c78473ea1e7b0b1d2`) → **v0.53.0**
