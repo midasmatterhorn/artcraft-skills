@@ -1,180 +1,174 @@
-# WordCraft — evidence ledger (tag v0.19.1)
+# WordCraft — evidence ledger (tag v0.20.0)
 
-Audit basis: this checkout is tag **`v0.19.1`**, commit **`5d658dc033f3139926839bffd6ae0eef558c210c`**
-("Release: WordCraft v0.19.1 (main 09faec42ec, pre-UI-port)", 2026-11-25), shallow clone. Inspection
-date **2026-11-28**. The installed bundle (bundle id `ai.storyteller.wordcraft`,
-`CFBundleShortVersionString` 0.19.1) prints **`wordcraft 0.19.1 (5d658dc0)`** from `--version`;
-`--help` was run read-only too, and the GUI was never launched. `wordcraft-cli` is **not** inside
-the bundle and no `wordcraft-cli` artifact was installed on this machine, so every count below is
-derived from code; live evidence is limited to the app binary's `--version`/`--help` plus the
-release checksum recorded in *CLI availability* below.
+Audit basis: this checkout is tag **`v0.20.0`**, commit
+**`72798d3db1b1e61681e1c5e78007fce4a1ccaf11`** ("packaging(linux): riscv64 smoke test …",
+2026-12-04 02:27:41 UTC; release published 2026-12-04T09:30:20Z), shallow clone. Inspection date
+**2026-12-04**. The installed bundle is **not** this tag: `/Applications/WordCraft.app`
+(`ai.storyteller.wordcraft`, `CFBundleShortVersionString` 0.19.1) prints **`wordcraft 0.19.1
+(5d658dc0)`** from `--version`, its `--help` lists only `--sample`, `--control`, `--version` and
+`-h`, and `find /Applications/WordCraft.app -name wordcraft-cli` returns nothing. The GUI was never
+launched and no v0.20.0 binary was executed, so every v0.20.0 claim below is derived from source,
+docs and tests; the bundle's `--version`/`--help` are the only live observations.
 
-## Round 2026-11-28 (refresh)
+## Round 2026-12-04 (refresh)
 
-- Re-pinned v0.18.1 (`079f478bd85df7bcc567e3bafa7d7219096f9c3c`) -> **v0.19.1**
-  (`5d658dc033f3139926839bffd6ae0eef558c210c`); installed `wordcraft 0.19.1 (5d658dc0)`.
-- Code diff `v0.18.1..HEAD`: **635 files, +33,653 / −96,153** (`git diff --shortstat`); the large
-  deletion is the DOCX/binary/RTF/image-codec/zip implementation that moved to craft-libs
-  (`craft-docx`, `craft-doc-binary`, `craft-rtf`, `craft-image-codecs`, `craft-zip`, all pinned at
-  `93dac78c…`; `crates/docx` and `crates/docbin` remain as adapters).
-- Counts re-measured at the new tag: live commands **671 -> 674** (+`view.markdownSource`,
-  `view.markdownSourceText` — ids by constant in `crates/engine/src/cmd/md_source.rs` — and
-  `layout.fitOnePage`; sites 677, fixtures 3 incl. the new `test.slow`); catalog
-  **509/521 -> 510/522** (new row Layout ▸ Page Setup ▸ Fit One Page; missing rows 12 / 11
-  distinct unchanged; `docs/parity-checklist.md` now says 510 of 522 — its one-row lag is gone);
-  MCP tools **18** (name set identical) and control methods **22** (unchanged); CLI subcommands
-  **10** and flags **22** (unchanged); interface languages **28 -> 29** (+Bosnian;
-  `craft-i18n.rev` `1e515422…` -> `e56d2624…`); proofing **16** (unchanged); `.key()` sites
-  **167** (unchanged); open/save extensions **23/16** (unchanged); dialog names **92 -> 94**
-  (+`defineBullet`, `fontDownload`).
-- Feature citations verified in code: Markdown Source view (`md_source.rs`; document-editing
-  commands refused while open, Save/Export apply the text first), clipboard images
-  (`apps/wordcraft/src/clipboard.rs`, `crates/ui-egui/src/paste_picture.rs`), tracked style
-  property changes (`w:pPrChange`/`w:rPrChange` inside styles, `styles.modify`/`styles.updateToMatch`
-  record them — docs/gaps.md gap 5), Fit One Page (`crates/engine/src/cmd/page/fit_page.rs`).
-- CLI availability re-measured for 0.19.1: asset `wordcraft-cli-0.19.1-macos-universal.zip`,
-  `content-length: 114810446` (114.8 MB), `SHA256SUMS.txt` line
-  `f008db7e1dd3f81a4f9ba65d34358ed4da8e30ebf9191258bef3f7be2cc32c53`.
-- Paths: every newly cited repo-relative path resolved against this checkout.
-
-## Round 2026-11-12 (superseded)
-
-- Re-pinned v0.16.0 (`02a802cbafe45b5c8fecc00490c8f6b78c5ba251`) -> **v0.18.1**
-  (`079f478bd85df7bcc567e3bafa7d7219096f9c3c`); installed `wordcraft 0.18.1 (079f478b)`.
-- Code diff `v0.16.0..HEAD`: **358 files, +23,251 / −1,410** (`git diff --shortstat`). The checkout
-  carries only the `v0.16.0` and `v0.18.1` tag objects, so this is the cumulative diff over the two
-  intermediate releases; commit-count comparisons are not used as a measurement.
-- Counts re-measured at the new tag: commands **656 -> 671**; catalog **506/521 -> 509/521**;
-  MCP tools **17 -> 18**; control methods **22** (unchanged); CLI flags **21 -> 22**; CLI
-  subcommands **10** (unchanged); open/save extensions **23/16** (unchanged); interface languages
-  **28** and proofing **16** (unchanged); shortcut `.key()` sites **166 -> 167**; dialog names
-  **91 -> 92**.
-- Paths: every repo-relative path cited in the published `SKILL.md` was re-resolved against this
-  checkout. All resolved; no citation had moved or been deleted this round.
-
-## CLI availability (measured 2026-11-15)
-
-The ArtCraft Launcher installs `WordCraft.app` only; `wordcraft-cli` is a separate release asset, so a
-launcher-only install has no `wordcraft-cli` on `PATH`. Measured this round:
-
-| Fact | Measured value |
-|---|---|
-| Release asset | `wordcraft-cli-0.18.1-macos-universal.zip` |
-| Size | 103.0 MB — `content-length: 103018289` on the release asset |
-| `SHA256SUMS.txt` entry | `34397cf6fcf73ee8ae8d53cab08fbdfc213262dbb6753c2965ebb7cde37b8616  wordcraft-cli-0.18.1-macos-universal.zip` |
-| Release URL | `https://github.com/storytold/wordcraft/releases/download/v0.18.1/wordcraft-cli-0.18.1-macos-universal.zip` |
-| Bundle `find` result | `ls /Applications/WordCraft.app/Contents/MacOS` → `WordCraft`; `find "/Applications/WordCraft.app" -name 'wordcraft-cli'` → no output (the bundle ships no CLI) |
-| On `PATH` | `command -v wordcraft-cli` → nothing |
-
-What was run: the bundle `ls`/`find` above, `curl -fSIL` on the release asset (HTTP 200,
-`content-length: 103018289`) and `curl -fsSL` on `SHA256SUMS.txt` plus `grep -F` for the asset line
-(entry above). The recipe's end-to-end proof — download, checksum compare, unzip, `install -m 0755`,
-`--version` — was run this round on the smallest asset among this writer's four apps,
-`gridcraft-cli-0.19.1-macos-universal.zip` (16.0 MB), and is pasted in full in
-`../gridcraft/evidence.md` › CLI availability; here the commands are identical apart from name,
-version and size. `wordcraft-cli` itself was not downloaded or executed, so every count below stays
-code-derived.
+- Re-pinned v0.19.1 (`5d658dc0…`) -> **v0.20.0** (`72798d3d…`). Both tag objects are present in the
+  shallow clone, so each set diff is tag-to-tag.
+- Code diff `v0.19.1..HEAD`: **1,048 files, +363,241 / −79,591** (`git diff --shortstat`). The
+  interface (ribbon, backstage, dialogs, panes, canvas chrome, keytips) was ported onto craft, so
+  many `crates/ui-egui/src` paths from the previous skill moved or were deleted.
+- craft-libs dependencies are pinned at **one rev**,
+  `5299d8d97dc04648dff735d1bd6f60bd18f10b35` (was `93dac78c…`), in `Cargo.toml`
+  (`[workspace.dependencies]` and `[patch.crates-io]`). craft-libs is not cloned; its behaviour is
+  cited only through this repo's adapters, docs and tests.
+- `craft-i18n.rev` moved `e56d2624afdda2f317af430c1f9d68a5f83935b4` ->
+  `217f4130d7d3dbb21a160f23f6b0021918906cc0` (Hindi).
+- Counts re-measured at the new tag (method and old/new values in §2): live commands **674 -> 679**;
+  catalog **510/522 -> 512/524**; CLI subcommands **10 -> 11** (flags 22 unchanged); MCP tools **18**
+  (unchanged names); control methods **22 -> 28 documented**; interface languages **29 -> 30**;
+  proofing-menu languages **16 -> 17**; shortcut sites **167 -> 172**, bindings **164** (unchanged);
+  open/save extensions **23/16** (unchanged); dialog names **94 -> 104**.
+- Release asset re-measured: `wordcraft-cli-0.20.0-macos-universal.zip`,
+  `content-length: 117603683` (112.2 MB), SHA256SUMS line
+  `166998b57f4234caec1a28c4562b298f0787634ee7e1d1e14fa0495ee92f3d40`.
+- Every newly cited repo-relative path was resolved against this checkout. Deleted paths from the
+  previous skill (`apps/wordcraft/src/clipboard.rs`, `crates/docx/src/crypt.rs`,
+  `crates/formats/src/odt/crypt.rs`, `crates/formats/src/rtf/`) were replaced with their new homes.
 
 ## 1. Capability claims → evidence → tier
 
 | # | Claim | Evidence (repo-relative) | Tier |
 |---|---|---|---|
-| 1 | 671 live command ids (673 `CommandSpec::new` sites minus 2 test fixtures) | `grep -rhoE 'CommandSpec::new\(\s*"[^"]+"' crates/ apps/ \| sort -u \| wc -l` = 673; `crates/engine/src/tests.rs` holds `test.boom`, `test.outer` | implemented |
-| 2 | 15 new commands; none removed | id-set diff `v0.16.0..HEAD`: nine `para.*` tools (`crates/engine/src/cmd/para.rs`, `crates/engine/src/cmd/para/tools.rs`), `text.deleteSentenceBack` (`crates/engine/src/cmd/text/delete.rs`), `view.paperColor` / `view.arrangeAll` / `view.sideBySide` / `view.syncScroll` (`crates/engine/src/cmd/view.rs`), `file.strictReport` (`crates/engine/src/cmd/file.rs`) | implemented |
-| 3 | Strict export: `strict` on save/export, exit 3 from the CLI, JSON report | `crates/engine/src/strict.rs`, `crates/layout/src/strict.rs`, `crates/layout/src/missing.rs`, `crates/doc/src/missing.rs`, `crates/engine/src/cmd/file.rs:122,375,462`, `apps/wordcraft-cli/src/main.rs` (`Failure::Strict`, `--strict`), `apps/wordcraft-cli/tests/it/strict.rs` | implemented |
-| 4 | 18 MCP tools, `insert_table` new | `crates/mcp/src/tools.rs` (`tool_definitions()`: 18 `tool(` entries; `insert_table` dispatches `insert.spreadsheet`) | implemented |
-| 5 | `insert_table` limits and one-call fill | `crates/mcp/src/tools.rs:255`; `crates/engine/src/cmd/tools/actions.rs:345–365` (1–1000 rows, 1–63 cells, rectangular, explicit `null` `values` is a parameter error); `crates/engine/src/cmd/tools/specs.rs:216` | implemented |
-| 6 | 22 control methods; queue timeout cancels, started work reports unknown | `crates/ui-egui/src/control/handler.rs` (22 distinct method strings), `apps/wordcraft/src/control_server.rs` (`REPLY_WAIT` 60 s, `waiter.cancel()`, `MAX_UNAUTHENTICATED` 64) | implemented |
-| 7 | `ui.inspect` carries `windows`; window commands and `view.switchWindows {window}` | `crates/ui-egui/src/control/handler.rs:20–24`, `crates/engine/src/cmd/view.rs` (`Windows`, `view.arrangeAll`, `view.sideBySide`, `view.syncScroll`), `crates/ui-egui/src/windows/arrange.rs` | implemented (desktop only) |
-| 8 | 10 CLI subcommands / 22 flags (+help, version) | `apps/wordcraft-cli/src/main.rs:81` `SUBCOMMANDS`; `OptionSpec` tables and `apps/wordcraft-cli/src/automation_args.rs`; `apps/wordcraft-cli/src/main.rs:372` `Failure::Strict` = exit 3 | implemented |
-| 9 | `--strict` needs a `.pdf` or `.png` output and checks only what the output draws | `apps/wordcraft-cli/src/main.rs:492–513`, `crates/engine/src/cmd/file.rs:462`, `docs/file-format-parity.md` (2026-11-08 status line) | implemented |
-| 10 | Catalog 509/521 (97.7%); 12 missing rows / 11 distinct features | `CATALOG` in `crates/engine/src/catalog.rs` (521 rows) against the registry set; missing ids: `addins.get`, `draw.inkToMath`, `insert.inkEquation` (twice), `insert.model3d`, `insert.onlinePicture`, `insert.screenshot`, `insert.video`, `review.blockAuthors`, `review.translate`, `tools.dictate`, `view.readLayout`; committed `docs/parity-checklist.md` prints 508/520 | implemented metric |
-| 11 | `file.newFromTemplate` gains `data`, `password`, `replaceBlank`; a platform-opened template is never written over | `crates/engine/src/cmd/tools/specs.rs:125–129`, `crates/engine/src/cmd/file.rs:283–330`, `crates/ui-egui/src/documents.rs:135–155` | implemented |
-| 12 | MCP bridge never replays a mutation with an unknown outcome | `crates/mcp/src/backend.rs` (`Failure::{NotSent,Unknown}`, `is_read_only`), `docs/mcp.md` "Delivery failures" | implemented |
-| 13 | RTF reads and writes footnotes, endnotes and comments; RTF sections written | `crates/formats/src/rtf/reader.rs:174–200`, `crates/formats/src/rtf/export.rs:75–79,194–216,407–425`; `docs/gaps.md` gap 19 | implemented |
-| 14 | ODT gap-19 batch: frames with several picture formats, heading text of another size, column shares, per-script font size, styles turning things off, custom styles with an outline level, picture size, frame page, default font, language | `crates/formats/src/odt/{import,styles,frames,package,kept}.rs`, `crates/formats/src/odt/tests_more/`; `docs/file-format-parity.md` `.odt` row (~90% self-estimate) | implemented (fidelity estimate is not measured) |
-| 15 | DOCX Strict Open XML shapes, text boxes, groups and canvases open | `crates/docx/tests/it/strict_drawings.rs`; `docs/file-format-parity.md` Strict row | implemented (read) |
-| 16 | 92 distinct dialog names | `Dialog::name` match arms in `crates/ui-egui/src/dialogs.rs` and `crates/ui-egui/src/dialogs/dialogs_{review,layout,refs,insert}.rs` (92 unique; `dateTime` new) | implemented |
-| 17 | 167 `.key()` sites, 164 command bindings | `grep -rho '\.key(' crates/engine/src/cmd/ \| wc -l` = 167; three are helper calls in `crates/engine/src/cmd/tools/compare.rs`; new binding `text.deleteSentenceBack` in `crates/engine/src/cmd/text.rs:39` (implementation in `crates/engine/src/cmd/text/delete.rs`) | implemented metric |
-| 18 | 28 interface languages, 16 built-in proofing languages, `craft-i18n.rev` unmoved | `crates/ui-egui/src/i18n.rs:73` (`[LangInfo; 28]`), `crates/ui-egui/src/ribbon/language.rs:4` (`[(&str,&str); 16]`), `craft-i18n.rev` = `1e515422afdda2f317af430c1f9d68a5f83935b4` | implemented |
-| 19 | Web build gains `window.wordcraft` page API, no TCP control channel | `apps/wordcraft-web/src/api.rs` (`craft-web-api` over `ControlRequest`), `apps/wordcraft-web/src/main.rs:24` | implemented (not exercised) |
-| 20 | Pictures PNG/JPEG/GIF/WebP/BMP/TIFF + WMF/EMF; not SVG/ICO/HEIC | `crates/engine/src/cmd/insert/objects.rs:105–134` `image_ext` and the refusal message; `crates/geom/src/picture.rs` (TIFF compression gate) | implemented |
-| 21 | Strict report reasons and caps | `crates/doc/src/missing.rs` (`MAX_MISSING_PICTURES` 256, reason codes), `crates/layout/src/missing.rs` (`MAX_MISSING_GLYPHS` 256), `crates/engine/src/strict.rs` (`SCHEMA` 1) | implemented |
-| 22 | Personal templates remain `.dotx`/`.dotm`, 500 entries, 64 categories, network folders refused | `crates/engine/src/cmd/user_templates.rs:19–35,39–42` | implemented |
+| 1 | 679 live command ids; 683 `CommandSpec::new` sites (682 in `crates/engine`, 1 in `crates/ui-egui/src/app/command_board.rs`); 3 test fixtures; 2 ids by constant | `crates/engine/src/cmd/**`; constants `TOGGLE`/`TEXT` in `crates/engine/src/cmd/md_source.rs`; fixtures in `crates/engine/src/tests.rs` | implemented |
+| 2 | +5 commands, none removed: `edit.pasteNestedTable`, `review.acceptAndNext`, `review.rejectAndNext`, `shape.size`, `shape.rotation` | `crates/engine/src/cmd/edit.rs:92`, `crates/engine/src/cmd/review.rs:65,68`, `crates/engine/src/cmd/objects/specs.rs:395,398`; tag-to-tag id diff | implemented |
+| 3 | Catalog 512 / 524 (97.7%); 12 missing rows / 11 distinct ids; committed checklist agrees | `CATALOG` in `crates/engine/src/catalog.rs` (524 rows); `docs/parity-checklist.md` prints 512 of 524 | implemented metric |
+| 4 | 11 CLI subcommands: convert, info, text, inspect, render, run, commands, parity, validate, mcp, zotero | `SUBCOMMANDS` in `apps/wordcraft-cli/src/main.rs:87`; usage text at `:16` | implemented |
+| 5 | `validate` checks a `.docx` package structurally with 60 stable rules and verdicts 0/1/2 (plus 3 for usage/IO) | `crates/validate/src/lib.rs` (`validate_bytes`, `RULES`, `Verdict`), `apps/wordcraft-cli/src/main.rs:927–967` | implemented |
+| 6 | 22 distinct CLI flags (+ `-h/--help`, `--version`); repeated `--save` honoured | `CONVERT_OPTIONS`/`RENDER_OPTIONS`/`RUN_OPTIONS`/… in `apps/wordcraft-cli/src/main.rs:341–391`, `apps/wordcraft-cli/src/automation_args.rs`; save collection at `:638–643` | implemented |
+| 7 | Script job caps: 4 MiB, 100,000 commands, 64 outputs; relative paths resolve against the script folder | `apps/wordcraft-cli/src/script.rs:19–23` | implemented |
+| 8 | MCP server: 18 tools, resources `wordcraft://document` and `wordcraft://commands`, protocol `2025-06-18` | `crates/mcp/src/tools.rs` (`tool_definitions`), `crates/mcp/src/server.rs:27–28`, `crates/mcp/src/tests.rs:27` | implemented |
+| 9 | `mcp` requires both `--automation-read-root` and `--automation-write-root`; `--connect` refused; `--author` names the editor | `apps/wordcraft-cli/src/main.rs:376,381` (`MCP_NEEDS_ROOTS`, `MCP_CONNECT_REFUSED`), `:752–771` (the `mcp` arm); `docs/mcp.md` | implemented |
+| 10 | Control channel: 28 documented methods; auth once per connection with `params.token`; legacy per-request `"key"` refused and connection closed | `docs/control-protocol.md` §Methods/§Token; `apps/wordcraft/src/control_server.rs` tests `a_connection_authenticates_once…` and `params_token_is_only_a_secret_for_auth`; dispatch in `crates/ui-egui/src/control/handler.rs` | implemented |
+| 11 | New control methods include `ui.accessTree`, `ui.dialog.set/confirm/cancel`, `ui.ime`, `ui.capsLock`, `ui.drop`, `ui.clipboard`, `ui.replayAt`, `ui.closeWindow` | `docs/control-protocol.md`; handler arms in `crates/ui-egui/src/control/handler.rs:357–467`; craft-libs supplies input/dialog methods | implemented (craft-libs not read) |
+| 12 | `file.close` takes `save` (write then close); `file.save`/`saveAs` take `copy` (File ▸ Export); `file.newFromTemplate` keeps `data`/`password`/`replaceBlank` | `crates/engine/src/cmd/file.rs:93,97,99`; `crates/engine/src/cmd/tools/specs.rs:125–129` | implemented |
+| 13 | Multi-document, one native window per document (plus extra windows on one document); `doc` addresses a document, `view.switchWindows` a window | `crates/ui-egui/src/windows.rs` module docs; `crates/engine/src/cmd/view.rs:142–149`; `docs/control-protocol.md` §Open documents | implemented (desktop) |
+| 14 | Strict export: `strict` on save/saveAs/exportPdf/exportPng, `file.strictReport`, CLI `--strict` exit 3, schema 1, 256-entry caps | `crates/engine/src/strict.rs:17`; `crates/engine/src/cmd/file.rs:97–123`; `crates/doc/src/missing.rs:8`; `crates/layout/src/missing.rs:17`; `apps/wordcraft-cli/tests/it/strict.rs` | implemented |
+| 15 | Interface languages 30 (+Hindi); `craft-i18n.rev` `217f4130…` | `LANGUAGES: [LangInfo; 30]` in `crates/ui-egui/src/i18n.rs:80`; `craft-i18n.rev` | implemented (runtime catalog not embedded here) |
+| 16 | Proofing-menu list is 17 tags (+`hi-IN`); Language packs install spelling/hyphenation for 75 pinned languages | `PROOFING_LANGUAGES: [(&str,&str); 17]` in `crates/ui-egui/src/ribbon/language.rs:11`; `crates/ui-egui/src/language_packs.rs`; `docs/mcp.md` §Language packs; `docs/gaps.md` gap 8 | implemented; Hindi proofing unverified |
+| 17 | Dialog name table has 104 names (103 dialogs + the `restrictEditing` pane) | `route` match in `crates/ui-egui/src/dialogs.rs:50–103` | implemented metric |
+| 18 | 172 `.key(` sites in `cmd/`, 8 are diff helpers, 164 command bindings | `grep` over `crates/engine/src/cmd/`; helpers in `crates/engine/src/cmd/tools/compare.rs` | implemented metric |
+| 19 | Formats open/save sets are 23 / 16 literals | `OPEN_EXTS`/`SAVE_EXTS` in `crates/engine/src/io.rs:9–36` | implemented |
+| 20 | Formats and proofing delegate to craft-libs at rev `5299d8d9…`: DOCX, DOC binary, RTF, ODF, image codecs, zip, PDF, proofing | `Cargo.toml`; `crates/docx/src/lib.rs` (`pub use craft_docx::…`), `crates/docbin/src/lib.rs`, `crates/formats/src/odt.rs` (`pub use craft_odf::text::…`) | implemented (shared code not read) |
 
-## 2. Count method and values (v0.16.0 → v0.18.1)
+Also verified with the same discipline: personal templates are `.dotx`/`.dotm`, ≤500 entries, ≤64 categories, network folders refused, and `file.saveTemplate` appends `.dotx`
+(`crates/engine/src/cmd/user_templates.rs:19–35,470–479`); desktop recovery is per document at a 10 s cadence with no plaintext copy for protected documents
+(`crates/engine/src/recovery/desktop.rs:11`); the web build exposes `window.wordcraft` with no TCP control channel (`apps/wordcraft-web/src/api.rs`);
+`xtask docx-corpus` runs open/inspect/render/save/reopen over a local, never-committed corpus (`xtask/src/docx_corpus.rs`, `corpus/docx/README.md`); and the
+macOS package puts `wordcraft-cli` beside the app executable (`packaging/macos/package.sh:121–123`). `parity` also reports headless reach from the new `HEADLESS` table
+(512 yes, 12 no — window 3, os 8, engine-gap 1; `crates/engine/src/catalog.rs`, `docs/parity-checklist.md`).
 
-All counts are extracted from this checkout at both refs with the same commands; a set that is
-unchanged is labelled "unchanged at v0.18.1" in `SKILL.md`.
+## 2. Count method and values (v0.19.1 -> v0.20.0)
 
-| Surface | Method | v0.16.0 | v0.18.1 |
+| Surface | Method | v0.19.1 | v0.20.0 |
 |---|---|---:|---:|
-| Engine commands | `CommandSpec::new(` literal-id sites, minus test fixtures in `crates/engine/src/tests.rs` | 656 (658 − 2) | **671** (673 − 2) |
-| Catalog coverage | `CATALOG` rows in `crates/engine/src/catalog.rs`; live = id present in the registry set | 506 / 521 | **509 / 521 (97.7%)** |
-| MCP tools | `tool(` entries in `crates/mcp/src/tools.rs` | 17 | **18** |
-| Control methods | distinct `"<ns>.<name>"` strings in `crates/ui-egui/src/control/handler.rs` | 22 | 22 (unchanged) |
-| CLI subcommands | `SUBCOMMANDS` array | 10 | 10 (unchanged) |
-| CLI flags | `OptionSpec` names plus `automation_args.rs`, excluding help/version and typo strings in tests | 21 | **22** (`--strict`) |
-| Interface languages | `LANGUAGES: [LangInfo; N]` | 28 | 28 (unchanged) |
-| Built-in proofing | `PROOFING_LANGUAGES` array length | 16 | 16 (unchanged) |
-| Shortcut sites | `grep -rho '\.key(' crates/engine/src/cmd/` | 166 | **167** (164 bindings) |
-| Open / save extensions | `OPEN_EXTS` / `SAVE_EXTS` literals (`wcraft.json` counted once) | 23 / 16 | 23 / 16 (unchanged) |
-| Dialog names | `Dialog::name` arms, unique | 91 | **92** |
-| Missing catalog rows | catalog rows whose id is absent from the registry | 15 rows / 14 ids | **12 rows / 11 ids** |
+| Engine commands | distinct literal `CommandSpec::new("…")` ids + ids-by-constant, minus fixtures in `crates/engine/src/tests.rs` | 674 | **679** |
+| `CommandSpec::new` sites | `grep -rho 'CommandSpec::new(' crates/ apps/` | 677 | **683** |
+| Catalog coverage | `CATALOG` rows in `crates/engine/src/catalog.rs` vs live ids | 510 / 522 | **512 / 524 (97.7%)** |
+| Missing catalog rows | rows whose id is absent from the registry | 12 rows / 11 ids | 12 rows / 11 ids |
+| CLI subcommands | `SUBCOMMANDS` array | 10 | **11** |
+| CLI flags | distinct `OptionSpec` names + `automation_args.rs`, excluding help/version | 22 | 22 |
+| MCP tools | `tool(` entries in `crates/mcp/src/tools.rs` | 18 | 18 (same names) |
+| Control methods | methods table in `docs/control-protocol.md` | 22 (22 handler strings) | **28** |
+| Interface languages | `LANGUAGES: [LangInfo; N]` | 29 | **30** |
+| Proofing-menu languages | `PROOFING_LANGUAGES` length | 16 | **17** |
+| Shortcut sites | `grep -rho '\.key(' crates/engine/src/cmd/` | 167 | **172** |
+| Command bindings | shortcut sites minus diff helpers in `cmd/tools/compare.rs` | 164 (3 helpers) | **164** (8 helpers) |
+| Open / save extensions | `OPEN_EXTS` / `SAVE_EXTS` literals (`wcraft.json` counted once) | 23 / 16 | 23 / 16 |
+| Dialog names | distinct names in the `route` match in `crates/ui-egui/src/dialogs.rs` | 94 (94 `Dialog::name` arms) | **104** |
+| Validate rules | entries in `RULES` (`crates/validate/src/lib.rs`) | — | **60** |
 
-## 3. Uncertain / not verified
+Two measures changed with the interface port and are not literal repeats of the previous method:
+control methods were counted as method strings in `control/handler.rs` at v0.19.1 (22), but 12 of
+the 28 are now implemented in craft-libs, so this round counts the documented method table and says
+where each lives; dialog names were `Dialog::name` arms at v0.19.1 (94), and that enum is gone, so
+this round counts the `route` name table (104). `CHANGES.md` records both re-basings.
 
-- The CLI is absent from the bundle and no release-artifact CLI was on the machine, so no live
-  `commands --json`, `parity`, `convert --strict` or conversion run was possible. The strict
-  behaviour is read from code and the README example, not observed.
-- The strict report's practical value depends on installed fonts and on the picture formats the
-  build decodes; that dependency is stated in `README.md` and `crates/engine/src/strict.rs`, and is
-  labelled as a host dependency in `SKILL.md`.
-- ODT (~90%), RTF (~50%), HTML (~65%), MHT (~60%), DOCX (~65%), Word 2003 XML (~55%) and Flat OPC
-  (~65%) are the repo's own estimates in `docs/file-format-parity.md`, not measurements by this
-  audit.
-- GUI-only changes (window tiling, Side by Side, paper colours, the Date and Time dialog, text
-  hinting, the Arabic mirrored dialogs) were not launched or observed; they are cited to code.
-- The delta is cumulative because the shallow clone has only the two tag objects; per-release
-  (v0.17.0, v0.18.0) attribution is not available from this checkout.
-
-## 4. Doc-vs-code drift found at this tag (code wins)
+## 3. Doc-vs-code drift found at this tag (code wins)
 
 | Doc statement | Code reality |
 |---|---|
-| `README.md` "422 commands"; `ROADMAP.md` "433 commands", "493 / 508" | 671 live command ids; catalog 509/521 |
-| `docs/mcp.md` "over 270" commands for `list_commands` | 671 commands |
-| `docs/parity-checklist.md` "508 of 520" | 521 rows, 509 live — one row/live id behind |
-| `docs/gaps.md` gap 7 "61 modal dialogs" | 92 distinct `Dialog::name` values |
-| `docs/gaps.md` gap 24 "140 (macOS) / 158 (Linux/Windows)" shortcuts | 167 `.key()` sites / 164 bindings; `docs/ui-parity.md` uses yet another measure (152 commands, 172 combinations) |
-| Previous `SKILL.md` HTML "~60%" | the `.htm/.html` row of `docs/file-format-parity.md` now estimates ~65%; a fresher self-estimate, not a measurement |
-| Previous `SKILL.md` "catalog features with no command: 15 rows, 14 distinct" | 12 rows / 11 distinct at this tag (three window commands landed) |
+| `README.md` "422 commands"; `ROADMAP.md` "433 commands", "493 / 508" | 679 live ids; catalog 512/524 |
+| `docs/mcp.md` `list_commands` "over 270 of them" | 679 commands |
+| `docs/gaps.md` gap 7 "61 modal dialogs" | 104 names in the dialog table (103 dialogs) |
+| `docs/gaps.md` gap 24 "140 (macOS) / 158 (Linux/Windows)" shortcuts | 172 `.key(` sites / 164 bindings; `docs/ui-parity.md` uses yet another measure (152 commands, 172 combinations) |
+| `docs/gaps.md` gap 11 "28 interface languages", "hi … missing" | 30 languages, Hindi (`hi`) present (`crates/ui-egui/src/i18n.rs`) |
+| `docs/gaps.md` gap 3 "197 open issues (2026-10-12)" | a 2026-10-12 snapshot; not re-measured here |
+| `docs/gaps.md` gap 6 cites `apps/wordcraft/src/print.rs` | path no longer exists; printing is `crates/ui-egui/src/printing.rs` + `craft::print` |
+| `docs/gaps.md` gap 9 cites `crates/docx/src/crypt.rs` | file removed; encryption is `crates/docx/src/lib.rs` re-exporting `craft_docx` |
+| `docs/localization-parity.md` says Hindi has no proofing, while `PROOFING_LANGUAGES` lists `hi-IN` | unresolved; treated as unverified, not as proofing support |
 
-## 5. Verification commands (read-only)
+## 4. Uncertain / not verified
+
+- The v0.20.0 binary was not run. All runtime behaviour — exit codes, `validate` output, conversion,
+  strict refusal, MCP tool replies, control replies — is read from code, docs and tests. The
+  installed app is 0.19.1 and its `--help` does not even list the new token flags.
+- craft-libs is not checked out. The control transport's connection limits (16 concurrent, 10 s to
+  authenticate, 30 s idle, 1 MiB line), the input/dialog methods, the DOCX/ODF/RTF codecs, PDF
+  backend, proofing engine and MCP protocol core live there; this ledger cites them only through
+  `docs/control-protocol.md`, `docs/mcp.md`, the adapters and the app's tests, and never asserts
+  their internals.
+- Format fidelity is the repo's own estimate (`docs/file-format-parity.md`), not a measurement:
+  ODT ~90%, RTF ~50%, HTML ~65%, MHT ~60%, Flat OPC ~65%, Word 2003 XML ~55%.
+- GUI-only behaviour (ribbon layout, keytips, dialog rendering, accessibility-tree content,
+  windowless-root differences) was not launched or observed.
+- `cargo xtask docx-corpus`'s caps and report fields are read from `corpus/docx/README.md` and
+  `xtask/src/docx_corpus.rs`; the harness was not run.
+- The Hindi proofing question (see §3) cannot be settled without craft-libs and craft-i18n.
+- The open-issue count in gap 3 is stale; GitHub's live count includes pull requests, so it was not
+  substituted.
+
+## 5. CLI availability (measured 2026-12-04)
+
+| Fact | Measured value |
+|---|---|
+| Release asset | `wordcraft-cli-0.20.0-macos-universal.zip` |
+| Size | 112.2 MB — `content-length: 117603683` on the release asset |
+| `SHA256SUMS.txt` entry | `166998b57f4234caec1a28c4562b298f0787634ee7e1d1e14fa0495ee92f3d40  wordcraft-cli-0.20.0-macos-universal.zip` |
+| Release | `v0.20.0`, published 2026-12-04T09:30:20Z |
+| Installed bundle | `Contents/MacOS` holds only `WordCraft`; `find "/Applications/WordCraft.app" -name wordcraft-cli` -> nothing (0.19.1) |
+| Source of the bundle copy | `packaging/macos/package.sh:121–123` copies `wordcraft-cli` to `Contents/MacOS/wordcraft-cli` for v0.20.0 |
+| On `PATH` | no `wordcraft-cli` on this machine |
+
+What was run: `curl -fsSIL` on the release asset (HTTP 200, `content-length: 117603683`),
+`curl -fsSL` on `SHA256SUMS.txt` and `grep -F` for the asset line, the bundle `find`, and the
+installed binary's `--version`/`--help`. The CLI itself was not downloaded or executed, so every
+count above stays code-derived.
+
+## 6. Verification commands (read-only)
 
 ```sh
-git -C <clone> rev-parse HEAD                                   # 079f478bd85df7bcc567e3bafa7d7219096f9c3c
-git -C <clone> diff --shortstat v0.16.0..HEAD                   # 358 files changed, 23251 insertions(+), 1410 deletions(-)
-grep -rhoE 'CommandSpec::new\(\s*"[^"]+"' crates/ apps/ | sort -u | wc -l   # 673 sites
-grep -c 'CommandSpec::new(' crates/engine/src/tests.rs          # 2 test fixtures
-grep -cE '^\s+tool\(' crates/mcp/src/tools.rs                   # 18
-grep -rhoE '"[a-z]+\.[a-zA-Z]+"' crates/ui-egui/src/control/handler.rs | sort -u | wc -l  # 22
-grep -n 'const SUBCOMMANDS' apps/wordcraft-cli/src/main.rs       # 10 names
-grep -rho '\.key(' crates/engine/src/cmd/ | wc -l               # 167
-sed -n '9,36p' crates/engine/src/io.rs                          # OPEN_EXTS 23, SAVE_EXTS 16
-grep -n 'LANGUAGES: \[LangInfo;' crates/ui-egui/src/i18n.rs     # 28
-grep -n 'PROOFING_LANGUAGES' crates/ui-egui/src/ribbon/language.rs  # 16
-grep -n 'REPLY_WAIT\|MAX_UNAUTHENTICATED' apps/wordcraft/src/control_server.rs  # 60 s, 64
-grep -n '0o600' apps/wordcraft/src/control_server.rs            # key file mode
-head -1 craft-i18n.rev                                          # 1e515422…
-"<bundle>/Contents/MacOS/WordCraft" --version                   # wordcraft 0.18.1 (079f478b)
+git -C <clone> rev-parse HEAD                                    # 72798d3db1b1e61681e1c5e78007fce4a1ccaf11
+git -C <clone> describe --tags                                   # v0.20.0
+git -C <clone> diff --shortstat v0.19.1..HEAD                    # 1048 files, +363241 / -79591
+grep -rhoE 'CommandSpec::new\(\s*"[^"]+"' crates/ apps/ | sort -u | wc -l   # 680 literal ids (incl. 3 fixtures)
+grep -rho 'CommandSpec::new(' crates/ apps/ | wc -l              # 683 sites
+grep -c 'CommandSpec::new(' crates/engine/src/tests.rs           # 3 fixtures
+grep -cE '^\s+tool\(' crates/mcp/src/tools.rs                    # 18
+grep -n 'const SUBCOMMANDS' apps/wordcraft-cli/src/main.rs        # 11 names
+grep -rho '\.key(' crates/engine/src/cmd/ | wc -l                # 172
+sed -n '9,36p' crates/engine/src/io.rs                           # OPEN_EXTS 23, SAVE_EXTS 16
+grep -n 'LANGUAGES: \[LangInfo;' crates/ui-egui/src/i18n.rs       # 30
+grep -n 'PROOFING_LANGUAGES' crates/ui-egui/src/ribbon/language.rs # 17
+head -1 craft-i18n.rev                                            # 217f4130…
+grep -n 'rev = ' Cargo.toml | head                               # 5299d8d9…
+"<bundle>/Contents/MacOS/WordCraft" --version                     # wordcraft 0.19.1 (5d658dc0)
 ```
 
-## 6. Prior ledger carried forward (method and older claims)
+## 7. Prior ledger carried forward (method and older claims)
 
-The previous round's claim table (v0.15.1 -> v0.16.0) remains the reference for claims this round
-did not re-derive: AES/Standard encryption paths, the ODT password path, control-key details,
-the `.doc` reader, Zotero's loopback rule, recovery cadence and the printing options. This round
-re-checked their paths and the set counts above; it did not re-run GUI behaviour. The earlier
-command-count correction (652 at v0.15.1) and the older interface-language, proofing and shortcut
-corrections remain as recorded in the previous ledger.
+The previous round's claim table (v0.18.1 -> v0.19.1) remains the reference for claims this round
+did not re-derive: AES/Standard DOCX encryption paths, ODT password support, the `.doc` reader,
+Zotero's loopback rule, recovery cadence, printing options, strict-export reasons and caps, and the
+web page API. Their paths were re-resolved at this tag and the deleted ones replaced (see §1). The
+earlier command-count corrections (652 at v0.15.1, 656 at v0.16.0, 671 at v0.18.1, 674 at v0.19.1)
+and the earlier language/proofing/shortcut corrections remain as recorded.
