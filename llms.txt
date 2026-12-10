@@ -1,0 +1,50 @@
+# artcraft-skills — ArtCraft Agent Skills
+
+> artcraft-skills is a collection of 20 agent skills (`SKILL.md`) for the ArtCraft open-source creative suite. Each skill teaches an AI coding agent to drive one app — PhotoCraft, WordCraft, FilmCraft, GridCraft and 16 more — through that app's MCP server, headless CLI or local control channel, and to state clearly what the app can and cannot do yet. MIT licensed. Install with `npx skills add midasmatterhorn/artcraft-skills`, or clone the repo and run `install.sh` for Claude Code, Codex, Gemini CLI, Google Antigravity or OpenCode.
+
+Canonical repository: https://github.com/midasmatterhorn/artcraft-skills
+Apps and downloads: https://getartcraft.com/apps
+
+## Skills
+
+- [photocraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/photocraft): image editing — layers, masks, type, real PSD read/write.
+- [lightcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/lightcraft): photo library and raw development (DNG, CR2/CR3, ARW, NEF, RAF).
+- [vectorcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/vectorcraft): vector illustration, SVG/PDF/AI/EPS import and export.
+- [figcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/figcraft): interface design, frames, auto layout, components, prototyping.
+- [designcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/designcraft): page layout and publishing, PDF/X and EPUB export.
+- [wordcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/wordcraft): word processing and DOCX, with PDF export.
+- [deckcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/deckcraft): presentations and PPTX, with PDF/PNG export.
+- [gridcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/gridcraft): spreadsheets, XLSX, formulas, pivot tables.
+- [pdfcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/pdfcraft): reading, organizing, forms, redaction and OCR for PDFs.
+- [effectcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/effectcraft): motion graphics, compositing and visual effects.
+- [filmcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/filmcraft): video editing, colour grading and mixing.
+- [soundcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/soundcraft): multitrack audio editing and mixing.
+- [cadcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/cadcraft): 2D CAD, DXF/DWG read and write.
+- [anicraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/anicraft): 2D vector animation — stage, timeline, symbols, tweens.
+- [craft-anything](https://github.com/midasmatterhorn/artcraft-skills/tree/main/craft-anything): study how software works and rebuild it with an agent.
+- [texturecraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/texturecraft): 3D texture painting and mesh-map baking.
+- [materialcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/materialcraft): node-based procedural materials and PBR map export.
+- [solidcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/solidcraft): parametric 3D CAD, STEP/IGES/STL export.
+- [notecraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/notecraft): notes, notebooks and canvas pages.
+- [mailcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/mailcraft): mail, calendar, contacts and tasks.
+
+## Install
+
+- All supported agents: `npx skills add midasmatterhorn/artcraft-skills`
+- Shared `~/.agents/skills/` (Codex, ChatGPT desktop, ZCode, Devin, CommandCode, Gemini CLI): `bash install.sh`
+- Claude Code: `bash install.sh --claude`
+- OpenCode: `bash install.sh --opencode`
+- Gemini CLI: `bash install.sh --gemini`
+- Google Antigravity: `bash install.sh --antigravity`
+- Windows: `.\install.ps1` with `-Claude`, `-OpenCode`, `-Gemini` or `-Antigravity`
+
+## Docs
+
+- [README](https://github.com/midasmatterhorn/artcraft-skills/blob/main/README.md): install matrix, per-skill coverage, FAQ.
+- [AGENTS.md](https://github.com/midasmatterhorn/artcraft-skills/blob/main/AGENTS.md): automation surfaces per app — CLI, MCP, control channels.
+- [Releases](https://github.com/midasmatterhorn/artcraft-skills/releases): version history.
+
+## Optional
+
+- [skills.sh listing](https://skills.sh/midasmatterhorn/artcraft-skills): install counts and per-skill pages.
+- [License](https://github.com/midasmatterhorn/artcraft-skills/blob/main/LICENSE): MIT.
