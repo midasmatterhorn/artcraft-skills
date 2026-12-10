@@ -246,8 +246,8 @@ The full method, including the regeneration recipe, lives alongside the skill so
 - Launcher: https://github.com/storytold/craft-launcher
 - SolidCraft: https://github.com/tangency-labs/solidcraft (Tangency Labs; skills authored from its public source under the same clean-room documentation rules — MIT OR Apache-2.0)
 - MailCraft: https://github.com/UCSLabs/mailcraft · https://mailcraft.work (UCS Care Group's community app in the same launcher catalog; skill authored from its public source under the same clean-room rules — MIT OR Apache-2.0)
+- NoteCraft: https://github.com/AlienTechSoftware/notecraft (AlienTech's community app in the same launcher catalog, a separate organization from storytold; the `notecraft` skill here is v0.0.32, authored from its public source under the same clean-room rules — MIT OR Apache-2.0)
 
 ## License
 
 MIT — see [LICENSE](LICENSE). These skills are original documentation about the ArtCraft apps (MIT OR Apache-2.0); they contain no third-party or proprietary assets and are clean-room-safe. ArtCraft and the app names belong to the ArtCraft/storytold project.
-- NoteCraft: https://github.com/AlienTechSoftware/notecraft (AlienTech's community app in the same launcher catalog; skill authored from its public source under the same clean-room rules)
