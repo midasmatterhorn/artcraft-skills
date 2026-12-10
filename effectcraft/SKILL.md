@@ -2,7 +2,7 @@
 name: effectcraft
 description: >-
   EffectCraft is an open-source, pure-Rust motion-graphics, compositing and VFX app for macOS, Windows, Linux and
-  the web — a clean-room, After Effects-shaped studio with compositions, layers, keyframes, 308 effects,
+  the web — an After Effects-shaped studio with compositions, layers, keyframes, 308 effects,
   expressions, 3D, tracking, roto, After Effects interchange (.aep/.aepx in, .aep out — a verified subset),
   layered .psd/.pcraft import, a render queue, Lottie, repro scripts and plug-ins, driven by a CLI, an MCP server,
   a JSON control channel and JavaScript scripting. Trigger this skill whenever the user mentions EffectCraft,
@@ -12,28 +12,15 @@ description: >-
   subset, not parity: never promise an After Effects-identical render.
 ---
 
+Matches EffectCraft 0.26.0.
+
 # EffectCraft
-
-**Audit basis.** Refreshed 2026-12-03 against tag **v0.26.0**, commit **`c9339144c4ed1c5fc58292273b1c2c81c6116b58`** (`git rev-parse HEAD` confirms, 2026-11-29). The installed `/Applications/EffectCraft.app` reports version **0.26.0**, bundle id `ai.storyteller.effectcraft`; its recorded `--version` string for this bundle is `effectcraft 0.26.0`, and `Contents/MacOS` holds only `EffectCraft` (no CLI). The previous release this skill described was v0.25.1 (`f5ce0dc56803a47ea9e483f400ab1c24426caa50`). No `effectcraft-cli` binary is installed on the authoring machine and none ships in the bundle, so every count below is a static count from the code, not from `info`/`commands`.
-
-**v0.25.1 → v0.26.0 delta.** 396 files changed (+22 792/−2 961). The automation counts did not move: **706** registry ids (the same set at both tags: 701 macro ids plus 5 built outside the macros), **308** effects / **2 992** parameters, **36** MCP tools, **24** control methods over **21** arms, **13** CLI subcommands, **14** Render Queue formats. The release is mostly behaviour inside those surfaces, plus one new import format and one proposed extension.
-
-1. **PhotoCraft documents import.** `.pcraft` joins `STILL_EXTENSIONS` (**19** stills now; see the correction below). `file.import` takes `importAs: footage|composition|compositionLayerSizes`: footage reads the document's saved composite as one still and reports both sizes when the saved preview is smaller than the canvas; composition builds canvas-sized layers, turns groups into precompositions (pass-through groups get Collapse Transformations) and keeps names, visibility, opacity, recognised blend modes and nesting; rasters, text, shapes and smart objects stay linked to the source file as saved pixels. Limits: 512 MiB input, 16 777 216-pixel saved composite, 12 582 912-pixel layer canvas, 4 096 layers, 16 group levels; CMYK/Lab layer data, native effects, vector and group masks and embedded colour profiles are unsupported (`crates/engine/src/interchange/pcraft_import.rs`, `crates/media/src/pcraft.rs`, `docs/photocraft-import.md`).
-2. **Hardware video encoding is specified, not shipped.** `docs/video-helper-protocol.md` and `crates/helper-host/src/video/` define helper protocol v1 with an encode path (`effectcraft-helper-video` next to the executable, 8-bit 4:2:0 planes, 8 frames / 256 MiB of back-pressure, 30 s per-frame timeout). There is no real helper, and export does not use it: the output module has no Hardware Encoding control yet (`crates/project/src/render_queue.rs`). Treat it as a contract for helper authors, not a feature.
-3. **Render, GPU and control-channel reliability.** Frames in flight get memory back-pressure (OOM at 3–4 frames in flight is fixed) and Content-Aware Fill's PatchMatch and flow run on the GPU. Each finished render now reports a timing line; `effectcraft-cli render --json` returns it as `timing` and `timingSummary` (`docs/preferences.md`, `apps/effectcraft-cli/src/main.rs`). A control request that has not begun by its 60 s timeout is no longer run, and requests run in slices of at most a tenth of a second per frame so the window keeps drawing (`crates/ui-egui/src/control.rs`, `apps/effectcraft/src/control_server.rs`). The bridge refuses a request line over 4 MiB before sending it, and a `timeout` reply to a mutating call is an unknown outcome (`crates/automation/src/bridge.rs`).
-4. **Camera tools take the After Effects variants.** `camera.orbit` / `camera.pan` / `camera.dolly` accept `mode` (`aroundCursor|aroundScene|aroundCameraPoi`, `underCursor|cameraPoi`, `towardsCursor|toCursor|toCameraPoi`), `cursor` and `point`, and return the `pivot` they used (`crates/engine/src/cmd/three_d.rs`, `docs/control-protocol.md`).
-5. **Project-model fixes.** Object Matte freezes survive project import (`crates/engine/src/cmd/import_project.rs`), duplicating a composition remaps Layer-valued picker properties and their keys (`crates/engine/src/cmd/project_items.rs`), pasting Source Text keeps the whole text document rather than its characters (`crates/engine/src/cmd/anim.rs`), and `prop.set` with several selected keys moves them together (`crates/engine/src/cmd/prop.rs`). BT.2020 PQ/HLG footage reads as Rec. 2100, Lottie reads the `closed` flag older Bodymovin files keep outside the path and warns when embedded `chars` glyphs are skipped, and EDL source timecodes land on each file's own time (`crates/media/src/probe.rs`, `crates/lottie/src/import.rs`, `crates/lottie/src/shapes.rs`).
-6. **craft-libs pins consolidated** to two revisions — `8fa4db64…` for formats, UI and update, `33be3562…` for the media stack — with new shared-crate dependencies `craft-behavior` and `craft-host`; `crates/media` now depends on `craft-doc`'s `pcraft-pixels` feature. No workspace crate was added or removed (`Cargo.toml`).
-
-**Correction to the previous skill.** The v0.25.1 table listed **17** stills and omitted `.vectorcraft`. The array at v0.25.1 already held 18 entries including `vectorcraft`; v0.26.0 adds `pcraft`, so the count is **19**. The recipe is in `evidence.md`.
-
-**Verify against your installed version** — the ArtCraft Launcher auto-updates, so a newer build may differ; every count here was re-measured at v0.26.0 and every cited path re-resolved against that tag. Deep AEP detail is in **`references/after-effects-projects.md`**; plug-ins, helpers, the Library and scripts in **`references/extensions.md`**.
 
 ## Overview
 
-EffectCraft is a free, open-source, clean-room reimplementation of Adobe After Effects 2026 for motion graphics and visual effects: compositions, layers, keyframes, 308 effects, layer styles, expressions, Classic and Advanced 3D, tracking, roto/paint, a render queue, Lottie and timeline interchange, and After Effects project import/export (a verified subset since v0.22.0). It is pure Rust with no FFmpeg: media codecs come from the sibling FilmCraft project through shared craft-libs crates, pinned by revision in `Cargo.toml`. It is **alpha**: `docs/gaps.md` self-rates ≈91% feature breadth but ≈45% "ready for real work", and `README.md` says it is not yet recommended for production client work. FilmCraft is the editing/NLE sibling; EffectCraft is the compositor. Source: GitHub `storytold/effectcraft`, MIT OR Apache-2.0. Everything a user can do is an engine command (706 registered ids), so the CLI, MCP, the control channel and scripts are peer entry points rather than a separate API.
+EffectCraft is a free, open-source reimplementation of Adobe After Effects 2026 for motion graphics and visual effects: compositions, layers, keyframes, 308 effects, layer styles, expressions, Classic and Advanced 3D, tracking, roto/paint, a render queue, Lottie and timeline interchange, and After Effects project import/export (a documented subset). It is pure Rust with no FFmpeg: media codecs come from the sibling FilmCraft project through shared craft-libs crates, pinned by revision in `Cargo.toml`. It is **alpha**: `docs/gaps.md` self-rates ≈91% feature breadth but ≈45% "ready for real work", and `README.md` says it is not yet recommended for production client work. FilmCraft is the editing/NLE sibling; EffectCraft is the compositor. Source: GitHub `storytold/effectcraft`, MIT OR Apache-2.0. Everything a user can do is an engine command (706 registered ids), so the CLI, MCP, the control channel and scripts are peer entry points rather than a separate API. Deep AEP detail is in `references/after-effects-projects.md`; plug-ins, helpers, the Library and scripts in `references/extensions.md`.
 
-## Capabilities (verified)
+## Capabilities
 
 ### Project and document model
 
@@ -79,7 +66,7 @@ EffectCraft is a free, open-source, clean-room reimplementation of Adobe After E
 
 ### Import formats (only what the code registers)
 
-| Kind | Extensions / route | Evidence |
+| Kind | Extensions / route | Source |
 |---|---|---|
 | Stills | `png jpg jpeg gif webp tif tiff bmp exr tga hdr psd psb pcraft svg pdf ai eps vectorcraft` (**19**; animated WebP as footage) | `crates/media/src/lib.rs` `STILL_EXTENSIONS` |
 | PhotoCraft | `.pcraft` — footage (saved composite) or layered composition; 512 MiB input limit | `crates/media/src/pcraft.rs`, `crates/engine/src/interchange/pcraft_import.rs` |
@@ -114,9 +101,9 @@ Render Settings/Output Modules cover quality, resolution, time span (**Work Area
 - **Timeline interchange** `.xml` (FCP7 default), `.fcpxml`, `.otio`, `.edl`, `.aaf`, `.omf`.
 - **Essential Graphics template `.ectemplate`** and **animation preset `.ecpreset`**.
 
-### Automation and platform (every count re-measured at v0.26.0)
+### Automation and platform
 
-| Surface | Count | vs v0.25.1 | Evidence |
+| Surface | Count | Change | Source |
 |---|---|---:|---|
 | Registry command ids | **706** | unchanged (identical set) | `crates/engine/src/cmd.rs` `command_specs()` (83 `specs()` modules) plus 5 ids built outside the macros |
 | UI-only command ids | 111 | unchanged | `crates/ui-egui/src/menus/commands.rs` |
@@ -136,7 +123,7 @@ Render Settings/Output Modules cover quality, resolution, time span (**Work Area
 | WebAssembly plug-in ABI | 1 and 2 | unchanged | `crates/effects/src/plugin.rs` |
 
 - **CLI** `effectcraft-cli`: 13 subcommands — `info commands exec run props get set render-frame render bench script replay mcp` — with `--json`, `--project`, `--demo`, `--empty`, `--save`, `--save-as`, `--bridge`, `--gpu`, per-codec render flags, `--queue` and `--progress`; `run --args-file F` reads one argument per line, `run --commands FILE|-` reads JSON steps, `render` also takes `--exr-compression`/`--exr-depth`, and `render`/`render-frame` take `--template T.ectemplate --values V.json`. `replay SCRIPT.jsonl` runs a repro script headless and exits 1 on the first failure. `render --json` now includes `timing` and `timingSummary`.
-- **MCP** over stdio: **36 tools** — 27 headless and 9 bridge-only (`screenshot`, `ui_inspect`, `ui_elements`, `ui_click`, `ui_drag`, `ui_key`, `ui_type`, `ui_set`, `control`) — plus resources `effectcraft://document` and `effectcraft://commands` (`crates/automation/src/server.rs`; unchanged at v0.26.0).
+- **MCP** over stdio: **36 tools** — 27 headless and 9 bridge-only (`screenshot`, `ui_inspect`, `ui_elements`, `ui_click`, `ui_drag`, `ui_key`, `ui_type`, `ui_set`, `control`) — plus resources `effectcraft://document` and `effectcraft://commands` (`crates/automation/src/server.rs`).
 - **Control channel**: `effectcraft --control <port>` (or `EFFECTCRAFT_CONTROL_PORT`) speaks newline JSON on `127.0.0.1`: **24 methods** — `engine.execute`, `ui.menu.invoke`, `engine.commands`, `ui.menu.list`, `render.frame`, `ui.inspect/elements/set/screenshot/click/move/drag/scroll/key/type`, `ui.panel.show/close`, `ui.playback`, `ui.resize`, `ui.focus`, `ui.viewer.locate/hit`, `ui.timeline.locate`, `app.quit`. While a `renderQueue.render` waits, only the documented subset answers (`docs/control-protocol.md` §Waiting for a render). A request not begun by its 60 s timeout is discarded; requests are worked in ≤1/10 s slices between frames.
 - **Two command tiers**: engine ids run headless (CLI/MCP/`engine.execute`); UI-only ids dispatch only in the live app. No command is a disabled stub (`stubs::specs()` is empty).
 - **Extensions** (details in `references/extensions.md`): WebAssembly effect plug-ins (`.wasm`/`.wat`, ABI 1 `ec_render` or ABI 2 `ec_render2` with neighbouring frames, sandboxed in `wasmi` with no imports), a **native plug-in API 2**, **external helpers** (out-of-process native effect hosts, protocol v1), a **Plug-in Library** (8 `library.*` commands over a reviewed catalog with SHA-256 checks, accepting both ABIs), scripts and ScriptUI panels (`.jsx`/`.js`, Startup/Shutdown folders, script shortcuts), and a **proposed video helper** protocol with host-side code only.
@@ -178,11 +165,11 @@ Flags: `--control <1-65535>` (or `EFFECTCRAFT_CONTROL_PORT`), `--demo`, `--empty
 
 ### Getting the CLI (the launcher installs the app, not the CLI)
 
-The ArtCraft Launcher installs `EffectCraft.app`; it does not put `effectcraft-cli` on your `PATH`. The bundle ships **no** CLI binary — `Contents/MacOS` holds only `EffectCraft` — so a launcher-only install has no `effectcraft-cli` at all. The CLI is published on the app's GitHub release as `effectcraft-cli-0.26.0-macos-universal.zip` (97 277 056 bytes, 92.8 MB), so `effectcraft-cli` answering *command not found* means "not installed yet", not "not supported".
+The ArtCraft Launcher installs `EffectCraft.app`; it does not put `effectcraft-cli` on your `PATH`. The bundle ships **no** CLI binary — `Contents/MacOS` holds only `EffectCraft` — so a launcher-only install has no `effectcraft-cli` at all. The CLI is published on the app's GitHub release as `effectcraft-cli-0.26.0-macos-universal.zip`, so `effectcraft-cli` answering *command not found* means "not installed yet", not "not supported".
 
 Find it, in this order:
 
-1. **On `PATH`** — `command -v effectcraft-cli`. If it answers, `effectcraft-cli --version` must report **0.26.0**. A different version means the CLI and the app have drifted: re-read *Verify against your installed version* before trusting ids.
+1. **On `PATH`** — `command -v effectcraft-cli`. If it answers, `effectcraft-cli --version` must report the version this skill matches. A different version means the CLI and the app have drifted: re-check `effectcraft-cli commands` before trusting ids.
 2. **Bundle copy** — skip it: the bundle contains no `effectcraft-cli`, so go to step 3.
 3. **Install it from the release** — user-local, no `sudo`:
 
@@ -199,8 +186,6 @@ unzip -oq "$ASSET"
 install -m 0755 "effectcraft-cli-$APP_VER-macos-universal/effectcraft-cli" "$HOME/.local/bin/effectcraft-cli"
 "$HOME/.local/bin/effectcraft-cli" --version
 ```
-
-The published `SHA256SUMS.txt` line for this asset is `07bab56824ada3801cefee396beb901b275196fcbe9da80dc967744dc1703a90`, so the expected checksum is that value; the same file also lists the 0.26.0 DMG.
 
 `~/.local/bin` must be on `PATH` for the shell that runs the skill: `export PATH="$HOME/.local/bin:$PATH"` (put it in your shell profile to keep it).
 
@@ -281,7 +266,7 @@ Each headless CLI invocation is a new session: edits survive only if saved; grou
 - **Export** the 14 Render Queue formats, single-frame layered PSD or multi-layer OpenEXR, `.aep`, Lottie, timeline formats, `.ectemplate`, `.ecpreset`. A `.xml` path is ambiguous: `file.open` expects an EffectCraft XML project, `file.importTimeline` expects FCP7 XML — use `.ecprojx` for projects.
 - **Rejected**: `.prproj`, `.ffx`, `.mogrt` and `.aex`; the AE exporter writes `.aep` only, never `.aepx`.
 
-### Keyboard shortcuts (only verified ones)
+### Keyboard shortcuts
 
 `Cmd+N` New Composition, `Cmd+K` Composition Settings, `Cmd+Shift+X` Trim Comp to Work Area, `Cmd+Alt+N` New Project, `Cmd+O` Open, `Cmd+S` Save, `Cmd+Alt+Shift+S` Increment and Save, `Cmd+Shift+S` Save As, `Cmd+I` Import, `Cmd+M` Add to Render Queue, `F9` Easy Ease, `Cmd+Alt+K` Keyframe Interpolation, `Cmd+Shift+K` Keyframe Velocity, `Cmd+Alt+H` Toggle Hold, `Cmd+Alt+T` Enable Time Remapping, `Cmd+G`/`Cmd+Shift+G` Group/Ungroup Shapes, `Cmd+Alt+/` (Cmd+Opt+/ on macOS) Replace Source. Property reveals (`A/P/S/R/T/M/F/E/L/U`, the double presses and Alt+Shift) are documented in `docs/agents.md` §"Timeline: layer order, properties and shortcuts" and `docs/control-protocol.md` (`timeline.reveal.*`, `timeline.keyAt.*`). Shortcuts are command data; for anything else read `effectcraft-cli commands --json` — do not invent shortcuts.
 
@@ -354,7 +339,7 @@ Alpha-software discipline; run this for every delegated task.
 
 1. **Copy first.** Work on a scratch `.ecproj` (`--save-as` / Save a Copy), never the only copy; update the app only between projects.
 2. **Round-trip in a fresh process.** New → comp/layers/keyframes/effects → save → reopen via `info --project` → render a frame and a short movie.
-3. **Check both artifacts.** A `render-frame` PNG at a known time and the final MP4/MOV/sequence; confirm dimensions, duration, audio and alpha against version 0.26.0's behaviour.
+3. **Check both artifacts.** A `render-frame` PNG at a known time and the final MP4/MOV/sequence; confirm dimensions, duration, audio and alpha against the version this skill matches.
 4. **Check the time span.** Queued items default to **Work Area**; CLI `render` defaults to the whole comp unless `--work-area`.
 5. **Check format constraints.** H.264/HEVC even dimensions; ProRes 4444 for alpha; WebM VP9 for VP9 alpha; WAV/AIFF are 16-bit PCM; EXR defaults to ZIP at 32-bit float, and any lossy compression method must be named deliberately.
 6. **After Effects interchange:** `file.importAep` with `dryRun: true` first, then a real import, render one frame of each imported comp, and finally `file.exportAep {dryRun: true}` to see what the writer would drop. A clean report is not a render match.
@@ -362,10 +347,3 @@ Alpha-software discipline; run this for every delegated task.
 8. **Interchange and Lottie:** inspect warnings/missing/prerendered, re-import the result.
 9. **Keep the repro.** If a step fails, export `journal.export` (or use the crash file) and replay it before changing anything; that script is the reproducible statement of the bug.
 10. **Report, don't hide.** Give the exact command, version, file and observed result. Fidelity differences against After Effects are expected and are the most useful report.
-
-## Sources & evidence
-
-- Repository: `https://github.com/storytold/effectcraft`; inspected tag `v0.26.0`, commit `c9339144c4ed1c5fc58292273b1c2c81c6116b58` (`git rev-parse HEAD`, 2026-12-03); `git diff --shortstat v0.25.1..HEAD` = 396 files, +22 792/−2 961. Fast-moving alpha — verify against your installed version.
-- Installed app at this pin: `EffectCraft.app` — version **0.26.0**, bundle id `ai.storyteller.effectcraft`; `Contents/MacOS` holds only the app binary (no CLI), and the recorded `--version` string for this bundle is `effectcraft 0.26.0`. **No GUI was launched and the app binary was not executed** in this audit; only `Info.plist` and the repo were read. No `effectcraft-cli` binary is installed, so no CLI count was executed.
-- Read: `README.md`, `Cargo.toml`; `docs/agents.md`, `docs/mcp.md`, `docs/control-protocol.md`, `docs/architecture.md`, `docs/file-format-parity.md`, `docs/gaps.md`, `docs/effects.md`, `docs/effects-parity.md`, `docs/feature-naming.md`, `docs/fidelity/README.md`, `docs/footage.md`, `docs/plugins.md`, `docs/publishing-plugins.md`, `docs/external-helpers.md`, `docs/video-helper-protocol.md`, `docs/photocraft-import.md`, `docs/scripting-parity.md`, `docs/aep-import.md`, `docs/aep-export.md`, `docs/aep-format.md`, `docs/preferences.md`, `docs/web.md`; `crates/aep/src/container/effect_map.rs`, `crates/aep/src/import`, `crates/aep/src/export`; `crates/engine/src/cmd.rs`, `crates/engine/src/replay.rs`, `crates/engine/src/cmd/journal.rs`, `crates/engine/src/cmd/aep.rs`, `crates/engine/src/cmd/layer.rs`, `crates/engine/src/cmd/layer/timing.rs`, `crates/engine/src/cmd/file.rs`, `crates/engine/src/cmd/file_more.rs`, `crates/engine/src/cmd/import_project.rs`, `crates/engine/src/cmd/project_items.rs`, `crates/engine/src/cmd/prop.rs`, `crates/engine/src/cmd/anim.rs`, `crates/engine/src/cmd/three_d.rs`, `crates/engine/src/cmd/batch.rs`, `crates/engine/src/cmd/content_fill.rs`, `crates/engine/src/cmd/query.rs`, `crates/engine/src/analysis/models.rs`, `crates/engine/src/interchange/pcraft_import.rs`, `crates/engine/src/settings/prefs/sections.rs`, `crates/engine/src/system/library.rs`; `apps/effectcraft-cli/src/main.rs`, `apps/effectcraft-cli/src/project_lock.rs`; `apps/effectcraft/src/main.rs`, `apps/effectcraft/src/control_server.rs`, `apps/effectcraft/src/crash_report.rs`, `apps/effectcraft/src/build_channel.rs`, `apps/effectcraft/src/build_flavor.rs`, `apps/effectcraft/src/launch_profile.rs`, `apps/effectcraft/src/nightly_session.rs`; `crates/project/src/lib.rs`, `crates/project/src/render_queue.rs`, `crates/project/src/styles.rs`, `crates/project/src/limits.rs`, `crates/project/src/footage.rs`, `crates/project/src/sequence.rs`, `crates/project/src/layer.rs`, `crates/project/src/settings.rs`, `crates/project/src/props.rs`; `crates/media/src/lib.rs`, `crates/media/src/pcraft.rs`, `crates/media/src/layered.rs`, `crates/media/src/probe.rs`; `crates/pdf/src/lib.rs`; `crates/interchange/src/lib.rs`, `crates/lottie/src`, `crates/expr/src/lib.rs`, `crates/automation/src`, `crates/plugin/src`, `crates/helper-host/src`, `crates/helper-host/src/video`; `crates/effects/src/lib.rs`, `crates/effects/src/catalog.rs`, `crates/effects/src/plugin.rs`, `crates/effects/src/display_names.rs`, `crates/effects/src/object_matte.rs`; `crates/color/src/blend.rs`; `crates/export/src/encode.rs`, `crates/export/src/webm.rs`, `crates/export/src/pipeline.rs`; `crates/gpu/src/upload.rs`; `crates/render/src/cache.rs`; `crates/ui-egui/src/control.rs`, `crates/ui-egui/src/dock.rs`, `crates/ui-egui/src/dock_command.rs`, `crates/ui-egui/src/i18n.rs`, `crates/ui-egui/src/i18n/ui.rs`, `crates/ui-egui/src/menus/commands.rs`, `crates/ui-egui/src/menus/frontend.rs`, `crates/ui-egui/src/panels/effect_controls.rs`, `crates/ui-egui/src/panels/viewer_tools.rs`. No build, test or render was run.
-- Counting method (repeated in `evidence.md`): engine ids are the unique first string arguments of `cmd!`/`query!` registry invocations under `crates/` and `apps/` (test trees excluded, multi-segment ids matched whole), plus the ids built as literal `CommandSpec` values and through `journal.rs`'s `spec()` helper. Effects and parameters come from the generated, test-enforced `docs/effects.md`; the other sets are the literal arrays and match arms named in the table above.

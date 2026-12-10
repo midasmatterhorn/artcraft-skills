@@ -35,7 +35,7 @@ Each skill teaches an AI coding agent **what one app can really do, what it cann
 
 The SKILL.md files are plain Markdown + shell, so any agent that can read files can use them. Full per-agent options are under [Install](#install) below.
 
-**Contents:** [FAQ](#faq) · [Install](#install) · [The skills](#the-skills) · [Why these are trustworthy](#why-these-are-trustworthy) · [Provenance & maintenance](#provenance--maintenance) · [Related](#related) · [License](#license)
+**Contents:** [FAQ](#faq) · [Install](#install) · [The skills](#the-skills) · [Related](#related) · [License](#license)
 
 ## FAQ
 
@@ -219,26 +219,15 @@ One skill per app across the whole Craft App Suite — the same tools the [ArtCr
 | <img src="assets/icons/mailcraft.png" width="32" alt="MailCraft icon — mail, calendar and contacts; the mailcraft agent skill" align="absmiddle">&nbsp;**[MailCraft](https://mailcraft.work)** | Mail, calendar, contacts and tasks | [`mailcraft`](mailcraft) | 0.17.0&nbsp;@&nbsp;`f9c9743` | [GitHub](https://github.com/UCSLabs/mailcraft) |
 | <img src="assets/icons/notecraft.png" width="32" alt="NoteCraft icon — notes and canvas pages; the notecraft agent skill" align="absmiddle">&nbsp;**[NoteCraft](https://getartcraft.com/apps/notecraft)** | Notes, notebooks and canvas pages | [`notecraft`](notecraft) | 0.0.32&nbsp;@&nbsp;`18a88f4` | [GitHub](https://github.com/AlienTechSoftware/notecraft) |
 
-*Skill based on* names the app release and commit each skill was written and verified against; the apps are early-alpha and move fast, so every skill also carries a *verify against your installed version* note.
+*Skill based on* names the app release and commit each skill describes; the apps are early-alpha and move fast, so each `SKILL.md` opens with a `Matches <AppName> <version>.` line to compare with your installed build.
 
 Each skill directory contains:
 
-- **`SKILL.md`** — the skill: overview, verified capabilities (tiered implemented / partial / not-implemented, each with a `file:line` evidence pointer into the app repo), known limitations, how to operate (launch, CLI usage, document model, formats), what an AI agent may and may not attempt, an alpha-software verification protocol, and the exact sources inspected.
-- **`evidence.md`** — capability → evidence map used to audit the skill.
+- **`SKILL.md`** — the skill: overview, capabilities (tiered implemented / partial / not-implemented), known limitations, how to operate (launch, CLI usage, document model, formats), what an AI agent may and may not attempt, and an alpha-software verification protocol.
 - **`references/`** (some apps) — deeper tables (commands, formats, shortcuts).
 - **`agents/openai.yaml`** — Codex/ChatGPT UI metadata (display name, short description).
 
 Each skill also documents how to find or install that app's CLI — the ArtCraft Launcher installs the GUI app only, and every app publishes its headless CLI as a separate GitHub release asset.
-
-## Why these are trustworthy
-
-Every capability claim is traceable to the app's source code. Each skill is written against a pinned release commit and machine-audited: every cited file path is resolved against that tree, every `Sources & evidence` commit must equal the audited tree, and headline counts (engine commands, MCP tools, control methods, formats, effect and preset libraries) are re-derived from code with the method recorded in the skill's `evidence.md`. The 12 November 2026 **v1.5.0** round re-pinned 19 of the then-20 skills to the 12 November app releases, re-measured the automation surfaces, corrected the counts that had drifted, and added two skills for the newly launched apps — AniCraft, the 2D vector animation studio, and MailCraft, the community mail/calendar/contacts app; each skill carries a `CHANGES.md` naming exactly what was re-measured and what was carried forward. The 14 November 2026 **v1.5.2** update re-pins **SolidCraft** alone to 0.41.0, adds its new sandboxed-WebAssembly plugin surface and its v0.41 repairs, and re-measures every count it quotes. The 15 November 2026 **v2.0.0** release removes ArtCraft Studio from the suite — the hosted launcher catalog no longer lists it — taking the set to 19 skills, and re-pins **SolidCraft** to 0.42.0 and **MailCraft** to 0.13.0. The 15 November 2026 **v2.1.0** round changes only how the CLI is obtained: the launcher installs the app, not the CLI, so every skill now carries one *Getting the CLI* block — find it on `PATH` or in the five bundles that ship it, otherwise download `<app>-cli-<version>-macos-universal.zip` from the app's release, verify it against `SHA256SUMS.txt`, and `install -m 0755` it into `~/.local/bin`; pins and capability counts are unchanged. The 3 December 2026 **v2.1.3** round re-pins **13 skills** to the 28 November – 2 December app releases (VectorCraft 0.25.1, FigCraft 0.19.0, LightCraft 0.22.0, PdfCraft 0.23.2, DesignCraft 0.22.0, FilmCraft 0.21.0, EffectCraft 0.26.0, SoundCraft 0.21.0, DeckCraft 0.20.0, GridCraft 0.20.0, CADCraft 0.21.0, SolidCraft 0.53.0, MailCraft 0.16.0) and re-measures every count; `AGENTS.md` also documents the launcher's `craft-ai-mcp` gateway and the control-channel authentication VectorCraft, FigCraft and PdfCraft now require. The 3 December 2026 **v2.1.4** update re-pins **SolidCraft** alone to 0.54.1 (1,028 commands live-verified, design format 77, drawing 14, MCP 35 tools / 8 listed by default, plugin screens `screen@0.1`). The 3 December 2026 **v2.1.5** update re-pins **VectorCraft** alone to 0.25.2 — a bug-fix release (pointer-anchored wheel zoom, layered TIFF import, PDF/AI import and AI-export fixes); every automation count is re-measured and unchanged. The 4 December 2026 **v2.1.6** update re-pins **WordCraft** alone to 0.20.0 — the release that moves the whole interface onto the craft framework: 679 live commands (+5), a new `wordcraft-cli validate` subcommand (11 in total, now shipped inside the macOS bundle), and a 28-method authenticated control channel with accessibility-tree and dialog methods. The 5 December 2026 **v2.1.7** update re-pins **WordCraft** to 0.20.1 (a dependency re-pin; every count is unchanged and was live-verified on the installed bundle) and **SolidCraft** to 0.55.0: engine registry **1,028 → 1,062** (typed schemas 995), GD&T on drawings, part generators from ordering codes, sketch groups, route checks, a new `skill` CLI verb (29), design format **77 → 78** and drawing format **14 → 15**; MCP stays at 35 tools and the control channel at 104 methods. The 10 December 2026 **v2.2.0** round re-pins ten skills to the December app releases (PhotoCraft 0.24.5, VectorCraft 0.25.3, FigCraft 0.20.0, WordCraft 0.21.0, FilmCraft 0.21.1, TextureCraft 0.7.3, MaterialCraft 0.5.0, Craft Anything 0.7.0, SolidCraft 0.60.1, MailCraft 0.17.0), re-measures every count they quote, and adds **NoteCraft**, AlienTech's local-first notes and canvas-pages app — taking the set to 20 skills. No capability is documented without a file-level pointer; uncertainty is labeled `uncertain`, never guessed.
-
-The full method, including the regeneration recipe, lives alongside the skill sources (not in this repo).
-
-## Provenance & maintenance
-
-- Apps and their repos move fast (early-alpha, frequent releases; installed bundles often lag repo HEAD). Each skill names the exact commit it describes and carries a *verify against your installed version* note.
 
 ## Related
 

@@ -1,9 +1,7 @@
 # NoteCraft folder and page format — what an agent may write
 
-Companion to `SKILL.md`. Contract read at tag **v0.0.32**
-(`18a88f4c1ab75c9b0d49872dbacb4b92e2902d56`) from `docs/folder-format.md`,
-`crates/store/` and `crates/formats/`. The authoritative document is `docs/folder-format.md`;
-this page condenses what matters when an agent edits notebooks as files.
+Companion to `SKILL.md`. The authoritative document is `docs/folder-format.md`; this page condenses
+what matters when an agent edits notebooks as files.
 
 ## Tree
 

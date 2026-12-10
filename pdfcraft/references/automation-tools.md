@@ -1,15 +1,10 @@
 # PdfCraft automation tool table (names, titles, hints)
 
-Generated from `crates/automation/src/tools.rs` (`tools()`) at tag `v0.23.2`,
-commit `1955e5635f37405e001a086eb00f06762d3296a7`, date 2026-12-03. **217 tools** (v0.22.0 had
-216; v0.23.2 adds `bookmark_suggest` and removes none). The order below is the order `tools()`
-returns; hints and command mappings are parsed from the same source file.
-
-The repo's own docs are stale on this number: `docs/ui-parity.md` and `docs/target-app-parity.md`
-still say "141 automation tools" and "184 registered commands"; `docs/roadmap.md` (M13) says 123
-tools and describes a "UI control channel with drag", which no longer exists (drag is
-click-hold/move/release). Trust the table below, `pdfcraft-cli tools` or MCP `tools/list` for the
-version in front of you.
+There are **217 tools** in the release this skill matches. The repo's own docs are stale on the
+count: `docs/ui-parity.md` and `docs/target-app-parity.md` still say "141 automation tools" and
+"184 registered commands"; `docs/roadmap.md` (M13) says 123 tools and describes a "UI control
+channel with drag", which no longer exists (drag is click-hold/move/release). Trust the table
+below, `pdfcraft-cli tools` or MCP `tools/list` for the version in front of you.
 
 ## How the table is used
 

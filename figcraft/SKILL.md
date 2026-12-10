@@ -14,53 +14,27 @@ description: >-
   knowledge — it is not Figma and runs no Figma plugins.
 ---
 
-**Audit basis.** Refreshed **2026-12-10** against tag **v0.20.0**, commit
-**`7caa0f2a188a0ce83e7d50562dfff50d81705d20`** (`git rev-parse HEAD`, released 2026-12-06). The
-installed bundle is `/Applications/FigCraft.app` version 0.20.0 (bundle identifier
-`ai.storyteller.figcraft`), and its binary prints `FigCraft 0.20.0
-(7caa0f2a188a0ce83e7d50562dfff50d81705d20)` for `--version`, which returns before any window is
-created. The bundle now also ships a `figcraft-cli` executable beside the app binary, which prints
-`figcraft-cli 0.20.0`; no separate download is needed. The previous release this skill described
-was **v0.19.0** (`929ccc1e7596bedc6f93b7b1496ec045648ecfc7`).
+Matches FigCraft 0.20.0.
 
-**v0.19.0 → v0.20.0 delta.** `git diff --shortstat v0.19.0..HEAD` changes **769 files**
-(+67,688/−5,312). Command specs **670 → 716** registered (671 → 717 textual `spec!(` sites; one is
-the macro's doc comment; 501 → 529 in `crates/engine/src/cmd/`), confirmed live by
-`figcraft-cli commands --json` (716 entries); the generated checklist (2026-12-04) still says 715,
-one behind the tag. Menu checklist **215 / 215 → 217 / 217**. MCP tools **24 → 25**
-(`agent_folders`), prompts stay **8**, resources **3 + 2** templates; app control methods **18 →
-19** (`agent.folders`); CLI subcommands **10 → 11** (`diff`); keymap **167 → 169** rows (48
-gestures, 12 groups); plugin API **7 → 9** (shipped libraries, web reads); `board.*` **25 → 31**
-and `collab.*` **22 → 23** (`collab.serverFiles`); locales stay **27**. Feature families this tag:
-a **built-in AI agent** (Agent tab, `crates/agent`, `docs/harness.md`), **keyframe motion**
-(10 `motion.*` commands), **video fills** (MP4/MOV/M4V H.264), **HEIC/HEIF and AVIF** images,
-**Adobe XD** import, **prototype-to-HTML** export, **app-project export layouts**
-(flutter/ios/android), **icon libraries**, **custom keyboard shortcuts**, **image vectorize**,
-**session restore**, **team workspaces** on the server, plugin libraries/network reads, and a
-**token-authenticated agents channel with a challenge handshake** separate from `--control`.
-
-**Verify against your installed version** — the ArtCraft Launcher auto-updates, so a newer build
-may differ; every headline count was re-measured at this tag, and the measurement method for each
-count is in `evidence.md`. Operational detail for larger jobs is in
-`references/automation-surfaces.md`.
+Operational detail for larger jobs is in `references/automation-surfaces.md`.
 
 # FigCraft
 
 ## Overview
 
 FigCraft is a native, offline interface-design and prototyping app written entirely in Rust
-(egui/eframe UI, tiny-skia CPU renderer, no Electron), built clean-room from public documentation
+(egui/eframe UI, tiny-skia CPU renderer, no Electron), built from public documentation
 and observed behaviour against Figma Design (`README.md`, `docs/target-app-parity.md`). It is
 **alpha**: the README status line estimates **~49%** of the way to replacing proprietary tools for
 real work, while the measured table still says **~53% ready**, **~85% feature breadth** and
-**~94% core-editor breadth** (last reviewed 2026-11-15, not re-measured; `docs/target-app-parity.md`
+**~94% core-editor breadth** (`docs/target-app-parity.md`
 › Headline). It runs on macOS, Windows, Linux, FreeBSD and in the browser via WebAssembly; source is
 GitHub `storytold/figcraft`, MIT OR Apache-2.0. Every user-visible action is a command in one
 registry — **716 registered specs** (529 in `crates/engine/src/cmd/`) — covering the catalogued menu
 tree (`crates/engine/src/cmd.rs` `spec!`, `crates/engine/src/catalog.rs`) and dispatched identically
 by the UI, CLI, control channel, agents channel, MCP server, in-app agent and plugins.
 
-## Capabilities (verified)
+## Capabilities
 
 **Model and editing**
 - Frames, groups, sections, mask groups, rectangles (squircle and notched corners), ellipses with
@@ -136,7 +110,7 @@ by the UI, CLI, control channel, agents channel, MCP server, in-app agent and pl
   modes, skills, selection/@ context, screenshots, variants and chat history
   (`crates/agent/`, `crates/ui-egui/src/chat.rs`, `docs/harness.md`). It is not in the browser build.
 
-**Formats it opens (verified in code)**
+**Formats it opens**
 - `.figcraft` — native zip, or a bare `document.json` (`crates/format/src/lib.rs`).
 - `.json` — FigCraft document JSON or the Figma REST API file response, with optional local
   variables JSON and an `images/<imageRef>.*` folder (`crates/format/src/rest.rs`,
@@ -182,13 +156,13 @@ by the UI, CLI, control channel, agents channel, MCP server, in-app agent and pl
   or XML writer would omit or change content (`apps/figcraft-cli/src/args.rs`,
   `docs/file-format-parity.md`).
 
-**Automation surfaces (re-measured at this tag; live counts below)**
+**Automation surfaces**
 - **`figcraft-cli`** — headless engine with **11 subcommands**: `info`, **`diff`** (new), `export`,
   `convert`, `render`, `run`, `commands`, `mcp`, `plugin publish`, `connect publish`, `perf`
   (`apps/figcraft-cli/src/{args,diff}.rs`, `docs/cli.md`). It is **inside the app bundle**, beside
   the app binary. New flags: `export --layout flat|flutter|ios|android`,
   `mcp --when-closed launch|headless|error`; `mcp --attach` is **deprecated**.
-  `figcraft-cli commands --json` is the live command catalog (716 entries at this tag).
+  `figcraft-cli commands --json` is the live command catalog (716 entries at this version).
 - **`diff`** compares two files by kind (layers, fills, strokes, effects, interactions, variables,
   styles, collections, images, comments) and exits 1 when a count differs — the cheapest
   round-trip check (`apps/figcraft-cli/src/diff.rs`).
@@ -247,8 +221,7 @@ by the UI, CLI, control channel, agents channel, MCP server, in-app agent and pl
   browser `#present=` link is view-only (`crates/ui-egui/src/{a11y,view_only}.rs`).
 - One process shows several **windows**, each with tabs and panels; first run opens the home
   screen (Recents, Online, Templates) (`crates/ui-egui/src/{windows,home}.rs`).
-- Shared code is pinned to one `storytold/craft-libs` rev
-  (`d45308b704a4c60e3538c38294b911ba6fa514f0`): `craft-fig`, `craft-figcraft-format`, `craft-svg`,
+- Shared code is pinned to one `storytold/craft-libs` rev (`Cargo.toml`): `craft-fig`, `craft-figcraft-format`, `craft-svg`,
   `craft-pdf`, `craft-penpot`, `craft-sketch`, `craft-zip`, `craft-figma-rest`, `craft-raw`,
   `craft-develop`, `craft-control` (agents feature), `craft-automation` (AgentLink/auth),
   `craft-image-codecs` (HEIF/AVIF), `craft-video`/`craft-media` and `craft-web-api` (`Cargo.toml`).
@@ -301,10 +274,10 @@ only**. Treat these as hard constraints.
   `.penpot` and XML (`docs/file-format-parity.md`).
 - **Screen readers have never been run** against the app; the browser build has no accessibility
   tree (`docs/gaps.md` 22, 8).
-- **Localization status is claimed, not verified here:** **27 catalogs** in
+- **Localization status is unmeasured:** **27 catalogs** in
   `crates/ui-egui/locales/`; quality is not measured (`docs/localization-parity.md`).
 - **Menu-breadth numbers drift:** `docs/parity-checklist.md` (generated 2026-12-04) says **217 /
-  217** and **715 commands**; the tag registers **716** and `docs/target-app-parity.md` › Headline
+  217** and **715 commands**; the version registers **716** and `docs/target-app-parity.md` › Headline
   still says 212 / 212. Re-run `cargo xtask parity` for a live total.
 - **Hand-editing `.figcraft` is a last resort, more so now:** reading is lenient, a newer format
   version is refused, `document.json` can hold compact mirror/vector records, and versions may be
@@ -351,7 +324,7 @@ Find it, in this order:
 1. **In the bundle** — the `figcraft-cli` in `/Applications/FigCraft.app`'s `MacOS` folder. This
    is the version matched to the app; prefer it.
 2. **On `PATH`** — `command -v figcraft-cli`. A different version means the CLI and app have
-   drifted; re-read *Verify against your installed version* before trusting ids.
+   drifted; re-read the version pin at the top of this skill before trusting ids.
 3. **From the release** — the universal zip is still published as
    `figcraft-cli-0.20.0-macos-universal.zip`, **102.0 MB** (106,934,503 bytes), SHA-256
    `18afa7cce8e246f7c4e243cb190f4238d6cf29cb74e49a9e9dde4afad6e589bd` (`SHA256SUMS.txt`), at
@@ -362,7 +335,7 @@ Find it, in this order:
 On Linux the AppImage bundles it: `FigCraft.AppImage cli <args>`. Building from source
 (`cargo install --path apps/figcraft-cli --locked`) is a developer path only.
 
-**CLI surface** (verified in `apps/figcraft-cli/src/args.rs`, `docs/cli.md`):
+**CLI surface** (`apps/figcraft-cli/src/args.rs`, `docs/cli.md`):
 
 ```sh
 figcraft-cli info app.figcraft [--json]                 # + missingFonts per file
@@ -538,51 +511,3 @@ FigCraft is alpha (v0.20.0); treat every automated run as untrusted until checke
    `agents.json` (0600) and chat history in the settings folder's `agent-chats` directory.
 7. **Media is stored, not linked.** Camera raw is developed once (JPEG q95); HEIC/HEIF/AVIF keep the
    original encoded file; video keeps the file and paints its first frame. Keep originals outside
-   the document and expect `.fig`/Penpot round trips to lose media they cannot carry.
-
-## Sources & evidence
-
-- Repo: https://github.com/storytold/figcraft — inspected at tag **v0.20.0**, commit
-  **`7caa0f2a188a0ce83e7d50562dfff50d81705d20`** (`git rev-parse HEAD`; released 2026-12-06). The
-  installed `/Applications/FigCraft.app` matches the release: bundle version 0.20.0, identifier
-  `ai.storyteller.figcraft`, binary prints `FigCraft 0.20.0
-  (7caa0f2a188a0ce83e7d50562dfff50d81705d20)`, and the bundled `figcraft-cli` prints
-  `figcraft-cli 0.20.0`. Date inspected: **2026-12-10**. The GUI was never launched; the bundle was
-  read through `Info.plist` and `--version`, and the CLI/MCP probes were headless.
-- Delta v0.19.0 → v0.20.0: **769 files changed** (+67,688/−5,312) in `git diff
-  v0.19.0..HEAD`; commands **670 → 716** (live `commands --json`), **501 → 529** in
-  `crates/engine/src/cmd/`; MCP tools **24 → 25**; control methods **18 → 19**; CLI verbs **10 →
-  11**; keymap **167 → 169**; plugin API **7 → 9**; `board.*` **25 → 31**; `collab.*` **22 → 23**;
-  menu checklist **217 / 217**; locales **27**; image extensions **8 → 11** plus video.
-- Count methods and the claim → path → status ledger: `evidence.md`. Operational detail for larger
-  jobs — CLI/MCP/control/agents tables, the agents channel and token handling, the in-app agent,
-  motion, boards, formats, the server, path confinement, batch semantics, design review, icons,
-  data fill — is in `references/automation-surfaces.md`.
-- Key files read: `README.md`, `Cargo.toml`, `AGENTS.md`, `ROADMAP.md`;
-  `crates/doc/src/{node,props,proto,text,board,board_code,board_mindmap,board_route,design_review,comments}.rs`
-  and `crates/doc/src/anim/motion/{mod,track,clip,easing,value}.rs`;
-  `crates/format/src/{lib,raw,video,dtcg,penpot,sketch,xd,fig,streaming_save,version_store,image_store}.rs`
-  and `crates/format/src/compact/`;
-  `crates/engine/src/{cmd,catalog,keymap,fonts,guard,icons,restore}.rs`,
-  `crates/engine/src/cmd/{animation,file,view,text,layout,image}.rs`,
-  `crates/engine/src/cmd/file/{open,load,save,export,export_html,app_layout}.rs`,
-  `crates/engine/src/cmd/image/vectorize.rs`, `crates/engine/src/cmd/layout/sweep.rs`,
-  `crates/engine/src/design/{mod,rules,audit,contrast}.rs`,
-  `crates/engine/src/dev/{design_context,asset_handoff,responsive,visual_compare,code_connect,codegen}.rs`,
-  `crates/engine/src/automation/file_access.rs`,
-  `crates/engine/src/boards/{board,board/ink,board/pens,board/link,board/mindmap,board/mindmap/outline,board_templates}.rs`,
-  `crates/engine/src/assets/library_relink.rs`, `crates/engine/src/content/{templates,datafill,textfit}.rs`,
-  `crates/agent/src/{lib,session,skills,config,cli,mcp_http,openai,anthropic}.rs`,
-  `crates/mcp/src/{tools,resources,prompts,backend,headless}.rs`,
-  `crates/ui-egui/src/{control,control_async,agents,chat,chat_tests,view_only}.rs` and
-  `crates/ui-egui/src/motion/`, `apps/figcraft-cli/src/{args,diff,files,lib,live}.rs`,
-  `apps/figcraft/src/{args,main,agents,control_server,file_watch,recovery}.rs`,
-  `apps/figcraft-web/src/{api,host,workspace}.rs`, `apps/figcraft-server/src/{cli,config}.rs`,
-  `crates/plugin/src/manifest.rs`, `packaging/macos/package.sh`.
-- Docs read: `docs/{harness,cli,mcp,control-protocol,collab-protocol,file-format-parity,gaps,
-  target-app-parity,boards-parity,dev-mode-parity,prototyping-parity,components-parity,
-  collaboration-parity,localization-parity,hardware-parity,ui-parity,plugins,parity-checklist,
-  architecture,server}.md`.
-- Shared libraries: FigCraft pins every `storytold/craft-libs` crate to rev
-  `d45308b704a4c60e3538c38294b911ba6fa514f0` (`Cargo.toml`). Decoder, AgentLink/auth and
-  format-cap behaviour inside those crates is outside this checkout.

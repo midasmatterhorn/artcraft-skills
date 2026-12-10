@@ -2,15 +2,11 @@
 
 All paths are repo-relative to https://github.com/storytold/designcraft.
 
-Verified at tag **v0.22.0**, commit `d1cedf0989c950dabd1204e6e343b40510f42feb`, 2026-12-03; the
-previous pin was v0.21.1 (`7470feae`). The installed app bundle is 0.22.0 and its bundled CLI prints
-`designcraft-cli 0.22.0`.
-
-At v0.22.0 the registry is **570 engine ids** (568) and **198 UI rows** (196); MCP stays 26 tools,
-the control channel 28 arms / 31 method strings, the CLI 11 subcommands, the native format version 5
-(craft-libs pin unchanged), and hyphenation now covers 11 languages. New under existing surfaces:
-save-as-IDML with its loss guard (§1, §7), `links.relinkFiles`, `file.new {binding}` plus the
-`rtlFeatures` interface preference (§10), and `ui.set {linkBadge}` (§4).
+The registry is **570 engine ids** and **198 UI rows**; MCP has 26 tools, the control channel 28 arms /
+31 method strings, the CLI 11 subcommands, the native format version 5, and hyphenation covers 11
+languages. New under existing surfaces: save-as-IDML with its loss guard (§1, §7),
+`links.relinkFiles`, `file.new {binding}` plus the `rtlFeatures` interface preference (§10), and
+`ui.set {linkBadge}` (§4).
 
 ## 1. CLI (`designcraft-cli`)
 
@@ -18,7 +14,7 @@ Source: `apps/designcraft-cli/src/main.rs` (module doc; the `USAGE` const; subco
 `main`). The macOS DMG installs it **inside the bundle** at
 `Contents/MacOS/designcraft-cli` (`docs/mcp.md` §Where the CLI is), and the same binary is the release
 asset `designcraft-cli-0.22.0-macos-universal.zip` (124,500,957 bytes; SHA-256
-`f960151bfabac87b6aa413a7ebe92722127db3c9ce2d02b2b6353627ef0e5680`) — checksum-verified against
+`f960151bfabac87b6aa413a7ebe92722127db3c9ce2d02b2b6353627ef0e5680`) — with that entry in
 `SHA256SUMS.txt`, installed into `~/.local/bin`, exactly as `Getting the CLI (the launcher installs
 the app, not the CLI)` in `SKILL.md` lays out.
 `cargo install --path apps/designcraft-cli --locked` / `cargo build --release -p designcraft-cli` is a
@@ -483,7 +479,7 @@ automation boundaries validate keys against it (`crates/engine/src/cmd/params.rs
 
 ## 11. Live discovery and pitfalls
 
-- `designcraft-cli commands` lists the **570 engine commands** at this tag and does not list the
+- `designcraft-cli commands` lists the **570 engine commands** at this version and does not list the
   **198** UI commands. In a running app, `engine.commands` (control) / `list_commands` (MCP
   connected) returns both, with UI entries marked `"ui": true`. `describe` works for engine
   commands.
@@ -509,9 +505,9 @@ automation boundaries validate keys against it (`crates/engine/src/cmd/params.rs
 - Whole-file reads (open, place, import) accept **regular files only, at most 4 GiB**
   (`crates/engine/src/io.rs`); a FIFO or device is an error, not a hang.
 
-## 12. New and changed surfaces at v0.22.0 (v0.21.1 → v0.22.0)
+## 12. Newer and changed surfaces
 
-| Area | Change | Evidence |
+| Area | Change | Source |
 |---|---|---|
 | Save | A `.idml` path writes IDML with images embedded; refused while editorial notes/endnotes would be lost unless `allowLoss` | `crates/engine/src/cmd/file/bytes.rs`, `file/save.rs`, `crates/engine/src/lib.rs` `SaveFormat` |
 | Save | `file.idmlLosses` → `{editorialNotes, endnotes}`; the UI asks before a lossy IDML save | `crates/engine/src/cmd/file/registry.rs`, `crates/ui-egui/src/menus/run.rs` |

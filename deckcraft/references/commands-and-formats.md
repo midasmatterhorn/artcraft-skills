@@ -1,20 +1,6 @@
 # DeckCraft — commands, shortcuts, control methods, MCP tools and file formats (agent reference)
 
-**Pin:** tag `v0.20.0`, commit `99f845c691382f9d6e38d224cd19b617ac49096d` — the code shipped in
-DeckCraft 0.20.0. **Verified:** 2026-12-03 against a read-only clone at this tag; `v0.19.1`
-(`4a980c33…`) was diffed for every set. All citations are repo-relative (`path` or `path:symbol`).
-Counts were re-parsed from the registries at this tag, not carried over. The v0.19.1→v0.20.0 delta
-moves no id set: 329 engine commands, 57 shortcuts, 52 UI commands, 12 CLI subcommands, 25 control
-methods (+2 aliases), 25 MCP tools, 49 transitions, 107 animations, 8 themes, 11 layouts + `Custom`,
-183 shape presets, 28 chart types, 45/9/17 SmartArt, 6 starters, 70 icons and 40 warps are identical
-at both tags (see §"Where the counts come from"). What changed is the UI framework runtime (craft-ui
-installed from `crates/ui-egui/src/framework.rs`), one craft-libs pin for every crate, text tab-stop
-behaviour, chart legend keys, hidden-media behaviour, and a correction: `.ppt`/`.pot`/`.pps` are
-imported, not unsupported.
-
----
-
-## Where the counts come from (v0.20.0)
+## Where the counts come from
 
 | Surface | Count | Extracted from |
 |---|---:|---|
@@ -114,14 +100,14 @@ Notes for agents:
   and a hanging indent's indent position is the first line's implicit tab stop (LTR only)
   (`crates/text/src/{breaking,layout}.rs`).
 
-## Verified keyboard shortcuts
+## Keyboard shortcuts
 
 Sources: the engine registry's `shortcut` field matched by `shortcut_matches`
 (`crates/engine/src/keys.rs`); UI-only shortcuts in `UI_COMMANDS`; implicit keys in
 `Session::key`/`text_key`; slide-show keys in `crates/ui-egui/src/show.rs`. `Cmd` matches Command on
 macOS and Ctrl elsewhere; `Alt` matches Option/Alt. **57 engine commands carry a shortcut.**
 
-At this tag the craft-ui framework runtime also routes the window's Escape, Tab and clipboard events
+At this version the craft-ui framework runtime also routes the window's Escape, Tab and clipboard events
 (`crates/ui-egui/src/framework.rs`); the document canvas keeps the edit chords, the clipboard and
 Tab-while-it-has-work through the app's own key routing.
 

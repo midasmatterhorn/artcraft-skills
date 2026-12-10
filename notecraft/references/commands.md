@@ -1,8 +1,7 @@
 # NoteCraft engine commands — 73 ids in 22 namespaces
 
-Companion to `SKILL.md`. Generated from `docs/commands.md` at tag **v0.0.32**
-(`18a88f4c1ab75c9b0d49872dbacb4b92e2902d56`), which a test keeps in step with
-`crates/engine/src/commands.rs`; the live `notecraft-cli commands` printed the same 73 ids.
+Companion to `SKILL.md`. Generated from `docs/commands.md`, which a test keeps in step with
+`crates/engine/src/commands.rs`; `notecraft-cli commands` prints the same 73 ids.
 
 Every front end — the window, `notecraft-cli run`, the control channel's `engine.execute`
 and the MCP `execute` tool — dispatches these ids. Parameters are `key=value` on the CLI and

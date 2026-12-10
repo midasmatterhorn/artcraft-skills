@@ -1,17 +1,15 @@
 # AniCraft CLI and MCP — operator reference
 
-Companion to `SKILL.md`. Everything here was read at tag **v0.2.1**
-(`d0beaf253274948b55ee9e1107749f9491bff880`) from `crates/cli/src/lib.rs`,
-`crates/cli/src/main.rs`, `crates/cli/src/mcp.rs`, `docs/mcp.md` and `docs/plugins.md`, and
-cross-checked against the installed 0.2.1 CLI.
+Companion to `SKILL.md`. The behaviour below comes from `crates/cli/src/lib.rs`,
+`crates/cli/src/main.rs`, `crates/cli/src/mcp.rs`, `docs/mcp.md` and `docs/plugins.md`.
 
 ## Where the binary is
 
 `anicraft-cli` ships inside the app bundle next to the GUI binary, and as the release asset
-`anicraft-cli-0.2.1-macos-universal.zip`; `Getting the CLI (the launcher installs the app, not the CLI)`
+`anicraft-cli-0.3.0-macos-universal.zip`; `Getting the CLI (the launcher installs the app, not the CLI)`
 in `SKILL.md` covers both — the bundle copy, or the zip checksum-verified against `SHA256SUMS.txt` and
 installed into `~/.local/bin`. The installed app is a universal Mach-O signed with a Developer ID and a
-stapled notarization ticket, checked read-only with `codesign`. `anicraft` is the desktop app;
+stapled notarization ticket. `anicraft` is the desktop app;
 `anicraft-cli` is the headless front end. The CLI has no daemon and opens no listening port: its
 transports are argv, stdin/stdout and files.
 
@@ -30,7 +28,7 @@ transports are argv, stdin/stdout and files.
 | `bench` | `[--layers N] [--shapes N] [--frames N]` / `--check yes` | Stress-document timing probe; `--check` compares the default scenario with `TIME_BUDGETS` in `crates/cli/src/lib.rs` and needs a release build. |
 | `serve` | `[file\|--sample]` | JSON-lines control channel. |
 | `mcp` | `[file\|--sample]` | MCP server (stdio JSON-RPC). |
-| `version` / `--version` / `-V` | none | `anicraft-cli 0.2.1`. |
+| `version` / `--version` / `-V` | none | `anicraft-cli 0.3.0`. |
 | `help` / `--help` / `-h` | none | The usage block. |
 
 `--plugins <folder>` works on any subcommand (or set `ANICRAFT_PLUGINS`). It first runs
@@ -60,7 +58,7 @@ fails if that binary is absent); do not use it in a headless agent loop.
 Startup prints one line:
 
 ```json
-{"ready":true,"app":"AniCraft","version":"0.2.1"}
+{"ready":true,"app":"AniCraft","version":"0.3.0"}
 ```
 
 Then one request per line:
@@ -95,7 +93,7 @@ EOF also ends it. Blank lines are ignored, and a leading UTF-8 BOM is stripped.
 Use `["mcp", "--sample"]` for the sample animation, or `["mcp"]` for an empty document. The
 server speaks MCP's stdio transport: JSON-RPC 2.0, one message per line. Protocol revisions:
 **2025-06-18** (preferred), 2025-03-26, 2024-11-05. serverInfo: `{"name":"anicraft",
-"title":"AniCraft","version":"0.2.1"}`.
+"title":"AniCraft","version":"0.3.0"}`.
 
 ### Tools
 

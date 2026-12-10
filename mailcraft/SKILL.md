@@ -13,60 +13,9 @@ description: >-
   script"). Not for Microsoft Outlook itself.
 ---
 
+Matches MailCraft 0.17.0 (skill authored from its public source).
+
 # MailCraft
-
-**Audit basis.** Fifth audit, **2026-12-10**, against tag **v0.17.0**, commit
-**`f9c9743b404ebac056d6f3ee79d1efcdcffe3d32`** ("Merge pull request #2581 from
-UCSLabs/release/v0.17.0", committed 2026-12-09, published 2026-12-09T16:46:23Z) —
-`git rev-parse HEAD` in the pinned checkout confirms and `git describe --tags` is `v0.17.0`.
-**MailCraft is not installed on this macOS authoring machine**: the ArtCraft Launcher does not
-install its unsigned macOS builds, so there is no `/Applications/MailCraft.app`, no `mailcraft`
-binary and no `mailcraft-cli` on `PATH`, and no app was launched or built. The **release CLI was
-downloaded and run**, though: `mailcraft-cli-0.17.0-macos-universal.zip` (34 102 732 bytes, SHA-256
-`2fdfb3b9eb096032207a61a8a544185a6724b689fe79a5953069741a4958d0ab`, matching the release digest)
-prints `mailcraft-cli 0.17.0` and its `commands --json` answers **432 ids**, the same set the source
-yields, so the static counts below are cross-checked against the shipped binary. The release this
-skill supersedes: **v0.16.0**, commit `acc15a98e03ce38340814a9072c7c5dbc269e906`. **Verify against
-your installed version** — the Launcher auto-updates, and a build you find elsewhere may differ; the
-repository's own prose counts are stale at this tag too (see the note under the table), so re-measure
-with `mailcraft-cli commands --json` and `mailcraft-cli parity` on the build you drive. The method
-for every count here is in `evidence.md`; the automation detail is in
-`references/automation-surface.md`.
-
-**v0.16.0 → v0.17.0 delta.** 927 files changed (+203 541/−8 802) over 1 614 commits, read from the
-tree diff of both tags. Registry: **432** engine commands (399; +33, none removed — listed in
-`references/automation-surface.md`); window commands **115** (110; +5 — `ui.showFormattingMarks`,
-`ui.showBcc`, `ui.showCc`, `ui.keepPictures`, `ui.startView`); MCP stays **20** tools (same names;
-`list_events` gained `calendars`); the control channel keeps **21** method names but **now refuses
-requests that would turn encryption off** (below); CLI stays **14** subcommands / **18** long flags.
-Catalogue: 340 rows, 17 out of scope, **267 of 323 in scope (82.7%)** (was 258/319). Crates
-**31 → 33** (`print`, `zimbra`); apps stay 4. Mailbox form **4 → 5** — an older build now refuses a
-mailbox a v0.17.0 window has saved. Languages **18 → 19 `Lang` values** (Turkish joined; 17 `.po`
-catalogues); shortcut-bearing commands **56 → 59**; fuzz targets **33 → 40**; tests **11 917 →
-14 299**. Headline features, code-cited: **S/MIME and OpenPGP signing and encryption at Send**, plus
-reading Encrypted mail the owner receives, in memory only (`crates/mime/src/{signing,encrypting}.rs`,
-`crates/{smime,openpgp}/src/`, `crates/assuan/`, `crates/engine/src/cmd/{signing,encrypting}.rs`,
-`crates/ui-egui/src/{encryption,decrypting,digital_signatures}.rs`); **printing and Save as PDF** for messages,
-calendar, contacts and tasks through a bundled PDF writer (`crates/print/`,
-`crates/engine/src/{print,print_views}.rs`, `file.print`, `file.saveAsPdf`); **Exchange server
-calendars (preview) and two-way contacts** (`crates/ews/src/{events,oof,directory}.rs`,
-`crates/ui-egui/src/ews_calendar.rs`, `sync.ewsDirectoryRequest`); **JMAP accounts in the desktop
-app** with read-only JMAP calendars (`apps/mailcraft/src/jmap_runner.rs`,
-`crates/jmap/src/mail/{calendars,event}.rs`); a switched-off **Zimbra** account kind
-(`crates/zimbra/`, `MAILCRAFT_ZIMBRA=1`); **message-list columns, a To-Do List of flagged mail and
-saved searches in Favorites** (`view.columns`, `view.todoList`, `search.favorite`); **Message
-Details** — headers, SPF/DKIM/DMARC and route (`mail.details`); **delivery-receipt requests**
-(`compose.deliveryReceipt`); **Edit original / Remove original** in replies (`compose.editQuote`,
-`compose.removeQuote`); **flat SVG pictures** shown, nothing loaded (`crates/ui-egui/src/reading/svg.rs`);
-**Android**: the first build of `work.mailcraft.android` is published to Google Play and waits for
-review (`apps/mailcraft-android/`).
-
-**Corrections and metric notes.** The previous skill's v0.16.0 column was re-measured at the old tag
-and holds (399 / 110 / 20 / 21 / 14 / 18 / 31 / 4 / form 4 / 18 `Lang` / 11 917 tests), except
-"shortcut specs 59", which counted `.key(...)` call sites: the honest figure is **56 commands that
-carry a shortcut** at v0.16.0, **59** at v0.17.0 (`commands --json`), and the three new ones are
-`file.print` (Mod+P), `view.collapseGroup` (ArrowLeft) and `view.expandGroup` (ArrowRight). The
-previous CLI asset figure (27.3 MB) is superseded by 34 102 732 bytes for 0.17.0.
 
 ## Overview
 
@@ -78,42 +27,41 @@ the authors' estimates, not measurements; the repository's weakest area is live 
 `docs/gaps.md` gap 1). Source: GitHub **UCSLabs/mailcraft**, a community project by UCS Care Group
 (now UCS Labs), MIT OR Apache-2.0, website https://mailcraft.work. One codebase serves macOS 11.0+
 (universal), Windows (x64, x86, ARM64), Linux (x86_64, aarch64), FreeBSD, the browser through
-WebAssembly and, since this tag, an Android app (`README.md`;
+WebAssembly and an Android app (`README.md`;
 `apps/mailcraft-android/app/build.gradle.kts`). Architecturally it is WordCraft's shape applied to
 mail: layered crates, **everything user-visible is a command with an id**, a swappable egui front
 end, a loopback JSON control channel and an MCP server (`docs/architecture.md`).
 
-## Capabilities (verified)
+## Capabilities
 
 ### Automation surface at a glance
 
-Every number was measured from this tag's code on 2026-12-10, with the method in `evidence.md`; the
-engine-command count was confirmed live from the shipped CLI. The third column says where, and the
-change against the previous pin.
+Counts below come from the app's own code and were cross-checked against the shipped CLI. The third
+column says where each figure comes from.
 
-| Surface | v0.17.0 | Measured from |
+| Surface | Count | Measured from |
 |---|---|---|
-| Engine commands (`CommandSpec::new` with a literal id) | **432** (was 399; +33) | `crates/engine/src/cmd/**`, live `mailcraft-cli commands --json` = 432; the added ids are listed in the delta and the reference |
-| Window commands (`ui.*`) | **115** (was 110) | `UI_COMMANDS`, `crates/ui-egui/src/lib.rs` |
-| Feature-catalogue coverage | **267 / 323 in scope (82.7%)** — 340 rows, 17 out of scope (was 258/319 of 336 = 80.9%) | `crates/engine/src/catalog.rs` rows vs the engine id set; live `mailcraft-cli parity` agrees |
-| MCP tools | **20** — same names; `list_events` gained `calendars` | `crates/mcp/src/tools.rs` |
-| Control-channel method names | **21** — 18 dispatch arms (one is the `engine.execute`/`command` alias) + `auth` + `auth.challenge`; unchanged | `crates/ui-egui/src/control.rs` + `apps/mailcraft/src/control_server.rs` (no diff v0.16.0..v0.17.0) |
-| CLI subcommands | **14** — unchanged | `apps/mailcraft-cli/src/main.rs`, live `--help` |
-| CLI long flags | **18** — unchanged (+`--help`, `--version`) | `apps/mailcraft-cli/src/main.rs` |
-| Crates / apps | **33 / 4** (was 31 / 4; `print` and `zimbra` are new) | `crates/`, `apps/` |
+| Engine commands (`CommandSpec::new` with a literal id) | **432** | `crates/engine/src/cmd/**`, live `mailcraft-cli commands --json` = 432; the ids are tabulated in `references/automation-surface.md` |
+| Window commands (`ui.*`) | **115** | `UI_COMMANDS`, `crates/ui-egui/src/lib.rs` |
+| Feature-catalogue coverage | **267 / 323 in scope (82.7%)** — 340 rows, 17 out of scope | `crates/engine/src/catalog.rs` rows vs the engine id set; live `mailcraft-cli parity` agrees |
+| MCP tools | **20** — `list_events` takes `calendars` | `crates/mcp/src/tools.rs` |
+| Control-channel method names | **21** — 18 dispatch arms (one is the `engine.execute`/`command` alias) + `auth` + `auth.challenge` | `crates/ui-egui/src/control.rs` + `apps/mailcraft/src/control_server.rs` |
+| CLI subcommands | **14** | `apps/mailcraft-cli/src/main.rs`, live `--help` |
+| CLI long flags | **18** (+`--help`, `--version`) | `apps/mailcraft-cli/src/main.rs` |
+| Crates / apps | **33 / 4** | `crates/`, `apps/` |
 | Mailbox file form | **5** (indexed forms 3–5 read; the older JSON/split forms 1–2 still open) | `crates/engine/src/store_index.rs` (`VERSION = 5`, `OLDEST = 3`) |
-| Interface languages | **19 `Lang` values** = English + 17 previews + pseudo (Turkish joined); 17 `.po` catalogues + template | `crates/i18n/src/lib.rs`, `crates/i18n/po/` |
-| Search keywords | **22** — unchanged | `model::search::KEYWORDS`, `crates/model/src/search.rs` |
-| Commands carrying a shortcut | **59** (was 56; +Mod+P, ArrowLeft, ArrowRight) | live `commands --json`, `shortcut` field |
-| Agent classes (live) | **291 safe / 83 owner / 58 never** across 432 ids (was 269 / 82 / 48) | live `commands --json`, `agent` field; `crates/engine/src/agent.rs` |
-| Fuzz targets | **40** (was 33) | `fuzz/fuzz_targets/` |
-| Tests | **14 299** `#[test]` (was 11 917) | `crates/`, `apps/`, `xtask/` |
+| Interface languages | **19 `Lang` values** = English + 17 previews + pseudo; 17 `.po` catalogues + template | `crates/i18n/src/lib.rs`, `crates/i18n/po/` |
+| Search keywords | **22** | `model::search::KEYWORDS`, `crates/model/src/search.rs` |
+| Commands carrying a shortcut | **59** (among them `Mod+P`, ArrowLeft, ArrowRight) | live `commands --json`, `shortcut` field |
+| Agent classes (live) | **291 safe / 83 owner / 58 never** across 432 ids | live `commands --json`, `agent` field; `crates/engine/src/agent.rs` |
+| Fuzz targets | **40** | `fuzz/fuzz_targets/` |
+| Tests | **14 299** `#[test]` | `crates/`, `apps/`, `xtask/` |
 
-Do not quote the repository's own prose counts. At this tag `ROADMAP.md` still prints "344 commands ·
+Do not quote the repository's own prose counts: `ROADMAP.md` still prints "344 commands ·
 29 crates, 4 apps", "251 / 316 in scope (79.4%)" and "8,413 `#[test]`s", and `docs/architecture.md`
 still says "30 crates". The generated `docs/parity-checklist.md`, by contrast, is correct here
 ("267 of 323 … The registry holds 432 commands"); `docs/gaps.md` gap 17 is one row behind ("57 of
-322 lack a command", the code says 56 of 323) and its gap 18 still calls v0.16.0 the newest release.
+322 lack a command", the code says 56 of 323) and its gap 18 is behind the release.
 
 ### Mail, search, rules
 
@@ -127,7 +75,7 @@ still says "30 crates". The generated `docs/parity-checklist.md`, by contrast, i
 - Search query language parsed in `crates/model/src/search.rs`: `from:`, `to:`, `cc:`, `subject:`, `body:`, `category:`/`categories:`, `gmail:`, `label:`/`labels:`, `attachment:`, `has:attachment`, `is:unread|read|flagged|important`, `importance:`, `before:`, `after:`, `on:`, `received:`, `sent:`, with `-` to negate — e.g. `budget from:ada has:attachment -draft after:2026-10-01 is:unread`.
 - **Search is budgeted**: a search that cannot read every candidate body in its time returns what it found plus `unsearched`, and a row whose snippet was not read says `snippetUnread`; search, rules and agents read the text the reading pane shows, never a hidden plain-text part (`crates/engine/src/cmd/mail.rs`, `crates/engine/src/list.rs`, `crates/model/src/shown.rs`).
 - Rules with conditions (from, to, subject, body, words in the header, attachment, importance, size, sensitivity, category, day received) and actions (move, copy, categorise, flag, mark read, importance, delete, desktop alert), run on arrival or on demand; **`rules.edit` changes a rule's name, conditions, exceptions and actions**, on this computer or on its server, and the message's right-click menu offers Create Rule… from its sender, subject and address (`crates/model/src/rule.rs`, `crates/engine/src/cmd/rules.rs`). A mailbox holding a header-word rule is **refused by v0.15.0 and earlier** (`docs/file-format-parity.md`).
-- Gmail categories (Primary, Social, Promotions, Updates, Forums) as five folders, as tabs, and in search as `gmail:social`; moving a message between categories (`mail.setGmailCategory`) is **switched on** at this tag and goes to Gmail at the next Send/Receive; Gmail labels show as read-only tags found by `label:` (`crates/engine/src/gmail.rs`, `crates/model/src/gmail.rs`).
+- Gmail categories (Primary, Social, Promotions, Updates, Forums) as five folders, as tabs, and in search as `gmail:social`; moving a message between categories (`mail.setGmailCategory`) is **switched on** and goes to Gmail at the next Send/Receive; Gmail labels show as read-only tags found by `label:` (`crates/engine/src/gmail.rs`, `crates/model/src/gmail.rs`).
 - Import de-duplication, a local `Imported` folder for server accounts, and `mail.removeImportedDuplicates` (safe only with `"preview": true`) (`crates/engine/src/cmd/{file,imported_dupes}.rs`).
 - **Message Details** (`mail.details {"id"?}`) returns the header lines, a `summary` of where the message came from (return path, the address the server saw connect vs the one the sender's software wrote, SPF/DKIM/DMARC, spam level) and the `route` of servers, with invisible characters written as `<U+202E>` (`crates/engine/src/cmd/mail_source.rs`).
 - **Delivery receipts can be requested** (`compose.deliveryReceipt`): Microsoft and Exchange accounts set the server flag, IMAP asks with SMTP DSN where offered, JMAP does not ask yet and says so; MailCraft only ever asks, never answers an incoming receipt (`crates/engine/src/cmd/compose.rs`).
@@ -221,14 +169,14 @@ contacts, task recurrence, To-Do bar, keytips, ribbon customisation) — it stil
 the snooze commands exist; **18** unsigned releases; **19** the Android app is published but under
 review.
 
-Other verified gaps:
+Other gaps:
 
 - **Catalogue features with no command**: 56 of 323 in-scope rows. The large families are `insert.*` (charts, diagrams, shapes, tables, text boxes), `compose.*` (voting), `view.*` (people pane, To-Do bar), `format.*` (styles, line spacing) and folder/calendar permissions (`crates/engine/src/catalog.rs`; `docs/parity-checklist.md`).
 - **Encryption is one-way for automation**: an agent may turn Encrypt **on** and may never turn it **off**, may not set an account's encryption or signing key, may not re-open an encrypted message, and is never given what an encrypted message opens to (see *Working with an AI agent*).
 - **CalDAV/CardDAV are switched off and read-only**: `MAILCRAFT_DAV=1` is required, calendars and contacts are only read down, and no window offers it. **Zimbra accounts** are switched off the same way (`MAILCRAFT_ZIMBRA=1`).
 - **JMAP calendars and Microsoft 365 group calendars are read-only**; JMAP account folders cannot be changed up, and a JMAP secret is asked for at each start.
 - **Exchange calendars and contacts are a preview** tried on Grommunio, not on a real Exchange Server; meeting replies for a Microsoft account given through Graph are sent by the server, unsigned.
-- **Agents get less than the owner**: no file paths at all (a `path` param is refused; content goes in and out as base64, and `--files DIR` is the only way to name files), `ui.click`/`ui.key` need `--allow input`, `app.quit`, `sync.*` (the new `sync.ewsDirectoryRequest`, `sync.imapFetchRequest`, `sync.zimbraRequest` included), clipboard commands, `ui.previewAttachment`, `mail.openAttachment`, `ui.openDataFolder`, `ui.removeAllData`, `ui.signatureFile`, `ui.openDraftAttachment`, `ui.replaceStoredMailbox`, `ui.downloadStoredMailbox`, `mail.decryptAgain`, `account.setSigning`/`setEncryption` and the owner's key commands are never for agents; `rules.edit`, `ui.keepPictures` and the dictionary need `settings`; `people.moveToFolder` is classed as a delete (`crates/engine/src/agent.rs`; live `commands --json` reports 83 `owner` and 58 `never` ids).
+- **Agents get less than the owner**: no file paths at all (a `path` param is refused; content goes in and out as base64, and `--files DIR` is the only way to name files), `ui.click`/`ui.key` need `--allow input`, `app.quit`, `sync.*` (`sync.ewsDirectoryRequest`, `sync.imapFetchRequest`, `sync.zimbraRequest` included), clipboard commands, `ui.previewAttachment`, `mail.openAttachment`, `ui.openDataFolder`, `ui.removeAllData`, `ui.signatureFile`, `ui.openDraftAttachment`, `ui.replaceStoredMailbox`, `ui.downloadStoredMailbox`, `mail.decryptAgain`, `account.setSigning`/`setEncryption` and the owner's key commands are never for agents; `rules.edit`, `ui.keepPictures` and the dictionary need `settings`; `people.moveToFolder` is classed as a delete (`crates/engine/src/agent.rs`; live `commands --json` reports 83 `owner` and 58 `never` ids).
 - **One window, one Undo history**: an agent and the owner share the window, the message being written and the undo stack (`docs/gaps.md` known rough edges).
 - **Search may be partial in automation**: `mail.list`/`list_messages` return `unsearched` and rows may carry `snippetUnread` (`crates/engine/src/cmd/mail.rs`, `docs/mcp.md`).
 - **Spelling is US English only**: `review.spelling` accepts `en-US` (or `en-US-x-builtin`) and refuses anything else; the window uses the OS dictionary where one exists (`crates/spell/`).
@@ -306,16 +254,14 @@ The window is 1440×900 pt at 2× with a fixed clock; the headless window has no
 
 The ArtCraft Launcher does not install MailCraft's unsigned macOS build, and it does not put
 `mailcraft-cli` on your `PATH`; the bundle ships no CLI binary. The CLI is published on the app's
-GitHub release as `mailcraft-cli-0.17.0-macos-universal.zip` — **34 102 732 bytes (32.5 MB)**,
-SHA-256 **`2fdfb3b9eb096032207a61a8a544185a6724b689fe79a5953069741a4958d0ab`** — with
-`SHA256SUMS.txt` (2 283 bytes) beside it. `mailcraft-cli` answering *command not found* means "not
-installed yet", not "not supported".
+GitHub release as `mailcraft-cli-0.17.0-macos-universal.zip`, with `SHA256SUMS.txt` beside it.
+`mailcraft-cli` answering *command not found* means "not installed yet", not "not supported".
 
 Find it, in this order:
 
 1. **On `PATH`** — `command -v mailcraft-cli`. If it answers, `mailcraft-cli --version` must report
-   `mailcraft-cli 0.17.0`. A different version means the CLI and the app have drifted: re-read
-   *Verify against your installed version* before trusting ids.
+   `mailcraft-cli 0.17.0`. A different version means the CLI and the app have drifted: re-check
+   `mailcraft-cli commands --json` before trusting ids.
 2. **Bundle copy** — skip it: the launcher's bundle holds only `MailCraft`; go to step 3.
 3. **Install it from the release** — user-local, no `sudo`:
 
@@ -389,46 +335,8 @@ not re-open.
    copy, and keep any `.format1`/`.format2`/`.before-<version>` file the app leaves beside a
    converted mailbox until you are sure you are not going back. **v0.15.0 and earlier also refuse a
    mailbox holding a header-word rule.**
-6. **Version and back up per session**, and update only between projects: the numbers here were
-   measured on v0.17.0, not on whatever build the user has.
-7. **Re-check the command set you script against**: `mailcraft-cli commands --json` on the build you
-   drive; the repository's prose counts drift (`ROADMAP.md` still says 344 commands / 29 crates /
-   8,413 tests; the generated checklist and the code both say 432 engine commands).
-
-## Sources & evidence
-
-- Repo: https://github.com/UCSLabs/mailcraft, inspected read-only at **tag `v0.17.0`**, commit
-  **`f9c9743b404ebac056d6f3ee79d1efcdcffe3d32`** ("Merge pull request #2581 from
-  UCSLabs/release/v0.17.0", 2026-12-09), audited **2026-12-10**. Both this tag and `v0.16.0`
-  (`acc15a98e03ce38340814a9072c7c5dbc269e906`) are in the checkout, so every delta was read from
-  the tree diff. Note the owner move: the live repository is **UCSLabs/mailcraft**; some README
-  links still name the old `UCS-Care-Group` organisation.
-- Installed app: **none on this machine**. The **release CLI was downloaded** to a scratch folder,
-  checksum-verified and run: `mailcraft-cli --version` → `mailcraft-cli 0.17.0`;
-  `commands --json` → 432 ids (291 safe / 83 owner / 58 never, 59 with a shortcut); `parity`
-  → 267/323 (82.7%), 432 commands; a sample-mailbox round trip (`run --save`, `info`, `export`,
-  `convert`) succeeded. If you install a build, verify it with `mailcraft --version` and
-  `mailcraft-cli commands --json`.
-- Key files read: `README.md`, `ROADMAP.md`, `AGENTS.md`, `Cargo.toml`,
-  `docs/{architecture,gaps,mcp,control-protocol,exchange-servers,autodiscover,jmap,parity-checklist,file-format-parity,signature-files,threat-model,gnome-accounts}.md`,
-  `apps/mailcraft/src/{main,control_server,secrets,jmap_runner,decrypting,signing,encrypting}.rs`,
-  `apps/mailcraft-cli/src/main.rs`, `apps/mailcraft-web/src/keep.rs`,
-  `crates/control-key/src/{lib,proof}.rs`,
-  `crates/engine/src/{io,store,store_index,store_pack,store_before,dav_raw,catalog,agent,composing,digital_signature,decrypt,print,print_views,mailbox_lock,columns,list}.rs`,
-  `crates/engine/src/cmd/{file,mail,compose,format,keys,account,folder,view,snooze,contacts_move,contacts_remote,ews_mail,dav_sync,rules,writing_tools,send_later,encrypting,signing,quote_edit,save_picture,picture,todo}.rs`,
-  `crates/engine/src/import_pst/`,
-  `crates/model/src/{mailbox,search,gmail,headers,rule,contact_sync,dav_server,shown,encrypting,signing}.rs`,
-  `crates/mcp/src/{tools,server}.rs`, `crates/ui-egui/src/{lib,control,encryption,decrypting,spelling,windows,start_view,printing}.rs`,
-  `crates/ui-egui/examples/ui_shot.rs`, `crates/i18n/src/lib.rs`, `crates/i18n/po/`,
-  `crates/net/src/{idle,discover,autoconfig,pictures,anchors,dav,oauth,graph/contacts,imap_fetch}.rs`,
-  `crates/{spell,oab,jmap,smime,openpgp,pst,mobile,host,print,zimbra,assuan}/src/`,
-  `crates/ews/src/{events,oof,directory}.rs`, `crates/jmap/src/mail/{calendars,event}.rs`,
-  `packaging/macos/Info.plist.in`, `apps/mailcraft-android/app/build.gradle.kts`,
-  `.github/workflows/package.yml`.
-- Counts were re-derived from this tag's code and cross-checked with the shipped CLI on 2026-12-10;
-  the method and the verification commands are in `evidence.md`, together with the doc-vs-code drift
-  this audit found. Nothing was written into the checkout.
-- Deeper detail: `references/automation-surface.md` (all 20 MCP tools with arguments, the 14 CLI
-  subcommands / 18 flags, the 21 control method names with the key file and challenge, the 115
-  `ui.*` commands grouped by declared location, the 33 engine commands added at this tag, the agent
-  classes, and the switched-off DAV and Zimbra surfaces).
+6. **Version and back up per session**, and update only between projects: the counts here belong to
+   the version pinned above, not to whatever build the user has.
+7. **Re-check the command set you script against**: run `mailcraft-cli commands --json` on the build
+   you drive; the repository's prose counts drift. The code and the generated checklist agree on 432
+   engine commands.

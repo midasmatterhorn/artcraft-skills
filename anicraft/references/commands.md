@@ -1,7 +1,6 @@
 # AniCraft command registry, shortcuts and recipes
 
-Companion to `SKILL.md`. Counts and ids were read from `anicraft-cli commands` at **v0.2.1**
-(commit `d0beaf253274948b55ee9e1107749f9491bff880`) and checked against
+Companion to `SKILL.md`. Counts and ids come from `anicraft-cli commands` and
 `crates/engine/src/lib.rs` `commands()`.
 
 ## How the registry is shaped
@@ -52,7 +51,7 @@ string in the registry is the authoritative list, including optional keys.
 | `instance` | 1 | `instance.set_name` |
 | `script` | 5 | `script.set`, `script.clear`, `script.list`, `script.check`, `script.set_class` |
 
-Counts are the registry at this tag; a later release may add ids. Re-run
+Counts are the registry for the build in front of you; a later release may add ids. Re-run
 `anicraft-cli commands` rather than assuming one.
 
 ## Default shortcuts (52 registry commands)

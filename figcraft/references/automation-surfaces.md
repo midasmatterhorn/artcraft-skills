@@ -1,23 +1,19 @@
 # FigCraft automation surfaces — operational detail
 
-Load this when a job is bigger than a couple of command calls. Re-checked at tag **v0.20.0**
-(commit `7caa0f2a188a0ce83e7d50562dfff50d81705d20`, 2026-12-10): **716 registered command specs**
-(live `commands --json`; the generated checklist says 715), **11** CLI subcommands, **25** MCP
-tools, **3 resources + 2 templates + 8 prompts**, **19** app control methods, **27** locales, plugin
-API **9**. Repo-relative paths only; no machine paths are named.
+Load this when a job is bigger than a couple of command calls.
 
 ## 1. Four ways in, one command registry
 
 Every user-visible behaviour is a command in `crates/engine/src/cmd/*` (plus the area modules) with
 an id, label, parameter docs and an undo flag (`spec!` macro in `crates/engine/src/cmd.rs`). The
 menus, shortcuts, Actions palette, CLI, control channel, agents channel, MCP server, in-app agent
-and WASM plugins all dispatch the same ids (`docs/architecture.md` › Commands). This tag registers
+and WASM plugins all dispatch the same ids (`docs/architecture.md` › Commands). This version registers
 **716 specs** (717 textual `spec!(` sites; one is the macro's doc comment) across 61 files, **529**
 of them under `crates/engine/src/cmd/`. The generated checklist (`docs/parity-checklist.md`,
 2026-12-04) reports **715 commands** and **217 / 217 menu items**; `docs/target-app-parity.md` ›
 Headline still carries the stale 212/212.
 
-New at this tag (46 ids, none removed): `motion.*` (10), `icons.*` (4), `image.data`,
+New at this version (46 ids, none removed): `motion.*` (10), `icons.*` (4), `image.data`,
 `image.editInPhotoCraft`, `image.syncEdits`, `image.vectorize`, `board.link`, `board.linkPreview`,
 `board.openLink`, `board.mindMapLayout`, `board.mindMapMove`, `board.mindMapOutline`,
 `file.exportPrototypeHtml`, `file.refresh`, `edit.duplicateAsInstances`, `inspect.contrast`,
@@ -51,7 +47,7 @@ Eleven subcommands plus `help` / `--help` / `-h` and `--version` / `-V`
 | Subcommand | Notes |
 |---|---|
 | `info <file> [--json]` | Pages, node counts, top-level frames, styles/variables/images. Repairs and import warnings go to stderr as `note:` lines (`notes` in JSON). `missingFonts: [{family, layers}]`. |
-| `diff <a> <b> [--json]` | **New.** Compares counts by kind: layers (and by type), fills, strokes, effects, layout grids, auto layout frames, export settings, prototype interactions/flows, variable bindings, style links, styles (and by kind), variables, collections, modes, images, comments. Prints differing counts or `same counts`; exits **1** when a count differs, so CI can check a round trip. `--json` gives both files' counts, loader notes, `same` and `changed`. Equal counts do not prove identical content. |
+| `diff <a> <b> [--json]` | Compares counts by kind: layers (and by type), fills, strokes, effects, layout grids, auto layout frames, export settings, prototype interactions/flows, variable bindings, style links, styles (and by kind), variables, collections, modes, images, comments. Prints differing counts or `same counts`; exits **1** when a count differs, so CI can check a round trip. `--json` gives both files' counts, loader notes, `same` and `changed`. Equal counts do not prove identical content. |
 | `export <file> -o <out> [--format png\|jpg\|svg\|webp\|pdf\|xml\|fig\|penpot] [--scale N] [--page NAME] [--node ID\|NAME] [--bleed LENGTH] [--crop-marks] [--bleed-marks] [--cmyk] [--vd-compat bestEffort\|exact\|ignore] [--strict] [--layout flat\|flutter\|ios\|android]` | `-o` directory → one file per top-level frame; an image extension or `--node` → one file. Format = `--format`, else extension, else png. `--scale` max 64. PDF bleed ≤2 in. `--strict` refuses `.fig`/`.penpot`/XML output that would omit or change content (exit 1, nothing written). `--layout` writes PNGs for an app project (`flutter`: `name.png`, `2.0x/`, `3.0x/`; `ios`: `name.imageset/` + `Contents.json`; `android`: `drawable-mdpi` … `-xxxhdpi`), takes a folder, conflicts with `--format`/`--scale`, and writes at most 1,000 files. **No `--color-profile`/`--quality` flag.** |
 | `convert <in> <out> [--in-place] [--strict]` | Format by extension, both ways. In: `.figcraft`, `.penpot`, `.json` (FigCraft or REST), `.fig`, `.jam` (content-sniffed; not in CLI help), `.sketch`, **`.xd`**, `.svg`, `.png/.jpg/.jpeg/.webp/.gif/.tif/.tiff/.bmp`, **`.heic/.heif/.avif`**, camera raw. Out: `.figcraft`, `.json`, `.svg`, `.png/.jpg/.webp`, `.pdf`, `.fig`, `.penpot`. `--in-place` allows OUT = IN. |
 | `render <file> -o <out> [--scale N] [--page NAME]` | Whole page with background, as png/jpg/webp; large pages scale down to fit 16384 px. |

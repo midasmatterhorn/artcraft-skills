@@ -1,10 +1,6 @@
-# EffectCraft extensions: plug-ins, helpers, the Plug-in Library, scripts (v0.26.0)
+# EffectCraft extensions: plug-ins, helpers, the Plug-in Library, scripts
 
-Reference for the surfaces in "Extensions" in `SKILL.md`. Grounded in
-`crates/effects/src/plugin.rs`, `crates/plugin/src/{lib,wasm}.rs`, `crates/helper-host/src/`,
-`crates/engine/src/system/library.rs`, `crates/engine/src/cmd/effect.rs`, `docs/plugins.md`,
-`docs/external-helpers.md`, `docs/publishing-plugins.md`, `docs/video-helper-protocol.md` and
-`docs/adr/0001-external-effect-helpers.md`.
+Reference for the surfaces in "Extensions" in `SKILL.md`.
 
 **Everything here executes third-party code.** Load a plug-in or a helper only when the user asked
 for that plug-in or helper by name, prefer the catalog path over an arbitrary file path, and never

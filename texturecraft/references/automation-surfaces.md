@@ -1,7 +1,7 @@
-# TextureCraft — automation surfaces at v0.7.3
+# TextureCraft — automation surfaces
 
-Read this when you need the exact method/tool/flag names. Every table was read from the tag's code
-and checked against the bundled CLI; the counts are re-derived in `evidence.md`.
+Read this when you need the exact method/tool/flag names. Every table was read from the code and
+checked against the bundled CLI.
 
 Surface summary: **251 engine command ids**, **16 control methods** (+`auth`; the open-window agent
 link adds `agent.folders`), **23 MCP tools**, **17 serve methods**, **10 CLI subcommands**, **63/64
@@ -91,7 +91,7 @@ menu items, or replace/close a project with unsaved changes (`docs/control-proto
 ## Headless JSON-lines server (`texturecraft-cli serve`)
 
 `{"id", "method", "params"}` per line, on stdio or on `127.0.0.1:<port>` with a token (same auth and
-limits as the control channel). Methods, unchanged at v0.7.3:
+limits as the control channel). Methods:
 
 `ping`, `methods`, `session.inspect`, `command.list`, `command.run`, `command.batch`,
 `project.open`, `project.save`, `mesh.import`, `mesh.reimport`, `mesh.export`, `bake.mesh.add`,
@@ -132,7 +132,7 @@ without `-o` requires `--in-place`; a mesh input requires `-o`. `--version` prin
 `folder` 3, `edit` 3, `view` 1, `text` 1, `filter` 1, `display` 1, `alpha` 1. Discover the live set
 with `texturecraft-cli commands --filter <text>` rather than hard-coding ids.
 
-## Added at v0.7.3 (74 ids, none removed)
+## Newer command ids (74)
 
 | Area | Ids |
 |---|---|
@@ -146,7 +146,7 @@ with `texturecraft-cli commands --filter <text>` rather than hard-coding ids.
 | Files / projects / resources | `file.changeMesh`, `file.importPbrFolder`, `file.scanPbrFolder`, `project.rename`, `resource.export`, `resource.relink`, `resource.rename`, `resource.status`, `resource.update` |
 | Export / path | `export.preview`, `path.corner` |
 
-## Changed at v0.7.3
+## Changed behaviour
 
 | Id / method | Change |
 |---|---|

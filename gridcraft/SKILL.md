@@ -1,7 +1,7 @@
 ---
 name: gridcraft
 description: >-
-  GridCraft is an open-source, clean-room Rust reimplementation of Microsoft Excel: a spreadsheet
+  GridCraft is an open-source Rust reimplementation of Microsoft Excel: a spreadsheet
   app for macOS, Windows, Linux, BSD and the web that reads and writes real .xlsx and can be driven
   headlessly through a CLI, an MCP server and a JSON control channel. Use this skill whenever the
   user mentions GridCraft; asks what it can do or which formats, shortcuts or functions it has;
@@ -13,21 +13,15 @@ description: >-
   "pivot this data". Do not assume Excel parity; check this skill first.
 ---
 
+Matches GridCraft 0.20.0.
+
 # GridCraft
-
-**Audit basis.** Refreshed **2026-12-03** against tag **v0.20.0**, commit **`fc9fd456b70041e7beced6d295085b83349c3ea3`** — `git rev-parse HEAD` in the pinned checkout confirms, and the installed GridCraft bundle matches it: its binary prints `GridCraft 0.20.0`, and its `Info.plist` carries `CFBundleShortVersionString` 0.20.0 with bundle id `ai.storyteller.gridcraft`. The previous release this skill described was **v0.19.1** (`476448d7d9f3a5f8e93fcf7d98b47fd52293fe7f`).
-
-**v0.19.1 → v0.20.0 delta.** The release diff touches **511 files (+59,871 / −13,858 lines)** and adds **6 command ids, none removed** — the registry is **391 ids** (was 385), and the Excel catalog is **282/296 (95.3%)** (was 281/296): `insert.wordArt` ("Decorative Text") landed. **28 `ChartKind`s** (was 26; `LineStacked100`, `LineStacked100Markers`), **11 shape kinds** (was 10; WordArt), **514 of Excel's 523 worksheet functions by name, 505 working (96.6%)** (was 513/504; **GETPIVOTDATA** landed), and **23 advertised UI-only command ids** (was 18). MCP stays **22 tools / 3 resources**, CLI stays **12 subcommands**, control stays **35 method names in 30 arms**, shortcut bindings **72** (+5 macOS-only overrides), key-tips **413**, interface languages **19**. New automation: **Quick Analysis** (`analysis.addTotal`, `analysis.addSparklines`, Ctrl+Q), **WordArt** (`insert.wordArt`, `wordArt.set`), **`chart.setValuesRange`** with a draggable source-data outline, **`data.validationList`**; printer output is bounded (2,000 pages, 4,000,000 chart primitives, 512 MiB of images). File work moved onto shared craft-libs crates at `8fa4db64a9bb943520259ea95331a303ba788f21`: **`craft-xls`** (`.xls` import now carries cell formatting and data validation), **`craft-csv`** (CSV/SYLK), **`craft-opc`**, **`craft-offcrypto` + `craft-cfb`** (encrypted workbooks), **`craft-ods`** (ODS displayed text), and **`craft-gridcraft-format`** (the native JSON workbook, now byte-golden tested). **PDF Arabic is now shaped and embedded** (harfrust + Unicode bidi + subset Type3 fonts, `crates/pdf/src/arabic.rs`) and RTL sheets mirror in print; Devanagari and Thai still cannot export. An unedited embedded chart now keeps its original chart XML on save (`PreservedChart`). **Correction:** the previous skill said there was no Insert ▸ PivotChart command — `insert.pivotChart` existed at v0.19.1 too and is documented here.
-
-**v0.17.0 → v0.19.1 (history).** 238 files; no id changes (385 both tags); `sandbox-check` became the 12th subcommand; `crates/sandbox` arrived (Landlock ABI 3 + seccomp on Linux, `sandbox-exec` on macOS); `window.gridcraft` appeared in the web build; cell reading direction (`ReadingOrder`), Arabic bidi/shaping, `B1`/`B2` Hijri formats, legacy array formulas read with implicit `@`, chart point budgets, the MCP 16 MB message cap and the 64 MiB HTML chart-SVG budget all landed. Older history (v0.14.0–v0.17.0) is folded into `CHANGES.md`.
-
-**Verify against your installed version** — the ArtCraft Launcher auto-updates, so a newer build may differ; every count quoted here was re-measured at this tag, and code paths that moved were re-cited. The measurement method for each count is in `evidence.md`.
 
 ## Overview
 
-GridCraft is an open-source, clean-room reimplementation of Microsoft Excel's workflow in pure Rust (`README.md`), by the ArtCraft team; source: `github.com/storytold/gridcraft`. XLSX is the native document format, and the architecture is engine-first: every ribbon button, menu item, dialog OK, keystroke and mouse gesture is a *command* (`crates/engine/src/cmd/`), reachable over a JSON control channel, an MCP server, a headless CLI and (in the web build) a page-level JavaScript API. Maturity is **alpha**: the core workflow (open XLSX → edit/format → sort/filter → chart/pivot → print to PDF → save XLSX) works end to end, but the project's own estimate is ~75% feature breadth and ~50% "ready for real work" (`docs/target-app-parity.md`; `ROADMAP.md`). It runs natively on macOS 11+, Windows, Linux and BSD, and in the browser via WebAssembly (`apps/gridcraft-web`). The UI runs on egui 0.37, patched to the storytold fork (`Cargo.toml` `[patch.crates-io]`).
+GridCraft is an open-source reimplementation of Microsoft Excel's workflow in pure Rust (`README.md`), by the ArtCraft team; source: `github.com/storytold/gridcraft`. XLSX is the native document format, and the architecture is engine-first: every ribbon button, menu item, dialog OK, keystroke and mouse gesture is a *command* (`crates/engine/src/cmd/`), reachable over a JSON control channel, an MCP server, a headless CLI and (in the web build) a page-level JavaScript API. Maturity is **alpha**: the core workflow (open XLSX → edit/format → sort/filter → chart/pivot → print to PDF → save XLSX) works end to end, but the project's own estimate is ~75% feature breadth and ~50% "ready for real work" (`docs/target-app-parity.md`; `ROADMAP.md`). It runs natively on macOS 11+, Windows, Linux and BSD, and in the browser via WebAssembly (`apps/gridcraft-web`). The UI runs on egui 0.37, patched to the storytold fork (`Cargo.toml` `[patch.crates-io]`).
 
-## Capabilities (verified)
+## Capabilities
 
 ### Core workbook and editing
 - **One native window per workbook window:** `view.newWindow` opens another window **on the same workbook** (no clone; saving from either window saves it), `view.arrangeAll` tiles the windows, `window.list`/`window.close` manage them, and `view.switchWindows`/`window.activate {index}` switch workbooks (`crates/engine/src/cmd.rs`).
@@ -145,8 +139,7 @@ Counts at v0.20.0, with v0.19.1 in brackets where it differs: **391 engine comma
 The ArtCraft Launcher installs `GridCraft.app`; it does not put `gridcraft-cli` on your `PATH`.
 It ships **no** CLI binary inside the bundle — the bundle holds only `GridCraft` — so a
 launcher-only install has no `gridcraft-cli` at all. The CLI is published on the app's GitHub
-release as `gridcraft-cli-0.20.0-macos-universal.zip` (**20.1 MB**, 21,049,868 bytes,
-SHA-256 `bc35bdc767ee4e058688d4c96b70946163bfb2ed5aea009af6d9521d2b14f9cd`) at
+release as `gridcraft-cli-0.20.0-macos-universal.zip` at
 `https://github.com/storytold/gridcraft/releases/download/v0.20.0/gridcraft-cli-0.20.0-macos-universal.zip`,
 so `gridcraft-cli` answering *command not found* means "not installed yet", not "not supported".
 
@@ -154,9 +147,9 @@ Find it, in this order:
 
 1. **On `PATH`** — `command -v gridcraft-cli`. If it answers, `gridcraft-cli --version` must report
    the version this skill was written against (0.20.0). A different version means the CLI and the
-   app have drifted: re-read *Verify against your installed version* before trusting ids.
+   app have drifted: re-check `gridcraft-cli commands` before trusting ids.
 2. **Bundle copy** — Skip it: `find "/Applications/GridCraft.app" -name 'gridcraft-cli'` finds
-   nothing (verified), so go to step 3.
+   nothing, so go to step 3.
 3. **Install it from the release** — user-local, no `sudo`:
 
 ```sh
@@ -173,7 +166,7 @@ install -m 0755 "gridcraft-cli-$APP_VER-macos-universal/gridcraft-cli" "$HOME/.l
 "$HOME/.local/bin/gridcraft-cli" --version
 ```
 
-The zip holds one folder with the 53.7 MB universal (x86_64 + arm64) executable plus licences and
+The zip holds one folder with the universal (x86_64 + arm64) executable plus licences and
 README. `~/.local/bin` must be on `PATH` for the shell that runs the skill:
 `export PATH="$HOME/.local/bin:$PATH"` (put it in your shell profile to keep it).
 
@@ -234,7 +227,7 @@ GridCraft --sample sales --control 7979
 - Exports: `file.exportPdf`, `file.exportCsv`, `file.exportHtml`, `file.printPreview`, and on the desktop `ui.printSettings` / `ui.printSubmit` (native jobs via `craft-print`).
 - Opening a `.xls`/`.xlsb`/`.ods` produces `<name> (imported).xlsx` with no save path; a `.slk` keeps its name and path, so a later Save is refused — **Save As `.xlsx` first**. Opening an already-open path switches to it; a password-decrypted workbook also has no save path.
 
-### Keyboard essentials (verified)
+### Keyboard essentials
 - **72 shortcut bindings on command specs** (F3 Paste Names, Ctrl+8 Show Outline Symbols, Ctrl+Shift+U formula bar, Ctrl+. next corner), plus **5 macOS-only overrides**, plus a wider keymap table for number formats, borders, F-keys and Alt/Option combinations (`crates/ui-egui/src/keymap.rs`). The keymap is layout-aware: digits go by position (Ctrl+Shift+4 = currency) and punctuation by the character typed.
 - Essentials: ⌘S save, ⇧⌘S Save As, ⌘O open, ⌘N new, ⌘W close, ⌘Z undo, ⌘Y redo; ⌘B/⌘I/⌘U; ⌘1 Format Cells; ⌘D fill down, ⌘R fill right; ⌃E Flash Fill; ⌘T table; ⌘K link; Ctrl+Shift+L filter; F2 edit; F3 Paste Name; Ctrl+Shift+4 currency; Ctrl+Shift+7 outline border; Ctrl+` show formulas; F9 calculate; Ctrl+[ / Ctrl+] precedents/dependents; Ctrl+6 hide/show objects; Ctrl+8 outline symbols; Ctrl+. next corner; Ctrl+Shift+U formula bar.
 - **New:** Ctrl+Q (Control+Q on macOS) Quick Analysis; **F8** extend-selection mode, **Shift+F8** add-to-selection mode.
@@ -252,7 +245,7 @@ Legitimate agent work:
 - **Right-to-left and Arabic work.** Set a cell's direction with `home.formatCells {range, style:{align:{reading_order:"RightToLeft"}}}` (or `Context` to follow the text); `view.rightToLeft` is a sheet-geometry switch and does not change text direction. **PDF Arabic now works** (shaped, embedded, RTL pages mirrored) when the Arabic face is available; Devanagari/Thai still cannot export — verify by rendering, do not promise them.
 - **Pivot values.** `GETPIVOTDATA` evaluates in formulas and `gridcraft-cli eval`; clicking a pivot value while typing is still not wired, so write the formula yourself.
 - **Scripts.** Recorded scripts are a convenience layer over the same command ids. A workbook received from elsewhere carries its scripts as a hidden name; nothing runs until the workbook is trusted, and script steps cannot touch files, links or windows. Clear a leftover undo group with `automate.stopAction`.
-- **Sandbox checks.** Run `gridcraft-cli sandbox-check` (read-only) before relying on confinement; exit 2 means the platform has none. On this Mac it reports `sandbox: available (sandbox-exec …)` and exit 0. Do not claim Python cells run under it — they do not run at all.
+- **Sandbox checks.** Run `gridcraft-cli sandbox-check` (read-only) before relying on confinement; exit 2 means the platform has none. Do not claim Python cells run under it — they do not run at all.
 - **Two views**: `view.newWindow` shares the workbook — two windows, one document; `list_windows` (MCP) and `window.list` enumerate them.
 - **Objects and controls**: select an object with `ui.object.select` before clicking/dragging; use `control.list`/`control.setValue` instead of clicking a slider. `control.press` on a file-loaded workbook asks for approval.
 - **Embedded web app**: a page can drive GridCraft through `window.gridcraft`; the same command ids and methods apply.
@@ -270,15 +263,6 @@ Must NOT attempt:
 1. **Throwaway round-trip before real work**: new workbook → the exact edit → save `.xlsx` → reopen (or `gridcraft-cli info`/`cat`) → `gridcraft-cli check file.xlsx`. Add the source file itself to `check` when testing formula fidelity, and include a legacy (pre-dynamic-array) formula file if the task involves one.
 2. **Never trust a silent export.** CSV/HTML/PDF are one-shot exports with no diff UI. Re-read or re-import the artifact. PDF export cannot render Devanagari/Thai; Arabic works when the face is present — render and inspect.
 3. **Version and back up.** Keep the previous copy of any workbook you edit; autosave covers only workbooks that already have a file. For agent runs, save after each logical step (`--out`) rather than at the end.
-4. **Update between projects, not during.** The app auto-updates through the ArtCraft Launcher; update, then re-run your round-trip before a new task. This skill was audited at GridCraft **0.20.0**; if the app prints a newer version, re-check the counts in `evidence.md` against the new tag.
+4. **Update between projects, not during.** The app auto-updates through the ArtCraft Launcher; update, then re-run your round-trip before a new task. This skill matches GridCraft **0.20.0**; if the app prints a newer version, re-check its command counts with `gridcraft-cli commands --json` before trusting ids.
 5. **After a control/MCP timeout, re-read state** (`cell.get`, `sheet.read`, `document.inspect`) before retrying: a queued request is dropped, but one already taken may still finish.
 6. **Trust deliberately.** Do not call `automate.trustScripts` on a workbook you did not create unless the user asked you to run its scripts.
-
-## Sources & evidence
-
-- Repo: https://github.com/storytold/gridcraft — inspected at tag **v0.20.0**, commit `fc9fd456b70041e7beced6d295085b83349c3ea3` ("Release: GridCraft v0.20.0"). The v0.19.1 tag (`476448d7d9f3a5f8e93fcf7d98b47fd52293fe7f`) was inspected for id and count diffs. The installed bundle `GridCraft.app` matches the tag: `Contents/Info.plist` reads `CFBundleShortVersionString` 0.20.0 / `CFBundleIdentifier` `ai.storyteller.gridcraft`, and its binary prints `GridCraft 0.20.0`. If your installed version differs, verify against it.
-- Date of inspection: **2026-12-03**. Repo treated read-only (not built or modified; the app binary was run only with `--version`). The released `gridcraft-cli-0.20.0-macos-universal.zip` was downloaded to a throwaway scratch directory, checksum-verified, and used headlessly for `--version`, `commands`, `functions`, `mcp`, `run`, `check`, `sandbox-check` and PDF/JSON round-trips.
-- Key files read: `README.md`, `Cargo.toml`, `ROADMAP.md`, `docs/{cli,mcp,control-protocol,parity-checklist,function-parity,chart-parity,file-format-parity,gaps,target-app-parity,formula-input,sandbox,feature-names,ui-parity,localization-parity,architecture}.md`, `apps/gridcraft-cli/src/{main.rs,sandbox_check.rs,check.rs,check/fidelity.rs,check/package.rs}`, `apps/gridcraft/src/{main.rs,control_server.rs,build_flavor.rs,launch_profile.rs,app_dirs.rs,logging.rs}`, `apps/gridcraft-web/src/{api.rs,host.rs,host_save.rs,web.rs}`, `crates/sandbox/src/{lib,policy,canary,probe,macos,linux}.rs`, `crates/engine/src/{io.rs,io/sylk.rs,lib.rs,sample.rs,catalog.rs,cmd.rs,chart_data.rs,chart_svg.rs}`, `crates/engine/src/cmd/{wordart,quick_analysis,controls,pivot,python,equation}.rs`, `crates/engine/src/cmd/pivot/charts.rs`, `crates/engine/src/cmd/data/validation.rs`, `crates/engine/src/cmd/extra/chart.rs`, `crates/engine/src/cmd/print.rs`, `crates/engine/src/cmd/print/objects.rs`, `crates/xlsx/src/{array_formula.rs,crypto.rs,csv.rs,drawing.rs,extlist.rs,ods.rs,xls.rs,xlsb.rs,package.rs,styles.rs}`, `crates/pdf/src/{lib.rs,arabic.rs}`, `crates/mcp/src/{tools.rs,server.rs,backend.rs,control_auth.rs}`, `crates/ui-egui/src/{control.rs,keymap.rs,quick_analysis.rs,backstage.rs,objects.rs,text_direction.rs,app/commands.rs,keytips/keytips.json}`, `crates/model/src/{features.rs,preserved.rs,paper.rs,style.rs,workbook.rs}`, `crates/calc/src/{eval.rs,pivotdata.rs}`, `crates/numfmt/src/{calendar.rs,decimal.rs}`, `crates/chart/src/resolve.rs`, `crates/math/src/lib.rs`, `crates/functions/src/{lookup.rs,info.rs}`, `packaging/windows/excel-open-check/{README.md,check.ps1}`.
-- Counts were re-measured from code at `HEAD` and cross-checked against the released CLI: **391 commands** (`gridcraft-cli commands --json`), **282/296 catalog** (ids ∩ registry, matching generated `docs/parity-checklist.md`), **22 MCP tools / 3 resources / protocol 2025-06-18** (live `tools/list`, `resources/list`), **12 CLI subcommands** (dispatch arms), **35 control names / 30 arms** (`handle` match), **23 advertised UI-only ids** (the `engine.commands` array; `ui.quickAnalysis` is served but unlisted), **72 shortcuts** (live CLI + non-`None` spec argument; 5 `shortcut_mac`), **413 key-tips**, **19 languages**, **28 chart kinds**, **11 shape kinds**, **514/523 functions, 505 working** (live `functions --json` lists 516 including USDOLLAR and ECMA.CEILING), **14 check categories**, **9 Backstage pages**, **3 samples**, **24 paper sizes**, **10 WordArt presets**. `evidence.md` carries the exact recipes and raw output.
-- Pinned shared code: craft-libs `8fa4db64a9bb943520259ea95331a303ba788f21` for every shared crate (craft-update, craft-window, craft-pdf, craft-stream-codecs, craft-cfb, craft-offcrypto, craft-ods, craft-opc, craft-csv, craft-math, craft-gridcraft-format, craft-xlsx, craft-xml, craft-xls, craft-drawingml, craft-mcp-server, craft-behavior, craft-host, craft-keymap, craft-theme, craft-print; craft-ui and the web crates in their own manifests); the egui 0.37 fork at `b9770908e0f304896f9658d239a7b29cf8af1564` and winit at `a517b3846ee8457d84ee4975110bfda6797c44dc` (`Cargo.toml`).
-- Deeper per-topic reference (repo docs): `docs/target-app-parity.md`, `docs/gaps.md`, `docs/architecture.md`, `docs/parity-checklist.md`, `docs/sandbox.md`, `docs/file-format-parity.md`.

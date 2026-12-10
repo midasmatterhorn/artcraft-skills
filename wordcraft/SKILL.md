@@ -1,7 +1,7 @@
 ---
 name: wordcraft
 description: >-
-  WordCraft is a clean-room reimplementation of Microsoft Word in Rust (alpha, v0.21.0): a ribbon word
+  WordCraft is a reimplementation of Microsoft Word in Rust (alpha, v0.21.0): a ribbon word
   processor that reads and writes .docx (password-protected, AES-encrypted), opens legacy .doc
   (including Word 6.0/95), reads/writes .odt/.ott/.fodt/.rtf/.html/.md/.tex, exports PDF/PNG with a
   strict check against silent loss, and ships wordcraft-cli (11 subcommands, incl. a structural .docx
@@ -13,27 +13,21 @@ description: >-
   work ("write a .docx", "convert this .doc to PDF"). Not for Microsoft Word itself.
 ---
 
+Matches WordCraft 0.21.0.
+
 # WordCraft
-
-**Audit basis.** Refreshed **2026-12-10** against tag **v0.21.0**, commit **`261c6192c03d90fe6de6ca2ccd4beae37f865159`** (`git rev-parse HEAD`; released 2026-12-09T14:37Z). The installed `/Applications/WordCraft.app` reports **0.21.0** (bundle id `ai.storyteller.wordcraft`), its binary prints `wordcraft 0.21.0 (261c6192)`, and the bundle ships `Contents/MacOS/wordcraft-cli`, which prints `wordcraft-cli 0.21.0` — **the bundle matches this tag**. Counts below were read from this source and run live through that bundled CLI (headless; the GUI was never launched). **Verify against your installed version** — the launcher auto-updates, and another version may expose a different command set.
-
-**v0.20.1 → v0.21.0 delta.** **415 files, +42,175/−4,768** (`git diff --shortstat`), a feature release rather than a bump. craft-libs moved **`ad10c35ae5…` → `21804e1e7e523b7d17d6ad6b80d401eee3e14320`** and `craft-i18n.rev` **`217f4130…` → `02f5956811881daad9ea25c87501671b1e140a97`**. User-facing highlights: **Inter is the bundled default document font** (new documents no longer name Aptos), **Set As Default now writes a Normal.dotx template** (four new Set As Default commands plus `defaults.reset`, with `design.setDefault` feeding the same store), **Word 6.0/95 `.doc` files open** (read-only, partial), **a save that would drop a document's password is refused** unless it is a copy, **an agent link lets plain `wordcraft-cli mcp` drive the open window** (confined to agent folders; `--connect` is deprecated), and property commands now refuse unknown field names. Live counts moved: commands **679 → 685** (+6), catalog **512/524 → 517/529**, dialogs **104 → 106**, MCP tools **18 → 19** on desktop, control methods **28 → 29**. CLI subcommands stay **11**, flags **22 → 23** (plus deprecated `--connect`), shortcuts **144**, languages **30**, proofing **17**, extensions **23/16**, validate rules **60**.
-
-**Earlier history (unchanged code paths, not re-measured in detail).** v0.19.1 → v0.20.0 was the interface port (1,048 files): ribbon, backstage, dialogs and canvas chrome moved onto the shared craft framework, the CLI gained `validate`, the control channel moved to a token handshake, and the macOS package began shipping the CLI. v0.18.1 → v0.19.1 added Markdown Source and Fit One Page; v0.16.0 → v0.18.1 added strict export, nine paragraph tools and window commands. Their code paths still resolve at this tag; any older count is superseded by the table below.
 
 ## Overview
 
-WordCraft is an open-source, clean-room reimplementation of Microsoft Word (Microsoft 365) in pure Rust — "writing and document design" — by the ArtCraft team (`README.md`). It is at **alpha** (`ROADMAP.md`: ~60% ready for real work, ~55% for a mainstream practitioner's week, ~63% for everyday essentials), with **517 of 529** ribbon/menu catalog features wired to live commands (97.7%, from `crates/engine/src/catalog.rs` against the registry). One codebase serves macOS, Windows, Linux, BSD and the web: egui/eframe through the craft UI framework on the GPU, no Electron. Source: GitHub **storytold/wordcraft**, MIT OR Apache-2.0. It reads and writes Microsoft's formats from published specifications (ECMA-376/ISO 29500, MS-DOC, OASIS ODF, MS-OFFCRYPTO), never from their code; Word 6.0/95 `.doc` has no public specification and its reader follows observed file layouts. The format engines live in `storytold/craft-libs` (`craft-docx`, `craft-doc-binary`, `craft-rtf`, `craft-odf`, `craft-image-codecs`, `craft-zip`, `craft-pdf`, `craft-proof`), all pinned at rev **`21804e1e7e…`**; the in-tree `crates/docx`, `crates/docbin` and `crates/formats` are adapters that keep the public APIs stable (`crates/docx/src/lib.rs`, `crates/docbin/src/lib.rs`, `crates/formats/src/odt.rs`).
+WordCraft is an open-source reimplementation of Microsoft Word (Microsoft 365) in pure Rust — "writing and document design" — by the ArtCraft team (`README.md`). It is at **alpha** (`ROADMAP.md`: ~60% ready for real work, ~55% for a mainstream practitioner's week, ~63% for everyday essentials), with **517 of 529** ribbon/menu catalog features wired to live commands (97.7%, from `crates/engine/src/catalog.rs` against the registry). One codebase serves macOS, Windows, Linux, BSD and the web: egui/eframe through the craft UI framework on the GPU, no Electron. Source: GitHub **storytold/wordcraft**, MIT OR Apache-2.0. It reads and writes Microsoft's formats; Word 6.0/95 `.doc` has no public specification, so its reader follows observed file layouts. The format engines live in `storytold/craft-libs` (`craft-docx`, `craft-doc-binary`, `craft-rtf`, `craft-odf`, `craft-image-codecs`, `craft-zip`, `craft-pdf`, `craft-proof`), all pinned to one shared revision; the in-tree `crates/docx`, `crates/docbin` and `crates/formats` are adapters that keep the public APIs stable (`crates/docx/src/lib.rs`, `crates/docbin/src/lib.rs`, `crates/formats/src/odt.rs`).
 
 Everything user-visible is a **command with an id**; the ribbon, keyboard, command search, CLI, control channel and MCP all dispatch the same registry. **Several documents can be open at once**, each in its own native window, and one document can have several windows (`crates/ui-egui/src/windows.rs`). Automation addresses a *document* by id and a *window* by the key `ui.inspect` reports.
 
-## Capabilities (verified)
+## Capabilities
 
 ### Automation surface at a glance
 
-Every number was re-counted from this tag's code and re-checked through the bundled 0.21.0 CLI on 2026-12-10.
-
-| Surface | v0.21.0 | Change since v0.20.1 |
+| Surface | Count | Change since the previous release |
 |---|---|---|
 | Engine commands (live ids) | **685** | **+6**: `format.setDefault`, `para.setDefault`, `layout.setDefault`, `styles.setDefault`, `defaults.reset`, `view.textSmoothing`; 689 `CommandSpec::new` sites, 3 fixtures, 2 ids by constant |
 | Catalog coverage | **517 / 529 (97.7%)** | +5 rows, all live; 12 missing rows / 11 distinct ids unchanged |
@@ -94,7 +88,7 @@ Do not quote the repo's command counts: `README.md` still says "422 commands", `
 - **`validate`**: `wordcraft-cli validate FILE [--json]` reads a `.docx` package as bytes and reports provable structural problems (OPC/content types, relationships, XML well-formedness and prefixes, comment/bookmark/note/style id spaces, field/table/markup structure, media magic). 60 stable rule ids (`crates/validate/src/lib.rs` `RULES`); verdicts **0 pass / 1 fail / 2 incomplete**, with 3 for usage or I/O errors. A clean sample document exercised 58 of the 60 rules (two are conditional); it never panics and never modifies the file. It does not validate `.doc`, `.odt`, `.rtf` or Word 2003 XML.
 - **`parity`**: `wordcraft-cli parity [--markdown]` prints the catalog coverage above and the headless-reach summary (RFC-0052): every live catalog feature is `headless: yes`; the 12 missing ones carry `no` with reach `window` (3), `os` (8) or `engine-gap` (1), from `HEADLESS` in `crates/engine/src/catalog.rs`.
 - **`run --script`**: a JSON job file or stdin — `{"file"?, "template"?, "commands": […], "save"?: […]}` — runs the commands, then saves to each output, format by extension. Relative `file`/`save` paths resolve against the script's folder; capped at 4 MiB, 100,000 commands, 64 outputs (`apps/wordcraft-cli/src/script.rs`). A failing command stops the run with `command N (id): …` and exit 1 before any output is written. `--print` echoes each command's `id: <json>` result. Repeated `--save` writes every listed output in order.
-- **MCP server** over stdio. **19 tools**: `list_commands`, `execute`, `insert_table`, `batch`, `new_document`, `open_document`, `save_document`, `type_text`, `select_text`, `get_text`, `inspect_document`, `render_page`, `list_documents`, `parity`, `agent_folders`, and app-only `screenshot`, `click`, `key`, `ui_inspect` (`crates/mcp/src/tools.rs`). `agent_folders` returns the session's read/write folders. Protocol revision `2025-06-18`; resources `wordcraft://document` and `wordcraft://commands` (`crates/mcp/src/server.rs`). Live handshake confirmed 19 tools and 685 commands.
+- **MCP server** over stdio. **19 tools**: `list_commands`, `execute`, `insert_table`, `batch`, `new_document`, `open_document`, `save_document`, `type_text`, `select_text`, `get_text`, `inspect_document`, `render_page`, `list_documents`, `parity`, `agent_folders`, and app-only `screenshot`, `click`, `key`, `ui_inspect` (`crates/mcp/src/tools.rs`). `agent_folders` returns the session's read/write folders. Protocol revision `2025-06-18`; resources `wordcraft://document` and `wordcraft://commands` (`crates/mcp/src/server.rs`).
 - **MCP modes (changed at 0.21.0)**: plain `wordcraft-cli mcp` is a **live client** while ArtCraft Launcher ▸ Settings ▸ AI agents ▸ "Let AI agents use Craft apps" is on (and the suite's `AI-MCP` flag): each call goes to the open WordCraft window, found through `<settings>/agent-connection.json` before every call. With `--headless`, or with the switch off, it is a headless session and **requires both** `--automation-read-root DIR` and `--automation-write-root DIR`; given with the switch on, the roots replace the agent folder for headless work. `--when-closed launch|headless|error` overrides the File ▸ Options ▸ Agents choice for one server (default `launch`, waiting up to 45 s). `--author` names a headless session's tracked changes. `--connect` is deprecated and ignored (`crates/mcp/src/live.rs`, `docs/mcp.md`).
 - **MCP delivery semantics**: a bridged mutation whose delivery or reply is unknown returns `outcome unknown` and is never replayed; only `document.inspect`, `engine.commands`, `ui.inspect`, `ui.parity` and path-less `ui.render`/`ui.screenshot` retry (`crates/mcp/src/backend/remote.rs`). Inspect the document before repeating an operation yourself. An extra top-level `tools/call` argument the schema does not declare is ignored (the call runs); declared arguments are still type/required checked (`crates/mcp/src/server.rs`).
 - **Control channel**: app started with `--control <port>`, JSON lines over `127.0.0.1` (File ▸ Options ▸ Agents ▸ Allow Agent Control off refuses the server). **Authenticate once per connection** either with `{"id":1,"method":"auth","params":{"token":"…"}}` or with the challenge handshake (`auth.challenge` → `auth` proof); later requests carry no token. The legacy per-request `"key"` field is refused (`apps/wordcraft/src/control_server.rs` tests). The token comes from `--control-token`/`--control-token-file` (or `WORDCRAFT_CONTROL_TOKEN`/`WORDCRAFT_CONTROL_TOKEN_FILE`); otherwise the app writes a random token to `<settings>/control-key.<instance>` (mode 0600, removed on exit). **29 documented methods** (`docs/control-protocol.md`): `engine.execute`, `engine.commands`, `document.inspect`, `ui.inspect`, `ui.click`, `ui.clickText`, `ui.move`, `ui.drag`, `ui.release`, `ui.wheel`, `ui.key`, `ui.type`, `ui.ime`, `ui.capsLock`, `ui.drop`, `ui.screenshot`, `ui.render`, `ui.parity`, `ui.resize`, `ui.focus`, `ui.accessTree`, `ui.dialog.set`, `ui.dialog.confirm`, `ui.dialog.cancel`, `ui.closeWindow`, `ui.clipboard`, `ui.replayAt`, `app.quit`, **`ui.quit`**. Any other method name is treated as a command id.
@@ -116,7 +110,7 @@ Do not quote the repo's command counts: `README.md` still says "422 commands", `
 
 ## Known limitations and not-implemented
 
-Ranked shortfalls with evidence are in **docs/gaps.md** — read it before promising anything. The blocking (beta) list:
+Ranked shortfalls are in **docs/gaps.md** — read it before promising anything. The blocking (beta) list:
 
 1. **DOCX has no real-world corpus test**: no corpus of files from Word, Google Docs, LibreOffice and Pages is committed; `crates/docx/tests` are synthetic fixtures. The opt-in `cargo xtask docx-corpus` harness exists, but nothing is checked in and there is no Word comparison. Treat fidelity on files you did not create as unverified and round-trip the user's file.
 2. **Word's native ink is not drawn from its strokes** (its picture fallback shows) and **OLE objects show only their picture**; ink, canvases, groups, charts and SmartArt are preserved and written back with all parts.
@@ -128,7 +122,7 @@ Ranked shortfalls with evidence are in **docs/gaps.md** — read it before promi
 
 Catalog features with **no command** (12 rows, 11 distinct; `insert.inkEquation` is listed twice): `tools.dictate`, `insert.onlinePicture`, `insert.model3d`, `insert.screenshot`, `addins.get`, `insert.video`, `insert.inkEquation`, `draw.inkToMath`, `review.translate`, `review.blockAuthors`, `view.readLayout` (`crates/engine/src/catalog.rs`).
 
-Other verified gaps:
+Other gaps:
 - **Strict export is not a completeness proof**: it checks drawn characters and pictures only. It depends on the fonts installed on the host, reports pictures dropped on DOCX open for DOCX input only, and a PNG of any page is refused for a missing or undecodable picture anywhere in the document. It does not detect dropped tables, fields, styles or formatting.
 - **`validate` is DOCX-only** and proves structural integrity, not fidelity: a clean verdict does not mean Word opens the file identically.
 - **Charts/SmartArt from Word are read-only** (no embedded-workbook editing); no combo/3D/stock charts.
@@ -145,7 +139,7 @@ Other verified gaps:
 - **Headless sessions cannot change the Normal template**: `format.setDefault`/`para.setDefault`/`layout.setDefault`/`styles.setDefault`/`design.setDefault` with the default `scope: "new"` and `defaults.reset` fail with "this session has no Normal template"; use `scope: "document"` or drive the running app.
 - **The two automation paths differ in confinement**: a `--control` server is not confined to folders; the agent link and headless MCP are (agent folders or the roots you pass). `mcp --connect` no longer bridges — it is deprecated and ignored. Plain `mcp` only reaches the window while the launcher's AI-agents switch (and the suite's `AI-MCP` flag) is on; otherwise it is headless and needs both roots.
 - **Saving a password-protected document to another format is refused** unless the call is a copy (`copy: true`, or the CLI's `convert`/`run --save`); the old silent plain save is gone.
-- Interface translations come from `storytold/craft-i18n`; without the `CRAFT_I18N_DIR` checkout at the pinned SHA the build is English only. 30 interface languages ship; Indonesian (`id`), European Portuguese (`pt-PT`) and Hebrew are missing (`crates/ui-egui/src/i18n.rs`).
+- Interface translations come from `storytold/craft-i18n`; without the `CRAFT_I18N_DIR` checkout the build is English only. 30 interface languages ship; Indonesian (`id`), European Portuguese (`pt-PT`) and Hebrew are missing (`crates/ui-egui/src/i18n.rs`).
 - The View ▸ Window commands are **desktop-only**; in the web, CLI and a headless MCP session they are disabled.
 - A **Nightly** window refuses `--control` (exit 2) and takes no agents, so do not script a Nightly install.
 
@@ -158,10 +152,10 @@ Launch (macOS):
 
 ### Getting the CLI
 
-The macOS app bundle ships the CLI: `/Applications/WordCraft.app/Contents/MacOS/wordcraft-cli` (`packaging/macos/package.sh` copies and signs it). The 0.21.0 bundle installed here has it and it prints `wordcraft-cli 0.21.0`. The ArtCraft Launcher does **not** put it on `PATH`, so find it in this order:
+The macOS app bundle ships the CLI: `/Applications/WordCraft.app/Contents/MacOS/wordcraft-cli` (`packaging/macos/package.sh` copies and signs it). The ArtCraft Launcher does **not** put it on `PATH`, so find it in this order:
 
 1. **In the bundle** — `/Applications/WordCraft.app/Contents/MacOS/wordcraft-cli --version`. Use this exact path, or add `Contents/MacOS` to `PATH` for the shell that scripts it. This is the copy that matches the app.
-2. **On `PATH`** — `command -v wordcraft-cli`. A different version means the CLI and app have drifted: re-read *Verify against your installed version* before trusting ids.
+2. **On `PATH`** — `command -v wordcraft-cli`. A different version means the CLI and app have drifted: re-check the command set with `wordcraft-cli commands --json` before trusting ids.
 3. **Install the release asset** — user-local, no `sudo`:
 
 ```sh
@@ -178,7 +172,7 @@ install -m 0755 "wordcraft-cli-$APP_VER-macos-universal/wordcraft-cli" "$HOME/.l
 "$HOME/.local/bin/wordcraft-cli" --version
 ```
 
-The measured 0.21.0 asset is 120,870,652 bytes (115.3 MB) with SHA256SUMS line `10affbdc798ba17bd5d136422ac94d460fe006fa738412f2d0fcc76b387dcfd0`. `~/.local/bin` must be on `PATH`. Never `sudo` into `/usr/local`, never unzip into `/Applications`, and never replace an existing `wordcraft-cli` of another version without telling the user. Building from source (`cargo install --path apps/wordcraft-cli --locked`) is a developer path only.
+`~/.local/bin` must be on `PATH`. Never `sudo` into `/usr/local`, never unzip into `/Applications`, and never replace an existing `wordcraft-cli` of another version without telling the user. Building from source (`cargo install --path apps/wordcraft-cli --locked`) is a developer path only.
 
 Document and window model: **several documents at once, each in a native window**, and a document can have several windows (`crates/ui-egui/src/windows.rs`). `file.new` opens a document in a new window; `view.newWindow` adds a window on the same document; `view.switchWindows {id?|window?}` lists documents and switches either; `file.closeDocument {id, force?}` closes a document (all its windows). Automation targets a document with `doc` (engine commands name it `id`), and a window with the key `ui.inspect` → `windows`. Recovery is per document.
 
@@ -186,7 +180,7 @@ Core commands (exact ids, from `crates/engine/src/cmd/file.rs`, `crates/engine/s
 
 Positions in command params and `document.inspect` are `{"story": "body" | {"part": n}, "path": [block, row, cell, block, …], "off": byteOffset}` (`docs/control-protocol.md`).
 
-CLI recipes (verified usage strings):
+CLI recipes:
 ```sh
 wordcraft-cli convert report.docx report.pdf        # docx, doc [read], pdf, odt, rtf, html, md, tex, txt, json, png, xml
 wordcraft-cli convert report.docx report.pdf --strict   # exit 3 and no file if a character or picture would be lost
@@ -270,14 +264,4 @@ Alpha software that never crashes by design but is unproven on real-world files:
 3. **Validate the package**: `wordcraft-cli validate out.docx` before shipping a `.docx` to Word, LibreOffice or an ATS. Exit 0 is a structural pass; 1 means a corrupt/error finding; 2 means a required input could not be examined.
 4. **Compare structure, not just text**: `inspect`/`document.inspect` shows styles, tables, sections — use it to catch silent loss (the known failure mode is content dropped without a warning; gap #1).
 5. **Keep the user's original untouched**: work on a copy; WordCraft's save replaces the file in place (safely, but in place). Recovery copies exist for the desktop app only, are unencrypted, and the newest edits before a crash can be lost.
-6. **Version and back up** project files per session; update the app only between projects (the launcher auto-updates; the version you script against may change — this skill was measured on v0.21.0 source and its bundled CLI). Re-check the command set you script against with `wordcraft-cli commands --json`, and regression-test a local corpus with `cargo xtask docx-corpus --dir corpus/docx` if you work from source.
-
-## Sources & evidence
-
-- Repo: https://github.com/storytold/wordcraft (org `storytold`), inspected read-only at **tag `v0.21.0`**, commit **`261c6192c03d90fe6de6ca2ccd4beae37f865159`** ("Merge main (ba418838e8) into release for WordCraft v0.21.0", 2026-12-09 12:53:03 +0000; released 2026-12-09T14:37Z), audited **2026-12-10**; the `v0.20.1` ref (`f2e6403b…`) was used for the tag-to-tag set diff.
-- Installed app: `/Applications/WordCraft.app` — **0.21.0**, bundle id `ai.storyteller.wordcraft`, the same commit: its binary prints `wordcraft 0.21.0 (261c6192)` and its bundled `Contents/MacOS/wordcraft-cli` prints `wordcraft-cli 0.21.0`. This round's counts and the round-trip results below were **run live** with that CLI; the GUI was never launched.
-- Live checks (all in a throwaway directory): `commands --json` → 685 ids, 144 with a shortcut; `parity` → 517/529 and headless yes 517 / no 12 (window 3, os 8, engine-gap 1); `run --template sample --save t.docx` → `wrote t.docx` on **stdout**, exit 0, `info` 2 pages / 41 paragraphs / 361 words; `convert` and `convert --strict` → exit 0 with a PDF; `file.strictReport` → `{"schema":1,"strict":"passed",…}`; `validate --json` → `{"verdict":"Pass",…}` with 58 checks run of 60 rules and exit 0, a missing file exit 3; `run --script` caps unchanged; an MCP `initialize`/`tools/list`/`resources/list` handshake gave protocol `2025-06-18`, 19 tools and both resources, `list_commands` returned 685, `agent_folders` returned the roots; `mcp` without roots refused, `mcp --connect` printed the deprecation note and was otherwise ignored.
-- Release asset for this tag: `wordcraft-cli-0.21.0-macos-universal.zip`, 120,870,652 bytes, SHA256SUMS line `10affbdc798ba17bd5d136422ac94d460fe006fa738412f2d0fcc76b387dcfd0` (read with `curl -fsSIL`/`curl -fsSL`; not downloaded).
-- Key files read: README.md, ROADMAP.md, Cargo.toml, AGENTS.md, craft-i18n.rev, docs/{gaps,file-format-parity,mcp,control-protocol,localization-parity,parity-checklist,format-painter-reference}.md, docs/adr/0002-inter-default-font.md, docs/adr/0002-normal-template-is-a-dotx.md, apps/wordcraft/src/{main.rs,control_server.rs}, apps/wordcraft-cli/src/{main.rs,script.rs,automation_args.rs}, apps/wordcraft-web/src/{api.rs,host.rs,page_params.rs}, crates/engine/src/{catalog.rs,io.rs,strict.rs,normal_template.rs,file_access.rs}, crates/engine/src/cmd/{file.rs,defaults.rs,design.rs,md_source.rs,user_templates.rs,font.rs,view.rs,para/tools.rs,tools/actions.rs,tools/specs.rs,insert/objects.rs}, crates/engine/src/recovery/desktop.rs, crates/validate/src/lib.rs, crates/mcp/src/{tools.rs,server.rs,live.rs,backend/remote.rs,lib.rs}, crates/ui-egui/src/{windows.rs,dialogs.rs,agents.rs,i18n.rs,printing.rs}, crates/ui-egui/src/dialogs/set_default.rs, crates/ui-egui/src/ribbon/language.rs, crates/ui-egui/src/control/handler.rs, crates/ui-egui/examples/ui_shot.rs, crates/doc/src/styles.rs, crates/docx/src/lib.rs, crates/docbin/src/lib.rs, crates/formats/src/odt.rs, xtask/src/main.rs, xtask/src/docx_corpus.rs, packaging/macos/package.sh.
-- Counts were re-measured on 2026-12-10 from this tag's code and again through the bundled 0.21.0 CLI; the method for each is in `evidence.md`. Commands **685**, catalog **517/529**, CLI **11** subcommands and **23** flags, MCP **19** tools (18 in the web build), control **29** methods, languages **30**, proofing **17**, dialogs **106**, extensions **23/16**, validate rules **60**, shortcuts **144**.
-- Nothing was built or committed; the clone was read, and the installed bundle was read and run headlessly (its binary and bundled CLI `--version`/`--help`, and the CLI's document, validate and MCP commands). The GUI was never launched, so GUI-only behaviour is still cited to code, docs and the app's own tests. Where the repo contradicts itself (command counts, dialog count, shortcut count, catalog coverage, Hindi proofing, gap #1) the contradiction is stated in place rather than resolved by guesswork.
+6. **Version and back up** project files per session; update the app only between projects (the launcher auto-updates; the version you script against may change). Re-check the command set you script against with `wordcraft-cli commands --json`, and regression-test a local corpus with `cargo xtask docx-corpus --dir corpus/docx` if you work from source.

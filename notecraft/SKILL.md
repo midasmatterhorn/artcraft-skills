@@ -12,18 +12,7 @@ description: >-
   a notebook page". It is alpha (folder format v0): never assume full OneNote parity; read this first.
 ---
 
-**Audit basis (2026-12-10).** This checkout is tag **v0.0.32**, commit
-`18a88f4c1ab75c9b0d49872dbacb4b92e2902d56` ("fix(release): set Git identity when tagging the
-nightly (#828)", 2026-12-09). NoteCraft is **not installed** at `/Applications/NoteCraft.app` on
-this Mac, and the launcher catalog entry carried no `[apps.releases.stable]` block when fetched,
-so there is no bundle and no live GUI reading. The shipped release CLI
-`NoteCraft-cli-0.0.32-macos-aarch64.zip` does run here: `notecraft-cli --version` prints
-`notecraft-cli 0.0.32`, and its `BuildProvenance.txt` names the same commit
-`18a88f4c1ab75c9b0d49872dbacb4b92e2902d56`, so the release matches this source. Every count
-below is source-derived or measured from that release CLI, never from the GUI; the app was not
-launched. **Verify against your installed version** — the launcher may install a newer build.
-Deeper tables: `references/automation-surface.md`, `references/commands.md`,
-`references/folder-format.md`.
+Matches NoteCraft 0.0.32 (skill authored from its public source).
 
 ## Overview
 
@@ -40,11 +29,11 @@ never needs the GUI (`crates/engine/src/commands.rs`, `apps/notecraft-cli/src/ma
 `crates/mcp/`, `crates/ui-egui/src/control.rs`). This skill documents NoteCraft's own behaviour;
 do not infer OneNote menus, `.one` writing or full OneNote parity from it.
 
-## Capabilities (verified)
+## Capabilities
 
 Status labels: **implemented** means the code path exists and is wired into the window, CLI, control
 channel or MCP; **partial** means the bullet itself names what is missing; anything absent from this
-section is not implemented (see the next section). `evidence.md` tabulates the tier per claim.
+section is not implemented (see the next section).
 
 ### Automation surface (the highest-value part)
 
@@ -185,9 +174,9 @@ section is not implemented (see the next section). `evidence.md` tabulates the t
   (`Cargo.toml`, release notes, `docs/folder-format.md` §1).
 * **Docs drift**: the README's status block still says version 0.0.9, "292 tests" and
   Windows/Linux only; `docs/gaps.md` still says "nothing has been built or run on macOS or Linux"
-  while `docs/feature-parity.md` (reviewed 2026-11-23) says macOS DMG builds are verified in CI
-  and v0.0.32 ships macOS assets. Trust the tag, `Cargo.toml` and the release assets, not those
-  stale paragraphs.
+  while `docs/feature-parity.md` says macOS DMG builds are built in CI
+  and v0.0.32 ships macOS assets. Trust `Cargo.toml` and the release assets, not those stale
+  paragraphs.
 * **No full OneNote parity**: no `.one` writer, no OneNote export, no live Office objects
   ("Skip"), no add-ins/AI integrations, no live co-authoring (`docs/feature-parity.md`).
 * **Import gaps**: password-protected OneNote sections are not imported; page dates are not
@@ -227,22 +216,19 @@ section is not implemented (see the next section). `evidence.md` tabulates the t
 
 ## How to operate
 
-**Install.** The ArtCraft launcher catalog lists NoteCraft as a community app, but the catalog
-fetched on 2026-12-10 had **no stable release block**, so no launcher-pinned bundle was available
-to probe. Install from the GitHub release instead: `NoteCraft-0.0.32-macos-aarch64.dmg` (unsigned;
-right-click > Open) or build from source with Rust 1.95 or newer (the checkout pins 1.100.1)
-and edition 2024: `cargo build --release -p notecraft` (`README.md` "Quick start";
-`rust-toolchain.toml`, `Cargo.toml`). Once
-installed, launch with `open -a "NoteCraft"`; the GUI binary is
+**Install.** The ArtCraft launcher catalog lists NoteCraft as a community app, but it carries
+**no stable release block**, so install from the GitHub release instead:
+`NoteCraft-0.0.32-macos-aarch64.dmg` (unsigned; right-click > Open) or build from source with
+Rust 1.95 or newer (the checkout pins 1.100.1) and edition 2024: `cargo build --release -p
+notecraft` (`README.md` "Quick start"; `rust-toolchain.toml`, `Cargo.toml`). Once installed,
+launch with `open -a "NoteCraft"`; the GUI binary is
 `/Applications/NoteCraft.app/Contents/MacOS/notecraft`. Do not launch the GUI just to read data —
 the CLI and MCP do that without a window.
 
 **Get the CLI.** `notecraft-cli` ships as a separate release asset
 (`NoteCraft-cli-0.0.32-macos-aarch64.zip` or the x86_64 zip). Download it, verify it against
 `SHA256SUMS.txt`, unzip, then put the binary on `PATH`; `notecraft-cli --version` prints
-`notecraft-cli 0.0.32`
-(measured here; SHA-256 of the zip matched the published sum, and `BuildProvenance.txt` names
-commit `18a88f4c…`).
+`notecraft-cli 0.0.32`.
 
 **Command line — the main agent interface.**
 
@@ -332,9 +318,8 @@ tips (`docs/keyboard-shortcuts.md`).
 
 1. **Throwaway first.** Create a disposable notebooks folder (`--notebooks` or
    `NOTECRAFT_NOTEBOOKS`) and run the round trip there: `notebook.create` → `node.create` →
-   `page.save` → `page.load` → `search.query` → `notebook.check`. A live run on 2026-12-10
-   created a notebook, section and CMGFM page, saved `# Plan\n\nship it`, found it by search and
-   checked 5 nodes with 0 problems.
+   `page.save` → `page.load` → `search.query` → `notebook.check`, then reopen the page file and
+   confirm the body, the metadata and `assets/` survived.
 2. **Trust exit codes and files, not prose.** `check` exits 1 on any problem; `page.save` prints
    the new `updated` timestamp; confirm the expected `index.html`/`index.md` and `assets/` exist.
 3. **Reopen outside the app.** The whole point of the format is portability: open the page file in
@@ -347,23 +332,3 @@ tips (`docs/keyboard-shortcuts.md`).
    edits, because the folder format is still version 0.
 6. **Update only between projects.** The launcher and nightly releases move fast; re-probe
    `commands` and tools/list after an update instead of assuming the counts above.
-
-## Sources & evidence
-
-* Repo: `https://github.com/AlienTechSoftware/notecraft` — tag **v0.0.32**, commit
-  `18a88f4c1ab75c9b0d49872dbacb4b92e2902d56`, inspected 2026-12-10.
-* Key files: `README.md`, `Cargo.toml`, `docs/folder-format.md`, `docs/commands.md`,
-  `docs/control-protocol.md`, `docs/mcp.md`, `docs/portable-export.md`,
-  `docs/keyboard-shortcuts.md`, `docs/gaps.md`, `docs/feature-parity.md`;
-  `crates/engine/src/commands.rs`, `crates/mcp/src/tools.rs`, `crates/mcp/src/server.rs`,
-  `crates/ui-egui/src/control.rs`, `crates/ui-egui/src/app.rs`,
-  `apps/notecraft-cli/src/main.rs`, `apps/notecraft/src/main.rs`, `crates/store/src/`,
-  `crates/formats/src/`, `crates/model/src/tag.rs`, `crates/ui-egui/src/theme.rs`,
-  `crates/ui-egui/src/print/pdf.rs`, `crates/ui-egui/src/i18n.rs`.
-* Live readings: release CLI `notecraft-cli 0.0.32`; `commands` = 73 ids / 22 namespaces; MCP
-  `initialize` = protocol 2025-06-18, serverInfo `notecraft 0.0.32`; tools/list = 10 headless
-  tools; resources = `notecraft://tree`, `notecraft://commands`, template
-  `notecraft://page/{path}`. No GUI probe (app not installed).
-* Deliberate craft-libs citation: the i18n adapter and updater come from
-  `storytold/craft-libs` rev `92d392cff132eaf53e13afff77f38b5c11b73aa0` (`Cargo.toml`); its
-  internals are not vendored here.

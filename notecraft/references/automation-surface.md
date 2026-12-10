@@ -1,10 +1,6 @@
 # NoteCraft automation surface — CLI, MCP and control channel
 
-Companion to `SKILL.md`. Read at tag **v0.0.32**, commit
-`18a88f4c1ab75c9b0d49872dbacb4b92e2902d56`; cross-checked against the shipped release CLI
-`notecraft-cli 0.0.32`. Source files: `apps/notecraft-cli/src/main.rs`, `crates/mcp/src/`,
-`crates/ui-egui/src/control.rs`, `crates/ui-egui/src/app.rs`, `docs/mcp.md`,
-`docs/control-protocol.md`.
+Companion to `SKILL.md`: the CLI verbs, the MCP tools and the control-channel methods in detail.
 
 ## Counts at a glance
 
@@ -44,9 +40,9 @@ notecraft-cli commands | run ID key=value ... | tree | check NOTEBOOK | search T
 * `check` exits 1 on any problem and reports missing/duplicate ids, broken names, conflict copies
   and over-long paths.
 
-Measured round trip on 2026-12-10 with the release CLI: `notebook.create name=Probe`, section
-`Work`, CMGFM page `Plan`, `page.save` body `# Plan\n\nship it`, `tree`, `search ship`, and
-`check probe` → "checked 5 nodes, 0 problems".
+Example round trip: `notebook.create name=Probe`, section `Work`, CMGFM page `Plan`,
+`page.save` body `# Plan\n\nship it`, `tree`, `search ship`, and `check probe` → "checked 5 nodes,
+0 problems".
 
 ## MCP server
 

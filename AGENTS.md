@@ -1,6 +1,6 @@
 # AGENTS.md — ArtCraft Skills archive
 
-You are a coding agent. This repository holds **20 evidence-verified skills** for the ArtCraft
+You are a coding agent. This repository holds **20 agent skills** for the ArtCraft
 desktop apps: the 17 apps from the [`storytold`](https://github.com/storytold) organization — the
 thirteen pure-Rust craft apps (PhotoCraft, LightCraft, VectorCraft, FigCraft, DesignCraft,
 WordCraft, DeckCraft, GridCraft, PdfCraft, EffectCraft, FilmCraft, SoundCraft, CADCraft) plus
@@ -83,7 +83,7 @@ asset name, size, version and bundle status for your app are in that app's skill
 
 ## Unified MCP gateway (ArtCraft Launcher 0.20+)
 
-ArtCraft Launcher (verified at v0.20.9) ships a unified stdio MCP gateway binary, `craft-ai-mcp`
+The ArtCraft Launcher ships a unified stdio MCP gateway binary, `craft-ai-mcp`
 (`craft-ai-mcp --stdio`), beside the launcher executable. When the `AI-MCP` feature flag is enabled
 (`ArtCraft/flags.toml` or `CRAFT_FLAGS`) and **Settings → AI agents** (*Let AI agents use Craft
 apps*) is switched on, the launcher copies the gateway into `ArtCraft/mcp/bin`, writes
@@ -157,8 +157,7 @@ healthy — delete `%APPDATA%\<App>\logs\graphics-start.json` so the next start 
 again. Not every app writes that file.
 
 Then connect a TCP socket to `127.0.0.1:<port>` and send one JSON request per line.
-Authentication differs per app — check the app's SKILL.md before connecting (verified against
-the 28 November – 10 December 2026 releases; unchanged apps carry forward from 12–28 November):
+Authentication differs per app — check the app's SKILL.md before connecting:
 
 - **PhotoCraft**: pass `--control-token <64-hex>` (or `--control-token-file <path>`) at
   launch, else `PHOTOCRAFT_CONTROL_TOKEN` / `PHOTOCRAFT_CONTROL_TOKEN_FILE`. The auth protocol is

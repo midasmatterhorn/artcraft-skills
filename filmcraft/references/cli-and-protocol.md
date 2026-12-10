@@ -1,12 +1,10 @@
 # FilmCraft CLI, control channel and MCP — reference
 
-Transcribed from the **v0.21.1** source, commit `b2853f13f27f3bafdaf96666f9c5f121bf98f7df` (inspected
-2026-12-10). Every flag, tool and method below exists in the code; where a value comes from a doc rather
-than code, the path is given. The v0.21.0 wave adds **29 `script.*` commands** and the `timeline.slipPreview`
-query, moves the control wire format to craft-libs' `craft-control-protocol`, reports a build's control
-listener state in `ui.inspect`, adds export `encoder` / `warnings`, and refuses the desktop Launcher's
-`--launch-profile` / `--profile-root` in the CLI. The v0.21.1 patch (#5568) touches none of this surface:
-no CLI option, control method, auth rule or MCP tool was added or removed.
+Every flag, tool and method below exists in the code; where a value comes from a doc rather than code,
+the path is given. The engine includes **29 `script.*` commands** and the `timeline.slipPreview` query; the
+control wire format is craft-libs' `craft-control-protocol`; `ui.inspect` reports a build's control
+listener state; export results carry `encoder` / `warnings`; and the CLI refuses the desktop Launcher's
+`--launch-profile` / `--profile-root`.
 
 ## 1. `filmcraft-cli`
 
@@ -14,7 +12,7 @@ Source of truth for the flags: the `HELP` const in `apps/filmcraft-cli/src/main.
 Parser: `apps/filmcraft-cli/src/args.rs` (options may appear anywhere; `--` ends options;
 `-V` in the subcommand position is a version query). `filmcraft-cli --version` prints `filmcraft-cli 0.21.1`.
 
-Count unchanged at **12 functional subcommands**, i.e. **13 subcommand words** counting `help` (`-h`;
+**12 functional subcommands**, i.e. **13 subcommand words** counting `help` (`-h`;
 `--version` in the subcommand position and the `version` word also work):
 
 ```
@@ -51,12 +49,11 @@ OPTIONS
   --compact                one-line JSON output
 ```
 
-`filmcraft-cli commands --json` on the v0.21.1 release binary lists **748 unique command ids** (the
-v0.21.0 binary lists the identical set). Quote that runtime number, not a source-scan approximation:
+`filmcraft-cli commands --json` lists **748 unique command ids**. Quote that runtime number, not a source-scan approximation:
 a plain `cmd!`/`query!`/`spec` scan sees 573 because it misses per-module helper functions (named
 `query`, `q`, `cmd`, …) and id macros such as `label_cmd!`.
 
-Notes (all verified in code):
+Notes (from the code):
 
 - **The desktop Launcher's private flags are refused before parsing**: `--launch-profile` and
   `--profile-root` (bare or `=value`) print "belongs to the FilmCraft desktop app's Launcher profile;
@@ -126,7 +123,7 @@ read/write timeout per connection (expiry closes silently, so pooled clients mus
 for a UI reply (`MAX_LINE`/`MAX_CONNECTIONS`/`CONNECTION_TIMEOUT` in `apps/filmcraft/src/control_server.rs`;
 `recv_timeout` of 60 s in the handler).
 
-**24 methods** (handler ids in `crates/ui-egui/src/control.rs`; unchanged at v0.21.1 — set diff empty against v0.21.0):
+**24 methods** (handler ids in `crates/ui-egui/src/control.rs`):
 
 | Method | Params | Notes |
 |---|---|---|
@@ -172,7 +169,7 @@ Rules of thumb (`docs/control-protocol.md`):
 (the launcher installs the app, not the CLI)` in `SKILL.md`), or at `target/release/filmcraft-cli` from a
 source build.
 
-Tools — **17, unchanged at v0.21.1** (`crates/automation/src/server.rs`, `#[tool_router]` impl; names are
+Tools — **17** (`crates/automation/src/server.rs`, `#[tool_router]` impl; names are
 the handler names):
 
 | Tool | Mode | Purpose |
@@ -196,7 +193,7 @@ the handler names):
 | `ui_control` | bridge | call any control-channel method directly (`ui.set`, `ui.scroll`, `ui.timeline.locate`, …) |
 
 Resources: `filmcraft://document`, `filmcraft://commands` (both `application/json`; MCP 2026-07-28 clients
-also get `ttlMs`/`cacheScope` on list/read results). The v0.21.1 release binary's
+also get `ttlMs`/`cacheScope` on list/read results). The release binary's
 `initialize` → `tools/list` → `resources/list` handshake returns exactly these **17 tools and 2
 resources**.
 
@@ -233,11 +230,11 @@ relinkOthers?, alignTimecode?, match?}`), `media.autoRelink`, `media.search`, `m
 `media.linkMedia`, `media.refreshChanged`, `media.createProxies`/`attachProxies`/`toggleProxies`,
 `project.ingestSettings`, `project.notes`/`project.setNotes`.
 
-v0.21.1 adds no command for its relocation fix: `prefs.set {"key":"media.findMedia","value":"relativeFirst"|"savedLocationFirst"}`
+The relocation fix adds no command: `prefs.set {"key":"media.findMedia","value":"relativeFirst"|"savedLocationFirst"}`
 chooses which saved path a project tries first on open (default `relativeFirst`; the other is the file's
 recorded absolute location, `project.saved_media_paths`). `docs/project-files.md` § Stored paths.
 
-Script (new at v0.21.0, `crates/engine/src/script_commands.rs`): `script.create`, `script.importText`,
+Script (`crates/engine/src/script_commands.rs`): `script.create`, `script.importText`,
 `script.inspect`, `script.editLine`, `script.splitLine`, `script.mergeWithPrevious`, `script.insertLine`,
 `script.deleteLine`, `script.pasteText`, `script.pasteSection`, `script.copySection`, `script.setLabel`,
 `script.addSlate`, `script.deleteSlate`, `script.shiftSlate`, `script.moveThumbnail`, `script.addTake`,

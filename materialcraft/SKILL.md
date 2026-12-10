@@ -13,44 +13,15 @@ description: >-
   color/normal/roughness maps". Read this first.
 ---
 
-**Audit basis.** Re-pinned 2026-12-10 against tag **v0.5.0**, commit
-**`c913d46dd0d04061be13b885212dc366e6a89123`** — `git rev-parse HEAD` in the pinned checkout
-confirms. The installed bundle matches (`MaterialCraft 0.5.0 (c913d46 2026-12-07)`, bundle `0.5.0`,
-id `ai.storyteller.materialcraft`) and **now ships the CLI too**:
-`/Applications/MaterialCraft.app/Contents/MacOS/materialcraft-cli` prints
-`materialcraft-cli 0.5.0 (c913d46 2026-12-07)`. Every count was re-measured from this tree and
-cross-checked against that bundled CLI; docs are cited only where code agrees, and drift is named.
-
-**Delta v0.4.1 → v0.5.0** (`git diff --shortstat v0.4.1 HEAD`: 1 390 files, +106 237/−18 037; the
-compare API reports 1 113 commits but caps its file list at 300). (1) **The agent surface changed**:
-the CLI ships in the bundle, plain `materialcraft-cli mcp` drives the *open window* with no
-port/token to configure (`agent-connection.json`), files are confined to per-user agent folders, a
-new `agent_folders` tool names them, and `--bridge` is deprecated. (2) **`.mcmat` is a procedural v3
-archive** — `material.json` `{"version":3}`, DEFLATE `source.sbs`, `resources/`, **no cooked maps** —
-published by the new `publish` subcommand or `material.export`; MaterialX OpenPBR baking
-(`--profile materialx` → `material.mtlx` + textures) landed and the Export window's MaterialX/MCMAT
-tabs are real. (3) **The library exploded**: 549 SBS packages, 954 function definitions, 1 025
-processing graphs, 869 addable entries; bundled PBR materials cook. (4) **The 3D view grew** from 7
-to 13 scenes, two point lights plus ambient, nine shaders, shadows, AO, transparency/alpha view,
-viewpoints and saved state — still CPU. (5) **Registry 119 → 137 ids over 43 modules**, the UI moved
-onto the shared Craft framework (wire selection/swapping, Levels histogram editor, 4K previews), and
-parsing, caching and control-channel security were hardened. Prior history: v0.2.0 → v0.4.1 was the
-container/registry/library release (434 files, +28 465/−3 661; `.mcraft` returned, 86 → 119 ids,
-171 functions).
-
-**Verify against your installed version** — the ArtCraft Launcher auto-updates, so a newer build
-may differ. `materialcraft-cli commands`, `nodes`, `library.tree`, `library.functions` and
-`--help` are the live contract; if the CLI is absent, `crates/engine/src/commands.rs` is the source
-of truth. Full id lists: `references/commands.md`; library, formats and usages:
-`references/library.md`.
+Matches MaterialCraft 0.5.0.
 
 # MaterialCraft
 
 ## Overview
 
 MaterialCraft is an open-source (MIT OR Apache-2.0), pure-Rust **node-based material designer** for
-procedural, tileable PBR materials — the ArtCraft suite's material-authoring app, a clean-room answer
-to the professional node-graph material workflow. It is SBS-first: the document is SBS XML (`.sbs`)
+procedural, tileable PBR materials — the ArtCraft suite's material-authoring app, modelled on the
+professional node-graph material workflow. It is SBS-first: the document is SBS XML (`.sbs`)
 or a self-contained MaterialCraft Project (`.mcraft`), and Rust implements only native primitives,
 while SBS library graphs — 549 packages including 954 reusable functions — load from the library
 folder. It is in active development: `ROADMAP.md` records 494 exact cases out of 546 measured roots
@@ -65,7 +36,7 @@ JSON-lines server and the MCP server all run commands through that one registry.
 content-addressed and cached, only nodes downstream of an edit re-cook, and a superseded background
 cook is cancelled.
 
-## Capabilities (verified)
+## Capabilities
 
 ### One command registry, several ways in
 
@@ -78,7 +49,7 @@ cook is cancelled.
   `references/commands.md`; `materialcraft-cli commands --filter <text>` prints params, menu paths,
   shortcuts and enabled state.
 - **CLI `materialcraft-cli` — 12 subcommands** (`apps/materialcraft-cli/src/main.rs` `SUBCOMMANDS`):
-  `info`, `publish` (**new**), `commands [--filter]`, `nodes [--filter] [--category]`, `run <input>
+  `info`, `publish`, `commands [--filter]`, `nodes [--filter] [--category]`, `run <input>
   <command-id> [params] [-o out]`, `batch <script.json>`, `new <template> <out> [--size --name]`,
   `cook [--graph --graph-path --set --size --input --preset --full]`, `export <input> <dir> [--graph
   --graph-path --set --format --depth --size --pattern --profile --input --preset --out
@@ -352,10 +323,9 @@ Do not assign these at v0.5.0:
 
 ### Getting the CLI (the launcher now ships it inside the app)
 
-The launcher installs `MaterialCraft.app`, and since v0.5.0 that bundle **also contains**
-`materialcraft-cli` at `Contents/MacOS/materialcraft-cli` — verified; it is signed with identifier
-`ai.storyteller.materialcraft-cli` and prints `materialcraft-cli 0.5.0 (c913d46 2026-12-07)`. It is
-still not on `PATH`. Find it in this order:
+The launcher installs `MaterialCraft.app`, and that bundle **also contains**
+`materialcraft-cli` at `Contents/MacOS/materialcraft-cli`, so a launcher install needs no separate
+download. It is still not on `PATH`. Find it in this order:
 
 1. **On `PATH`** — `command -v materialcraft-cli`. If it answers, `--version` must report 0.5.0; a
    different version means the CLI and the app have drifted.
@@ -368,9 +338,8 @@ install -m 0755 "$BUNDLE" "$HOME/.local/bin/materialcraft-cli"
 "$HOME/.local/bin/materialcraft-cli" --version
 ```
 
-3. **From the release** (if the bundle copy is missing) — the v0.5.0 asset is
-   `materialcraft-cli-0.5.0-macos-universal.zip` (58 554 220 bytes, SHA-256
-   `8eb943f46ea2b32de7a54a8579f54fce3b4257cb09fc3c99fb34d786a9b75d0c`):
+3. **From the release** (if the bundle copy is missing) — the asset for the pinned version is
+   `materialcraft-cli-0.5.0-macos-universal.zip`:
 
 ```sh
 APP_VER=0.5.0
@@ -388,8 +357,8 @@ install -m 0755 "materialcraft-cli-$APP_VER-macos-universal/materialcraft-cli" "
 
 `~/.local/bin` must be on `PATH`: `export PATH="$HOME/.local/bin:$PATH"`. Never `sudo` into
 `/usr/local`, never unzip into `/Applications`, and never replace an existing `materialcraft-cli` of
-a different version without telling the user. macOS is what this recipe verifies; on Linux/Windows
-the CLI ships inside the app package (not verified in this round).
+a different version without telling the user. macOS is the tested path; on Linux/Windows
+the CLI ships inside the app package.
 
 ## Working with an AI agent
 
@@ -442,41 +411,6 @@ the CLI ships inside the app package (not verified in this round).
   of silently repairing; treat a warning list as part of the result.
 - **Alpha discipline**: back up `.sbs`/`.mcraft` files per session, keep the undo limit in mind
   (default 200 steps), and update the app only between projects.
-- **Version the evidence**: record the app version (`MaterialCraft --version` prints
+- **Record the versions you use**: the app version (`MaterialCraft --version` prints
   `MaterialCraft <version> (<sha> <date>)`), the CLI version, and the `.mcmat`/SBS versions you
   shipped.
-
-## Sources & evidence
-
-- Repo: `https://github.com/storytold/materialcraft` (MIT OR Apache-2.0), tag **v0.5.0**, commit
-  **`c913d46dd0d04061be13b885212dc366e6a89123`**, inspected **2026-12-10**. Previous audit: v0.4.1
-  (`65f7bfd3e5f40d695d03162285879f0f8079ff6c`, 2026-11-12).
-- Files read: `README.md`, `ROADMAP.md`, `AGENTS.md`, `Cargo.toml`, the `docs/` pages named above,
-  `apps/materialcraft/src/main.rs`, `apps/materialcraft/src/control_server.rs`,
-  `apps/materialcraft-cli/src/main.rs`, `crates/engine/src/commands.rs` and its 43 registry modules,
-  `crates/formats/src/{lib,project,image,mesh}.rs`, `crates/formats/src/sbs/`,
-  `crates/formats/src/material/archive.rs`, `crates/nodes/src/{atomic,function,pattern}/catalog.rs`,
-  `crates/core/src/component_usage.rs`, `crates/geom/src/view/{view3d,shader}.rs`,
-  `crates/render/src/preview.rs`, `crates/automation/src/{rpc,security,workspace,agents}.rs`,
-  `crates/automation/src/server/material_craft_mcp.rs`, `crates/ui-egui/src/control.rs`,
-  `crates/ui-egui/src/export/`, `crates/ui-egui/src/preference/shortcuts_page.rs`, plus the engine
-  files named per claim above.
-- Counts: 137 command ids over 43 modules, 12 CLI subcommands (`SUBCOMMANDS`), 21 MCP tools
-  (`#[tool]` functions), 12 JSON-lines methods (`METHODS`), 10 app control methods (`handle_inner`),
-  29 catalog entries (`atomic::defs()` + live split), 85 function operations (`FUNCTIONS`), 4 pattern
-  kinds, 549 SBS packages / 954 function definitions / 1 025 processing graphs / 869 library entries
-  (`assets/sbs` parse + live `library.tree`), 171 functions / 2 334 nodes in `functions.sbs`,
-  3 templates, 13 scenes, 4 environments, 9 shaders, 47 named component usages + `any`, 7 export
-  formats, 17 image extensions, 2 locales. Full tables: `references/commands.md`,
-  `references/library.md`.
-- Installed bundle: `/Applications/MaterialCraft.app` — `CFBundleShortVersionString 0.5.0`,
-  `CFBundleVersion 0.5.0`, `CFBundleIdentifier ai.storyteller.materialcraft`; the GUI binary prints
-  `MaterialCraft 0.5.0 (c913d46 2026-12-07)` and the bundled CLI prints `materialcraft-cli 0.5.0
-  (c913d46 2026-12-07)`; Developer ID-signed, notarized and stapled (`codesign`/`spctl`
-  read-only). Only `--version`/`--help` and headless CLI commands were run; the GUI was never
-  launched.
-- Smoke-tested headless (2026-12-10, throwaway files): `new atomics` → `cook` → `export` (PNG) →
-  `render`; `run file.save` to a `.mcraft` ZIP (`package.sbs` + `resources/`); `publish` to a
-  `.mcmat` (`material.json` `{"version":3}`, `source.sbs`, no maps) → `info` → `cook` → `export
-  --profile materialx` (`material.mtlx` + EXR); a bundled `materials/pbr/bricks_001.sbs` cook at
-  128 px returned baseColor/normal/roughness/metallic/AO. Results are in `evidence.md`.

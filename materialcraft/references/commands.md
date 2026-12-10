@@ -1,11 +1,10 @@
 # MaterialCraft — engine command index (v0.5.0)
 
-Measured at tag `v0.5.0` (`c913d46dd0d04061be13b885212dc366e6a89123`) from the `cmd!` literals in the
-43 modules aggregated by `crates/engine/src/commands.rs::command_specs()`, and cross-checked against the
-installed app's bundled `materialcraft-cli commands`: **137 unique ids**. Labels are the registry's own.
-Params docs, menu paths, shortcuts and live `enabled` state come from `materialcraft-cli commands`
-(or MCP `command_list`); run them there before scripting an id. Menu-less ids are still runnable
-through `command.run`, the CLI `run` subcommand and MCP.
+**137 unique ids**, from the `cmd!` literals in the 43 modules aggregated by
+`crates/engine/src/commands.rs::command_specs()`. Labels are the registry's own. Params docs, menu
+paths, shortcuts and live `enabled` state come from `materialcraft-cli commands` (or MCP
+`command_list`); run them there before scripting an id. Menu-less ids are still runnable through
+`command.run`, the CLI `run` subcommand and MCP.
 
 ## `edit.*` (13)
 

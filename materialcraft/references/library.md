@@ -1,8 +1,6 @@
 # MaterialCraft — library, formats and presets index (v0.5.0)
 
-Measured at tag `v0.5.0` (`c913d46dd0d04061be13b885212dc366e6a89123`). Counts are parsed from the
-code paths named in each heading and cross-checked with the installed bundled `materialcraft-cli`;
-`evidence.md` records the method.
+Counts come from the code paths named in each heading and match the bundled `materialcraft-cli`.
 
 ## Main-graph catalog — 29 entries
 
@@ -45,7 +43,7 @@ through `library.tree`.
 
 The repo's `ROADMAP.md` and `docs/node-catalog-parity.md` count 25 primitives + 4 items by
 treating Dot/reroute as a primitive; the registry and the live CLI put Dot under `Graph items`
-(24 + 5). `motion_blur` has been absent since v0.4.1.
+(24 + 5). `motion_blur` is not in the catalog.
 
 ## Function operations — 85
 
@@ -111,8 +109,8 @@ The library folder (`assets/sbs`, or `MATERIALCRAFT_SBS_DIR`) is loaded once per
 
 Graphs marked `hideInLibrary`, and uncategorized functions beside material graphs, stay out of the
 tree (helpers). `library.tree {canvas?}` filters by canvas; `library.add {entry}` inserts a native
-node, graph item or SBS graph instance. Bundled PBR materials cook: `bricks_001.sbs` returned
-baseColor/normal/roughness/metallic/AO at 128 px in the smoke test recorded in `evidence.md`.
+node, graph item or SBS graph instance. Bundled PBR materials cook: `bricks_001.sbs` produces
+baseColor/normal/roughness/metallic/AO maps.
 Library aliases are read-only save destinations; an edited library is saved to a local path.
 
 ## Formats

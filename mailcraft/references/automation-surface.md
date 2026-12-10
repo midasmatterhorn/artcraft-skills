@@ -1,11 +1,8 @@
 # MailCraft v0.17.0 — automation surface in detail
 
-Measured from `crates/mcp/src/tools.rs`, `crates/ui-egui/src/control.rs`, `crates/ui-egui/src/lib.rs`
-(`UI_COMMANDS`), `crates/engine/src/agent.rs` and `apps/mailcraft-cli/src/main.rs` at tag
-**`v0.17.0`**, commit `f9c9743b404ebac056d6f3ee79d1efcdcffe3d32`, on 2026-12-10. The engine count,
-the agent classes and the shortcut-bearing set were confirmed live from the shipped
-`mailcraft-cli 0.17.0` (`commands --json`); everything else is source-derived because the GUI is not
-installed on the authoring machine.
+The tables below follow the command registry, the MCP tool definitions, the control dispatch and the
+CLI verb list. `mailcraft-cli commands --json` on your build is the live contract for ids, params,
+shortcuts and agent classes.
 
 ## MCP server
 
@@ -48,7 +45,7 @@ nothing of what it opens to.
 | `list_contacts` | `query?`, `account?` | yes | People of every account, or one, filtered by name/company/address. No folder argument. |
 | `list_tasks` | `filter?`, `account?` | yes | To-dos: `active`, `today`, `overdue`, `completed`, `all`. |
 | `status` | — | yes | Whether the mailbox is open; while it opens, every other tool answers "the mailbox is still opening". |
-| `parity` | — | yes | Command coverage of the feature catalogue (267/323 in scope at this tag). |
+| `parity` | — | yes | Command coverage of the feature catalogue (267/323 in scope). |
 | `screenshot` | — | yes | The whole window as PNG, **returned as base64 `data`**, nothing written (desktop only). Refused while an opened Encrypted message is on screen. |
 | `click` | `x`/`y` or `kind`+`id`, `count?`, `shift?`, `cmd?` | no | Real pointer input; `kind` is `message\|folder\|event\|contact\|task` from `ui_inspect`. Needs `--allow input`. |
 | `key` | `key`, `shift?`, `alt?`, `cmd?` | no | A key press (desktop only). Needs `--allow input`. |
@@ -192,7 +189,7 @@ outcomes: `safe`, `owner` (a class the owner grants), `never`. The arrays hold 3
 14 `delete`, 40 `accounts`, 4 `mailbox`, 53 `settings` and 88 `never` names (some are window ids);
 live `commands --json` folds them into **291 safe / 83 owner / 58 never** engine commands.
 
-Classes of the ids added at this tag:
+Classes of the ids in *Engine commands in detail*:
 
 - `safe`: `file.print`, `file.saveAsPdf`, `mail.details`, `mail.savePicture`, `compose.deliveryReceipt`,
   `compose.sign`, `compose.encrypt`, `compose.removeRecipients`, `compose.picture.replace`,
@@ -219,7 +216,7 @@ Runtime rules that override the list:
   `mail.snooze`, `mail.unsnooze`, `mail.setGmailCategory`, the replies and `ui.unsubscribeMany`):
   for an agent they must name `id`/`ids`, never the window's selection.
 
-## Engine commands added at this tag (33)
+## Engine commands in detail (33)
 
 Signing and encryption (`crates/engine/src/cmd/{signing,encrypting}.rs`):
 
