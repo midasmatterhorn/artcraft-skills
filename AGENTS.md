@@ -1,19 +1,20 @@
 # AGENTS.md — ArtCraft Skills archive
 
-You are a coding agent. This repository holds **19 evidence-verified skills** for the ArtCraft
+You are a coding agent. This repository holds **20 evidence-verified skills** for the ArtCraft
 desktop apps: the 17 apps from the [`storytold`](https://github.com/storytold) organization — the
 thirteen pure-Rust craft apps (PhotoCraft, LightCraft, VectorCraft, FigCraft, DesignCraft,
 WordCraft, DeckCraft, GridCraft, PdfCraft, EffectCraft, FilmCraft, SoundCraft, CADCraft) plus
 AniCraft's 2D vector animation studio, Craft Anything's "see how software works, rebuild it"
 workbench, TextureCraft's 3D texture painting and MaterialCraft's node-based procedural
-materials — and two outside it: Tangency Labs' SolidCraft parametric CAD and UCS Care Group's
-MailCraft mail, calendar and contacts app (a *community* app in the ArtCraft Launcher catalog).
+materials — and three outside it: Tangency Labs' SolidCraft parametric CAD, UCS Care Group's
+MailCraft mail, calendar and contacts app, and AlienTech's NoteCraft notes, notebooks and canvas
+pages app. MailCraft and NoteCraft are *community* apps in the ArtCraft Launcher catalog.
 If the user asks you to install, update, or verify these skills, do it for the agent **you** are
 running as.
 
 ## Install (pick your target)
 
-From the release zip — the 19 skill folders and this file sit at the zip root. Point `ZIP` at the
+From the release zip — the 20 skill folders and this file sit at the zip root. Point `ZIP` at the
 archive you downloaded, or at the newest one in the full archive folder's `releases/` directory:
 
 ```sh
@@ -52,10 +53,10 @@ bash install.sh              # default → ~/.agents/skills/  (add --claude, --o
 
 ## Verify
 
-All 19 skill directories must exist under the chosen target — `anicraft`,
+All 20 skill directories must exist under the chosen target — `anicraft`,
 `cadcraft`, `craft-anything`, `deckcraft`, `designcraft`, `effectcraft`,
 `figcraft`, `filmcraft`, `gridcraft`, `lightcraft`, `mailcraft`,
-`materialcraft`, `pdfcraft`, `photocraft`, `solidcraft`, `soundcraft`,
+`materialcraft`, `notecraft`, `pdfcraft`, `photocraft`, `solidcraft`, `soundcraft`,
 `texturecraft`, `vectorcraft`, `wordcraft` — each containing `SKILL.md` and
 `agents/openai.yaml`. Print the target directory you used, then tell the user to restart their agent
 session so the skills are discovered.
@@ -63,9 +64,10 @@ session so the skills are discovered.
 ## The CLI is a separate download
 
 The ArtCraft Launcher installs `<App>.app` only — never `<app>-cli` on your `PATH`. Every app publishes
-its headless CLI as a separate GitHub release asset, `<app>-cli-<ver>-macos-universal.zip`. Only
-`photocraft`, `designcraft`, `anicraft`, `craft-anything` and `solidcraft` also put a copy inside the
-bundle at `/Applications/<App>.app/Contents/MacOS/`; the other 14 do not, so *command not found* means
+its headless CLI as a separate GitHub release asset, `<app>-cli-<ver>-macos-universal.zip`. Ten apps also
+put a copy inside the bundle at `/Applications/<App>.app/Contents/MacOS/` — `photocraft`,
+`designcraft`, `figcraft`, `vectorcraft`, `wordcraft`, `anicraft`, `craft-anything`, `solidcraft`,
+`texturecraft` and `materialcraft`; the other 10 do not, so *command not found* means
 "not installed yet". Download the zip, verify it against `SHA256SUMS.txt`, `install -m 0755` it into
 `~/.local/bin` and put that directory on `PATH` — never `sudo`, never unzip into `/Applications`:
 
@@ -81,7 +83,7 @@ asset name, size, version and bundle status for your app are in that app's skill
 
 ## Unified MCP gateway (ArtCraft Launcher 0.20+)
 
-ArtCraft Launcher (verified at v0.20.7) ships a unified stdio MCP gateway binary, `craft-ai-mcp`
+ArtCraft Launcher (verified at v0.20.9) ships a unified stdio MCP gateway binary, `craft-ai-mcp`
 (`craft-ai-mcp --stdio`), beside the launcher executable. When the `AI-MCP` feature flag is enabled
 (`ArtCraft/flags.toml` or `CRAFT_FLAGS`) and **Settings → AI agents** (*Let AI agents use Craft
 apps*) is switched on, the launcher copies the gateway into `ArtCraft/mcp/bin`, writes
@@ -90,7 +92,17 @@ executable (invoked as `<cli> mcp`), and can register one `ArtCraft` MCP server 
 Desktop, Claude Code, Cursor and LM Studio (restarting Claude Desktop on macOS/Windows without
 starting a script host). Apps without a `-cli` binary beside their app executable are omitted from
 `apps.json`, so installing an app's separate CLI (above) is still required for headless CLI/MCP use
-on the 14 apps that do not bundle it.
+on the 10 apps that do not bundle it.
+
+With the same switch on, a plain `<cli> mcp` (no `--control`, port or token) drives the **open
+window** through the suite's agents channel: the window publishes `agent-connection.json` in its
+settings folder beside an owner-only `agent-control.token`, the CLI re-reads it per call, and the
+client signs in with a nonce/HMAC `auth.challenge` handshake so the token never crosses the wire.
+Agent requests through that link are confined to the per-user agent folders
+(`Documents/ArtCraft/Agents/<App>` by default). `--headless` forces the windowless session, which
+still requires both `--automation-read-root` and `--automation-write-root`; `--when-closed
+launch|headless|error` decides what happens when no window is open, and the old `--connect` /
+`--attach` / `--bridge` routes are deprecated.
 
 ## Windows: driving the GUI apps live
 
@@ -146,22 +158,38 @@ again. Not every app writes that file.
 
 Then connect a TCP socket to `127.0.0.1:<port>` and send one JSON request per line.
 Authentication differs per app — check the app's SKILL.md before connecting (verified against
-the 28 November – 2 December 2026 releases; unchanged apps carry forward from 12–28 November):
+the 28 November – 10 December 2026 releases; unchanged apps carry forward from 12–28 November):
 
 - **PhotoCraft**: pass `--control-token <64-hex>` (or `--control-token-file <path>`) at
-  launch, else `PHOTOCRAFT_CONTROL_TOKEN` / `PHOTOCRAFT_CONTROL_TOKEN_FILE`.
-- **VectorCraft**: authentication is required. Pass `--control-token <64-hex>` (or
-  `--control-token-file <path>`) at launch, else `VECTORCRAFT_CONTROL_TOKEN` /
-  `VECTORCRAFT_CONTROL_TOKEN_FILE`, else the app generates one and prints it to stderr; every
-  connection must send `auth` (or the `auth.challenge` handshake) before any other method.
-- **FigCraft**: each launch writes a random token to an owner-only file
-  (`<settings>/control/<port>.token`, override with `FIGCRAFT_CONTROL_DIR`, or
-  `<settings>/agent-control.token` when opened via the launcher's agents switch), else
-  `FIGCRAFT_CONTROL_TOKEN` (at least 32 characters); the connection's first request must carry
-  `"token"` within 5 s.
+  launch, else `PHOTOCRAFT_CONTROL_TOKEN` / `PHOTOCRAFT_CONTROL_TOKEN_FILE`. The auth protocol is
+  unchanged (challenge handshake or legacy `auth {token}`, token never sent, loopback only, 1 MiB
+  requests, 16 connections), and with the launcher's agents switch on the window serves the channel
+  itself without `--control` — 32 methods now (adds `ui.capsLock`, `ui.notice.post`, `ui.release`,
+  `ui.wheel`).
+- **VectorCraft**: authentication is required on the explicit `--control` channel. Pass
+  `--control-token <64-hex>` (or `--control-token-file <path>`) at launch, else
+  `VECTORCRAFT_CONTROL_TOKEN` / `VECTORCRAFT_CONTROL_TOKEN_FILE`, else the app generates one and
+  prints it to stderr; every connection must send `auth` (or the `auth.challenge` handshake) before
+  any other method. Plain `vectorcraft-cli mcp` needs no port or token: with the launcher's agents
+  switch on it discovers the open window through `agent-connection.json`, signs in with the
+  challenge handshake and is confined to the agent folders; `--connect` still works but is
+  deprecated.
+- **FigCraft**: a `--control` window writes a per-launch token to an owner-only file
+  (`<settings>/control/<port>.token`, override with `FIGCRAFT_CONTROL_DIR`); the connection's first
+  request must carry `"token"` (or the `auth.challenge` proof) and `FIGCRAFT_CONTROL_TOKEN` (at least
+  32 characters) is the fallback. The launcher's agents switch is a **separate** channel: a
+  persistent owner-only `<settings>/agent-control.token` published with its port in
+  `agent-connection.json`, challenge handshake, 1 MiB/8 MiB caps, agent-folder confinement, and a
+  19th control method `agent.folders`. A `--control` window has no agents channel; `figcraft-cli mcp
+  --attach PORT` is deprecated.
 - **WordCraft**: the app writes a control key file for the port (`control-key.local-<port>`,
   mode 0600, deleted on exit) in its settings folder; the MCP bridge reads it, or
-  `WORDCRAFT_CONTROL_KEY`.
+  `WORDCRAFT_CONTROL_KEY`. The channel has **29 methods** (adds `ui.quit`) and accepts one `auth` per
+  connection or the challenge handshake. With the launcher's agents switch on, the window serves an
+  agent link without `--control` (token in `<settings>/agent-control.token`, discovery in
+  `agent-connection.json`, agent-folder confinement), and plain `wordcraft-cli mcp` drives that open
+  window; `--headless` needs both automation roots, `--when-closed` is new, and `--connect` is
+  deprecated and ignored.
 - **PdfCraft**: launch with `--control <PORT>` (or `PDFCRAFT_CONTROL_PORT`) plus
   `--control-token <64-hex>` or `--control-token-file <path>` (or `PDFCRAFT_CONTROL_TOKEN` /
   `PDFCRAFT_CONTROL_TOKEN_FILE`); every connection presents the token first. (Before v0.23.2 it
@@ -178,25 +206,54 @@ the 28 November – 2 December 2026 releases; unchanged apps carry forward from 
   token file whose path the app prints to stderr (`gridcraft-cli` reads it automatically); a
   connection that does not authenticate, or later sends a bad line, is closed.
 - **TextureCraft**: every connection's first request must authenticate —
-  `{"id":0,"method":"auth","params":{"token":"…"}}` with `TEXTURECRAFT_CONTROL_TOKEN` (16
-  characters or more) or the fresh random token the app writes to
-  `texturecraft-control-<port>.token` in the temp directory and prints to stderr; anything
-  else as the first request is refused.
-- **MaterialCraft**: same handshake as TextureCraft — `MATERIALCRAFT_CONTROL_TOKEN` or the token
-  file the app writes/prints for that port.
+  `{"id":0,"method":"auth","params":{"token":"…"}}` with `TEXTURECRAFT_CONTROL_TOKEN` or the fresh
+  random token the app writes to the owner-only `texturecraft-control-<port>.token` in the temp
+  directory and prints to stderr (10 s deadline, 16 connections, 600 s idle); anything else as the
+  first request is refused. The channel has 16 documented methods plus the agent-scope
+  `agent.folders` (`ui.reset` is new). Plain `texturecraft-cli mcp` discovers the open window and
+  signs in with the challenge handshake, confined to the agent folders; `--headless` needs both
+  automation roots, `--when-closed` is new, and `--bridge` is deprecated.
+- **MaterialCraft**: the desktop control channel is the framework transport — a 64-hex
+  `MATERIALCRAFT_CONTROL_TOKEN` or the token file the app writes/prints for that port, with the
+  `auth.challenge` → `auth` proof handshake, 1 MiB request lines, 16 connections, 30 s idle and a
+  60 s reply timeout. The bundle ships `materialcraft-cli`, and plain `materialcraft-cli mcp` drives
+  the open window through `agent-connection.json` with no port/token in the client config, confined
+  to the agent folders (`agent_folders` tool, `agent.folders` method); `--bridge` is deprecated.
 - **SolidCraft**: `SOLIDCRAFT_CONTROL_TOKEN` or the app's token file for that port (the token
-  is scoped to the port the app opened).
+  is scoped to the port the app opened; 32 random bytes, 64 hex, `SOLIDCRAFT_CONTROL_DIR`, loopback
+  only, 16 connections, 16 MiB lines, still **off on a new install**, port 27878). The method set is
+  now **106**: `ui.describe` (settled UI tree, stable node ids, host capabilities) and `ui.intent`
+  (post a node activation or a batch to the desktop intent queue) were added, and
+  `control/current.port` is written atomically with 0600/0700 permissions. `solidcraft-cli mcp`
+  lists **9 core tools** by default (`screenshot` joined), 35 with `--all-tools`, and `--step-mode`
+  adds a `delta` to `execute`/`call_command`/`batch`.
 - **MailCraft** (community app): a control *key* file, `<settings>/control-key.local-<port>` —
   named after the control port in every packaging, Flatpak included (#1199) — in the app's
   settings folder (macOS `~/Library/Application Support/MailCraft`, Windows `%APPDATA%\MailCraft`,
   otherwise `$XDG_CONFIG_HOME/mailcraft` or `~/.config/mailcraft`), mode 0600 on Unix, a stale file
   replaced per start and the file removed when the window closes — or `MAILCRAFT_CONTROL_KEY`; the
-  MCP bridge proves the key to the app before the app answers.
+  MCP bridge proves the key to the app before the app answers (HMAC-SHA256 challenge, 1 MiB lines,
+  30 s timeout — unchanged at v0.17.0). The channel refuses any request that would turn Encrypt off
+  ("Encrypt is turned off only by you"), never returns the contents of an Encrypted message to an
+  agent, and refuses an agent's screenshot while one is on screen; `mailcraft-cli mcp --file` takes
+  the mailbox lock, so several agents must share one window through `--control` + `mcp --connect`.
+- **NoteCraft** (community app): a loopback JSON-lines control channel on `127.0.0.1`
+  (`notecraft --control PORT`, env `NOTECRAFT_CONTROL_PORT`) with a 256-bit hex key written to
+  `control-key.local-PORT` beside the settings file (mode 0600 on Unix, removed when the window
+  closes), required on a connection's first request or via `auth` and supplied to clients by
+  `NOTECRAFT_CONTROL_KEY`; **27 methods**. Its MCP server is stdio only (`notecraft-cli mcp`, or
+  `mcp --connect PORT` for a window, which reads that key) — no OAuth, HTTP transport, SSE, prompts
+  or sampling, and nothing beyond `127.0.0.1`. The CLI itself needs no authentication and acts on
+  the notebooks folder; section passwords are separate at rest (`_protected.ncsafe`, Argon2id +
+  XChaCha20-Poly1305).
 - **AniCraft**: no loopback control channel — it is driven headlessly by `anicraft-cli`
   (`info`, `render`, `render-seq`, `gif`, `commands`, `run`, `exec`, `new`, `bench`, `serve`,
   `mcp`) with no token needed; the live GUI has its agent chat instead.
 - **Craft Anything**: no loopback control channel — `craft-anything-cli` (12 named subcommands
-  plus every engine tool id as a pass-through) and its stdio MCP server.
+  plus every engine tool id as a pass-through) and its stdio MCP server. Its agent surface is
+  person-gated: an agent's CLI is pinned to the run's Clean room/Deep mode, `--allow-run` is ignored
+  for an agent caller, only the person answers an approval or loosens asset spending, and the
+  sign-in credential store is owner-only and dropped in MCP `--restricted` mode.
 - **All other apps** (LightCraft, DesignCraft, DeckCraft, EffectCraft, SoundCraft):
   loopback-only, unauthenticated — enable only while in use.
 

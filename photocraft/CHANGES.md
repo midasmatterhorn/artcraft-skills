@@ -1,3 +1,29 @@
+# 2026-12-10 — round 2026-12-10 (PhotoCraft v0.24.5)
+
+Re-pinned v0.23.1 (`45066c4`) → v0.24.5 (`3100335c5`, tag `v0.24.5`; installed bundle prints `photocraft 0.24.5 (3100335c5, 2026-12-10)` and its bundled `photocraft-cli` the same triple). Delta 4937 files, +639,806/−506,567, dominated by a crate regroup: `crates/engine` became a facade over `crates/engine-core`, `crates/engine-paint` and `crates/engine-vector`; codec tables, `craft-cms`, `craft-psd`, `craft-heif`, `craft-affinity` and `craft-tablet` moved into `storytold/craft-libs` at rev `16bddc30…`.
+
+## New capability
+
+- **Selection Brush** (`select.brush`) and **Adjustment Brush** (`paint.adjustmentBrush`, 18 kinds); tools 69 → 71 (`crates/ui-egui/src/state/tool.rs:181`).
+- Layers-panel overhaul with a per-document mask overlay colour kept in PSD; `layer.new.layerFromBackground`; `layer.vectorMask.moveTo`; `type.resetCharacter`; `image.adjustments.blackWhite.auto`; `path.delete{Segment,Components}`; `paint.transformSymmetry`.
+- RAW Develop workspace: filmstrip multi-select, ratings/labels/delete marks, grid/sort/filter, Save Images (`file.rawSaveImages`), on-screen-only develop.
+- Customize Toolbar dialog; session-only Import Data Set dialog; Layer Comps to Files (PSD or layered TIFF, index, selected comps); File › Scripts › Load Multiple DICOM Files; ICC profile import in Color Settings and Proof Setup.
+- Actions library `actions.clearAll`, `actions.reset`, `actions.undoLibrary` (31 live `actions.*` ids).
+- Automation: in-app agent link without `--control` (launcher AI-agents switch or legacy Control Port), `agent-connection.json` + `agent-control.token`; `photocraft-cli mcp` now routes to the open app by default with new `--headless` / `--when-closed`; MCP `agent_folders` replaces `doc_render_preview` (26 tools + 2 resources, 20 headless); control methods 28 → 32 (`ui.capsLock`, `ui.notice.post`, `ui.release`, `ui.wheel`); preference-managed automation folders with a default `Documents/ArtCraft/Agents/PhotoCraft` and `prefs.set` refusing the `integrations` section.
+
+## Re-measured / corrected
+
+- **Registry 1009 → 1040**; menus **664 → 672/672**; actions **27 → 31**; `.atn` `EVENTS` **206 → 209**; `image.adjustments.*` **23 → 24**; dead preferences **8 of 199 → 11 of 229** (`docs/scorecard.md:233`).
+- **Codec formats 23 → 27 known, 24 enabled**. JPEG 2000 is new and read-only; JPEG-LS is new and read+write; SGI and Sun Raster are behind features official builds omit; JPEG XL stays export-only in PhotoCraft builds; AVIF is detected but neither read nor written. The table now lives in the shared `craft-image-codecs` crate (craft-libs pin), not `crates/codecs`.
+- Unchanged and re-verified: 124 filter ids, 16 adjustment-layer kinds, 10 effects, 34 blend modes, 19 `serve` methods, 14 fail-closed commands, plug-in ABI v1, PSD corpus floors, `.pcraft` `format_version` 1, automation budgets, 35 languages, 8 CLI subcommands, 14 export flags.
+- Citations re-pointed from `crates/engine/src/cmd*` to `crates/engine-core|engine-paint|engine-vector`, and from `crates/codecs|cms|psd|heif|affinity|tablet` to the craft-libs pin.
+
+## Known gap in this round
+
+- Pin-and-verify refresh, not a new deep audit: prose the delta does not touch was path-verified and kept, not re-derived claim by claim.
+- JPEG 2000 read is declared in the shared codec table but no JP2 sample was available to open; the write refusal was verified live.
+- Doc drift recorded, not silently fixed: `docs/gaps.md` still lists PDF read, "Missing tools (12)" and 8 of 199 dead preferences; the book still cites the moved codec/PSD/tablet paths.
+
 ## 2026-11-28b — description trim (issue #3)
 
 The frontmatter `description` of every skill was tightened so a parser that caps

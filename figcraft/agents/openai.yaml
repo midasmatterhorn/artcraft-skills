@@ -1,3 +1,3 @@
 interface:
   display_name: "FigCraft"
-  short_description: "Interface design, prototyping, boards and design audit: CLI/MCP agents"
+  short_description: "Interface design, prototyping, boards, motion and audit: built-in agent + CLI/MCP"

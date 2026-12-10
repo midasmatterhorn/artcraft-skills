@@ -1,125 +1,147 @@
-# WordCraft — changes: 2026-12-05, v0.20.1 refresh
+# WordCraft — changes: 2026-12-10, v0.21.0 refresh
 
-## 2026-12-05 — v0.20.1
+## 2026-12-10 — v0.21.0
 
-Re-pinned: v0.20.0 (`72798d3db1b1e61681e1c5e78007fce4a1ccaf11`) -> **v0.20.1**
-(`f2e6403b9cf5284ea13101187aa365842a438f8e`, released 2026-12-04T20:49Z). Code diff
-`v0.20.0..v0.20.1` (`git diff --shortstat`): **3 files, +157 / −157** across the release's merge
-commit (the round addendum counts the PR commit it merges as well). No Rust source file changed —
-only `Cargo.toml`, `Cargo.lock` and `crates/ui-egui/Cargo.toml`.
+Re-pinned: v0.20.1 (`f2e6403b9cf5284ea13101187aa365842a438f8e`) -> **v0.21.0**
+(`261c6192c03d90fe6de6ca2ccd4beae37f865159`, released 2026-12-09T14:37Z). Code diff
+`v0.20.1..v0.21.0` (`git diff --shortstat`): **415 files, +42,175 / −4,768**. This is a real
+feature release, not a version bump: Rust source, docs, tests and bundled fonts all moved.
 
-The release is a version bump plus a **craft-libs re-pin**,
-`5299d8d97dc04648dff735d1bd6f60bd18f10b35` -> **`ad10c35ae545f0fb816364381a1a8154012b2359`**
-(every `craft-*` dependency and all eight `[patch.crates-io]` entries). The release note's only
-stated change is window maximize and full screen on Windows again (#8838) — nothing macOS-visible.
+The installed bundle matches the tag. `/Applications/WordCraft.app` reports **0.21.0**
+(`ai.storyteller.wordcraft`); its binary prints `wordcraft 0.21.0 (261c6192)` and the bundle
+ships `Contents/MacOS/wordcraft-cli`, which prints `wordcraft-cli 0.21.0`. The CLI was run
+headlessly for every count and a full document round trip. The GUI was never launched.
 
-**The installed bundle now matches the tag.** `/Applications/WordCraft.app` reports **0.20.1**
-(`ai.storyteller.wordcraft`); its binary prints `wordcraft 0.20.1 (f2e6403b)` and the bundle ships
-`Contents/MacOS/wordcraft-cli`, which prints `wordcraft-cli 0.20.1`. Unlike the previous round
-(bundle 0.19.1, no CLI), this refresh could be **verified live as well as read from source**: the
-bundled CLI was run headlessly for every count and for a full document round trip. The GUI was
-never launched.
+## Automation surface: what changed
 
-## Counts — all unchanged, and proved rather than assumed
+- **MCP is now two modes.** Plain `wordcraft-cli mcp` drives the **open window** while
+  ArtCraft Launcher ▸ Settings ▸ AI agents is on (and the suite’s `AI-MCP` flag), confined to
+  the app’s agent folders. `--headless` forces the old windowless session, which still needs
+  both automation roots. New `--when-closed launch|headless|error`. `--connect` is deprecated
+  and ignored instead of refused. Desktop tools: **19** (added `agent_folders`); wasm: 18.
+- **Agent link added.** Without `--control`, the window serves the control channel for agents
+  while the switch is on: token in `<settings>/agent-control.token`, discovery in
+  `<settings>/agent-connection.json`, nonce/HMAC challenge handshake, file access confined to
+  `Documents/ArtCraft/Agents/WordCraft` (or the folders chosen in File ▸ Options ▸ Agents).
+- **Control methods 28 -> 29** (`ui.quit` added). Token `auth` still works; the challenge
+  handshake is now documented. A `--control` server remains unconfined.
+- **CLI flags 22 -> 23** (`--headless`, `--when-closed`); `--connect` remains accepted but is
+  deprecated. Save confirmations (`wrote <path>`) moved from stderr to **stdout**.
+- **Engine commands 679 -> 685**: `format.setDefault`, `para.setDefault`, `layout.setDefault`,
+  `styles.setDefault`, `defaults.reset`, `view.textSmoothing`.
+- Property commands (`format.set`, `para.set`, `styles.modify`, table-style `para`, the new
+  `setDefault` props) now refuse unknown field names; a `null` keeps the current value.
 
-Because no source file moved, every automation set is byte-identical. Each was re-measured anyway:
-statically at this tag, and live through the 0.20.1 CLI where a command exists.
+## Counts
 
-| Surface | v0.20.0 | v0.20.1 | Proof |
+| Surface | v0.20.1 | v0.21.0 | Proof |
 |---|---:|---:|---|
-| Engine commands (live ids) | 679 | **679** | live `commands --json` lists 679; source has 680 unique literals − 3 fixtures (`test.boom`, `test.outer`, `test.slow`) + 2 ids by constant |
-| `CommandSpec::new(` sites | 683 | **683** | 682 in `crates/engine` + 1 in `crates/ui-egui/src/app/command_board.rs` |
-| Catalog coverage | 512 / 524 (97.7%) | **512 / 524 (97.7%)** | live `parity`: `live 512`, `percent 97.7`; 524 `CATALOG` rows |
-| Missing catalog rows | 12 rows / 11 ids | **12 rows / 11 ids** | live `parity` `missing` lists 12 entries, `insert.inkEquation` twice |
-| Headless reach | yes 512 / no 12 | **yes 512 / no 12** | live `parity.headless`: window 3, os 8, engine-gap 1, partial 0, unknown 0 |
-| CLI subcommands | 11 | **11** | `SUBCOMMANDS` (`apps/wordcraft-cli/src/main.rs`) and live `--help` |
-| CLI flags | 22 | **22** | 20 `OptionSpec` names + the two automation roots |
-| MCP tools | 18 | **18** | live `tools/list` returns the same 18 names |
-| Control-channel methods | 28 | **28** | `docs/control-protocol.md` method table (28 rows) |
-| Interface languages | 30 | **30** | `LANGUAGES: [LangInfo; 30]`; `craft-i18n.rev` still `217f4130…` |
-| Proofing-menu languages | 17 | **17** | `PROOFING_LANGUAGES: [(&str,&str); 17]` |
-| Open / save extensions | 23 / 16 | **23 / 16** | `OPEN_EXTS` / `SAVE_EXTS` in `crates/engine/src/io.rs` |
-| Dialog names | 104 | **104** | names in the `route` match in `crates/ui-egui/src/dialogs.rs` |
-| Validate rules | 60 | **60** | entries in `RULES` in `crates/validate/src/lib.rs` |
-| Default shortcuts | 172 sites / 164 bindings | **144 commands** | live `commands --json`: 144 non-empty `shortcut` strings |
+| Engine commands (live ids) | 679 | **685** | live `commands --json`; 686 unique literals − 3 fixtures + 2 constants |
+| `CommandSpec::new(` sites | 683 | **689** | `grep -rho 'CommandSpec::new(' crates/ apps/` |
+| Catalog rows | 524 | **529** | `CATALOG` in `crates/engine/src/catalog.rs` |
+| Catalog coverage | 512 / 524 (97.7%) | **517 / 529 (97.7%)** | live `parity`; 12 missing rows / 11 ids unchanged |
+| Headless reach | yes 512 / no 12 | **yes 517 / no 12** | live `parity.headless` (window 3, os 8, engine-gap 1) |
+| CLI subcommands | 11 | **11** | `SUBCOMMANDS` and live `--help` |
+| CLI flags | 22 | **23** (+ deprecated `--connect`) | 21 `OptionSpec` names + 2 automation roots |
+| MCP tools | 18 | **19** desktop / 18 wasm | live `tools/list`; `agent_folders` |
+| Control-channel methods | 28 | **29** | `docs/control-protocol.md` method table (`ui.quit`) |
+| Interface languages | 30 | **30** | `LANGUAGES: [LangInfo; 30]` |
+| Proofing-menu languages | 17 | **17** | `PROOFING_LANGUAGES` |
+| Default shortcuts | 144 | **144** | live `commands --json` (144 non-empty, 144 unique) |
+| Open / save extensions | 23 / 16 | **23 / 16** | `OPEN_EXTS` / `SAVE_EXTS` |
+| Dialog names | 104 | **106** | `route` match in `crates/ui-egui/src/dialogs.rs` (`designSetDefault`, `resetDefaults`) |
+| Validate rules | 60 | **60** | `RULES` in `crates/validate/src/lib.rs` |
+| craft-libs rev | `ad10c35a…` | **`21804e1e7e523b7d17d6ad6b80d401eee3e14320`** | `Cargo.toml`, `Cargo.lock`, patch block |
+| craft-i18n.rev | `217f4130…` | **`02f5956811881daad9ea25c87501671b1e140a97`** | `craft-i18n.rev` |
 
-## Corrected this round
+## User-facing changes worth knowing
 
-- **Default shortcuts: 164 was a miscount; the true figure is 144.** The previous skill counted
-  `grep -rho '\.key(' crates/engine/src/cmd/` (172) and subtracted only the 8 diff helpers in
-  `crates/engine/src/cmd/tools/compare.rs`. But 50 of those 172 calls pass a computed argument rather than a shortcut
-  literal — comparison and map keys, 8 of them in `crates/engine/src/cmd/tools/compare.rs` — and only 122 pass a string literal,
-  so the site count is not a binding count in either direction. The registry is the ground truth:
-  the 0.20.1 CLI's `commands --json` has **144** entries with a non-empty `shortcut`, all unique.
-  The skill now quotes 144 and names the live command that re-measures it.
-- **MCP `ui.*` refusal, sharpened.** The four app-only tools (`screenshot`, `click`, `key`,
-  `ui_inspect`) do answer `` `ui.screenshot` needs the desktop app `` — confirmed live. But the
-  `execute` tool does **not** reach them: `execute` with `command: "ui.click"` returns
-  ``unknown command `ui.click` `` because `ui.*` ids live in the UI crate, not the engine registry.
-  `ui.render` and `ui.parity` work only as *methods*, and the `render_page` / `parity` tools are the
-  supported route. The skill states both paths instead of implying `execute("ui.click")` gives the
-  friendlier message.
+- **Inter replaces Aptos as the default font**, bundled in every build
+  (`docs/adr/0002-inter-default-font.md`, `crates/doc/src/styles.rs`, `assets/fonts/`). New
+  documents name Inter; Aptos documents are drawn in Inter when Aptos is missing and still
+  flagged. Inter is wider, so page counts can grow.
+- **Set As Default writes `Normal.dotx`** (ADR 0002): four new `*.setDefault` commands,
+  `design.setDefault` feeding the same store, and `defaults.reset`, with two new dialogs.
+  Headless sessions have no template store, so `scope:"new"` and `defaults.reset` fail there;
+  use `scope:"document"`.
+- **Word 6.0/95 `.doc` opens** (partial: text, paragraphs, fields, tables, styles, basic
+  formatting; no character styles, sections, headers/notes, pictures, borders or tabs; protected
+  and East Asian double-byte files refused).
+- **A save that would drop a password is refused** unless it is a copy; `convert` and
+  `run --save` write plain copies automatically for non-encryptable targets.
+- **`file.save` gained `ifUnchanged`** (AutoSave’s conditional write) and
+  **`metricFontNotices`** (PDF font substitution report).
+- Format Painter follows Word’s paragraph-selection rules; Table Properties gained text
+  wrapping; table sort refuses vertical merges; Thai/Lao PDF text extraction fixed.
 
-## New live evidence (first round with a matching bundle)
+## New live evidence
 
-Run headlessly with `/Applications/WordCraft.app/Contents/MacOS/wordcraft-cli` (0.20.1), in a
+Run headlessly with `/Applications/WordCraft.app/Contents/MacOS/wordcraft-cli` (0.21.0), in a
 throwaway directory:
 
-- `run --template sample --save t.docx` → stderr `wrote t.docx`, exit 0; `info` reports 2 pages,
-  41 paragraphs, 362 words.
+- `run --template sample --save t.docx` → **stdout** `wrote t.docx`, exit 0; `info` reports
+  2 pages, 41 paragraphs, 361 words.
 - `convert t.docx t.pdf` and `convert t.docx t.pdf --strict` → exit 0, both wrote a PDF;
-  `run --file t.docx --cmd 'file.strictReport={}' --print` → `{"schema":1,"strict":"passed",…}`.
-- `validate t.docx --json` → `{"verdict":"Pass","findings":[],…}` with 60 `checks_run` ids; exit 0;
-  a missing file exits **3**.
-- `run --script job.json` with six `save` entries wrote docx, txt, html, odt, rtf and md; a script
-  whose first command fails exits 1 with `command 1 (id): …` and writes nothing.
-- MCP: `initialize` answers protocol `2025-06-18`; `tools/list` returns 18 tools; `list_commands`
-  returns 679; `resources/list` returns `wordcraft://document` and `wordcraft://commands`;
-  `mcp` without roots and `mcp --connect` both refuse with the documented messages.
-- Release asset for this tag: `wordcraft-cli-0.20.1-macos-universal.zip`, `content-length:
-  117589298` (112.1 MB), SHA256SUMS line
-  `939bcb44ba1530862e772e3733d99973206078add13b363b9db0d4f7c9d02f6d`.
+  `file.strictReport` → `{"schema":1,"strict":"passed",…}`.
+- `validate t.docx --json` → `{"verdict":"Pass",…}` with 58 `checks_run` ids of the 60 rules;
+  exit 0; a missing file exits **3**.
+- `format.setDefault` with the default `scope:"new"` and `defaults.reset` both fail headlessly
+  with “this session has no Normal template”; `format.setDefault` with `scope:"document"`
+  succeeds.
+- `format.set` with an unknown field fails with an `unknown field` parameter error naming `props`.
+- An encrypted document saved to `.pdf` through explicit `file.save` is refused; `convert` and
+  `run --save` write the plain PDF.
+- MCP headless: `initialize` answers protocol `2025-06-18`; `tools/list` returns 19 tools;
+  `list_commands` returns 685; `agent_folders` returns the two roots;
+  `resources/list` returns `wordcraft://document` and `wordcraft://commands`; plain `mcp`
+  without roots refuses with the documented message; `mcp --connect` prints the deprecation
+  note and is otherwise ignored.
+- Release asset: `wordcraft-cli-0.21.0-macos-universal.zip`, `content-length: 120870652`
+  (115.3 MB), SHA256SUMS line
+  `10affbdc798ba17bd5d136422ac94d460fe006fa738412f2d0fcc76b387dcfd0`.
 
 ## Method
 
-- `git rev-parse HEAD` = `f2e6403b9cf5284ea13101187aa365842a438f8e`, `git describe --tags` =
-  `v0.20.1`; both the v0.20.0 and v0.20.1 tag objects are in the shallow clone, so the diff and the
-  id-set comparison are tag-to-tag.
-- Commands: 680 unique literal ids (`grep -rhoE 'CommandSpec::new\(\s*"[^"]+"' crates/ apps/` minus
-  the 3 fixtures) plus 2 ids by constant in `crates/engine/src/cmd/md_source.rs` = 679; confirmed by
-  the live 679-entry `commands --json`, whose set differs from the literals by exactly those 3
-  fixtures (out) and 2 constants (in).
-- Shortcuts: `shortcut` field of the live 679-command JSON (144 non-empty, 144 unique).
-- Catalog / headless: live `parity` and the 524-row `CATALOG` string in
-  `crates/engine/src/catalog.rs`.
-- MCP: live `tools/list` + `resources/list`; `tool(` entries in `crates/mcp/src/tools.rs`.
-- Control: methods table in `docs/control-protocol.md`; 16 arms in
-  `crates/ui-egui/src/control/handler.rs`, the rest supplied by craft-libs (not cloned).
-- CLI: `SUBCOMMANDS` array; 20 `OptionSpec` names plus `--automation-read-root` /
-  `--automation-write-root` from `apps/wordcraft-cli/src/automation_args.rs`.
-- Dialogs, languages, proofing, extensions, validate rules: table/array/constant lengths at this tag.
-- The only writes were in a throwaway temp directory; the checkout, the baselines and the installed
+- `git rev-parse HEAD` = `261c6192c03d90fe6de6ca2ccd4beae37f865159`, `git describe --tags` =
+  `v0.21.0`; the `v0.20.1` tag object is also in the shallow clone, so the diff and the id-set
+  comparison are tag-to-tag.
+- Commands: 686 unique literal ids (`grep -rhoE 'CommandSpec::new\(\s*"[^"]+"' crates/ apps/`)
+  minus the 3 fixtures plus 2 ids by constant in `crates/engine/src/cmd/md_source.rs` = 685;
+  confirmed by the live 685-entry `commands --json` and the MCP `list_commands`.
+- New/removed ids: sorted literal set diff between the two tag trees.
+- Shortcuts: `shortcut` field of the live command JSON (144 non-empty, 144 unique).
+- Catalog / headless: live `parity`, the 529-row `CATALOG` string, and `HEADLESS`.
+- MCP: live `tools/list` + `resources/list`; `tool(` entries in `crates/mcp/src/tools.rs`
+  (18 shared + `agent_folders`).
+- Control: 29-row methods table in `docs/control-protocol.md`; 16 distinct arms in
+  `crates/ui-egui/src/control/handler.rs`, the rest from craft-libs/framework.
+- CLI: `SUBCOMMANDS`; 21 `OptionSpec` names plus the two automation roots.
+- Dialogs, languages, proofing, extensions, validate rules: table/array/constant lengths at
+  this tag, using the same extraction as the previous round (104 -> 106 proves continuity).
+- The only writes were in a throwaway temp directory; the checkout, baselines and installed
   bundle were otherwise read-only. No GUI launch, no build, no commit.
 
 ## Known gaps in this round
 
-- craft-libs is not cloned. The rev moved, so its internals could differ, but its behaviour is cited
-  only through this repo's docs, adapters and tests. The one stated change (Windows maximize) is
-  outside macOS and was not exercised.
-- The desktop control channel (`--control`) could not be exercised without launching the GUI, so the
-  28 methods are doc- and code-derived; the MCP path was exercised live instead.
-- Strict-export refusal (exit 3) is still read from code and tests, not forced live: no test document
-  with a missing glyph or dropped picture was produced.
-- Format fidelity is still the repo's own estimate, not a measurement.
+- craft-libs is not cloned. Its rev moved by many commits; its internals, Word 6/95 reader and
+  control transport are cited only through this repo’s docs, adapters and tests.
+- The desktop control channel, the agent link and `ui.quit` could not be exercised without
+  launching the GUI, so they are doc- and code-derived; the headless MCP path was exercised.
+- The live `mcp` window mode was not exercised (needs the launcher switch and a window).
+- Strict-export refusal (exit 3) is still read from code and tests, not forced live.
+- `ifUnchanged` was read from code/docs, not raced against a concurrent writer.
+- Format fidelity is still the repo’s own estimate, not a measurement.
+- The new default font’s layout impact was not measured beyond the ADR.
 
 ## Unchanged
 
-- `.doc` is read-only; MHT opens but cannot be saved; no VBA execution; pictures PNG/JPEG/GIF/WebP/
-  BMP/TIFF/WMF/EMF only; no SVG/ICO/HEIC.
-- MCP protocol revision `2025-06-18`, resources `wordcraft://document` and `wordcraft://commands`,
-  `--connect` still refused, both automation roots still required.
-- Script caps (4 MiB, 100,000 commands, 64 outputs), recovery cadence (10 s, per document, desktop
-  only), printing options (`pagesPerSheet`, `paper`), Zotero commands and flags, template limits.
-- Format fidelity self-estimates: ODT ~90%, RTF ~50%, HTML ~65%, MHT ~60%, Flat OPC ~65%, Word 2003
-  XML ~55% (`docs/file-format-parity.md`).
-- `agents/openai.yaml` unchanged: no capability changed, only the version number.
+- `.doc` remains read-only (Word 6/95 now opens, but partially); MHT opens but cannot be saved;
+  no VBA execution; pictures PNG/JPEG/GIF/WebP/BMP/TIFF/WMF/EMF only; no SVG/ICO/HEIC.
+- MCP protocol revision `2025-06-18`, resources `wordcraft://document` and
+  `wordcraft://commands`.
+- Script caps (4 MiB, 100,000 commands, 64 outputs), recovery cadence (10 s, per document,
+  desktop only), printing options (`pagesPerSheet`, `paper`), Zotero commands and flags,
+  personal-template limits.
+- Format fidelity self-estimates: ODT ~90%, RTF ~50%, HTML ~65%, MHT ~60%, Flat OPC ~65%,
+  Word 2003 XML ~55% (`docs/file-format-parity.md`).
+- `agents/openai.yaml` updated only to mention the new live-window MCP option.

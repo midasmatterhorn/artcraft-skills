@@ -1,130 +1,145 @@
-# VectorCraft — evidence ledger (tag v0.25.2)
+# VectorCraft — evidence ledger (tag v0.25.3)
 
-Audit basis: this checkout is tag **`v0.25.2`**, commit **`b8e28a9f71e78638233896dab6fd709b423c83e5`**
-(2026-12-03), clean tree; the `v0.25.1` ref is present for set diffs. Inspection date **2026-12-03**.
-The installed VectorCraft.app on this Mac has updated to the tag (`CFBundleShortVersionString 0.25.2`,
-`CFBundleIdentifier ai.storyteller.vectorcraft`); its binary prints `vectorcraft 0.25.2`; the GUI was
-never launched. A launcher elsewhere may still be on 0.25.1. Previous release described by the skill:
-v0.25.1 (`89be1ce0f3f7a5c8bda5c024457295dd5c496261`).
+**AGENTS-IMPACT: the control/auth surface changed.** Plain `vectorcraft-cli mcp` no longer needs `--connect`, a port or a token: while the ArtCraft Launcher's *Settings › AI agents* switch names VectorCraft, the open window listens on a loopback port of its own, writes `agent-connection.json` (version, pid, port, token file, app version) and an owner-only `agent-control.token` in its settings folder, and the CLI reads that file before every tool call and authenticates with the `auth.challenge` handshake (`crates/control/src/agents/{connection,live}.rs`; `crates/ui-egui/src/agents.rs`; `crates/mcp/src/agents.rs`). Agent requests are confined to the agent folders (`Documents/ArtCraft/Agents/VectorCraft` by default) and the new `agent_folders` MCP tool / `agent.folders` control method report them. `--when-closed launch|headless|error` is new; `--connect` still works but is deprecated and prints a notice. The explicit `--control` channel keeps its 64-hex token requirement and its `--control-token`/`--control-token-file`/env flags unchanged. Control methods went from 34 canonical / 35 accepted to **35 / 36** (added `agent.folders`); MCP tools went from 33 to **34** (added `agent_folders`). `prefs.agents` can be read but not changed through a control request.
 
-v0.25.1 -> v0.25.2 delta: **129 files changed, +3,451 / -542** (local `git diff --shortstat`). This is a
-**bug-fix release**; every headline count is unchanged (see §2). Workspace craft-libs moved from rev
-`149eb2fab…` to **`052344f6f86bbcbf44d97259a5720bf7049b2637`** and the storied egui fork from
-`14c39fed…` to `8358d9ab…` (`Cargo.toml`). No FreeBSD aarch64 build ships.
+Audit basis: this checkout is tag **`v0.25.3`**, commit **`c390b247d77ec5ee50ac5e2bde6acb41c7fa8b9d`**
+(2026-12-07); the tracked tree is clean (the only untracked entry is a scratch copy of the old tag), and the
+`v0.25.2` ref is present with its tree extracted for set diffs. Inspection date **2026-12-10**. The installed
+VectorCraft.app on this Mac reports `0.25.3` (`CFBundleIdentifier ai.storyteller.vectorcraft`); its binary
+prints `vectorcraft 0.25.3`; the GUI was never launched. Previous release described by the skill: v0.25.2
+(`b8e28a9f71e78638233896dab6fd709b423c83e5`).
 
-## CLI availability (release v0.25.2, from the round context + bundle check)
+## Live probe readings (CLI is authoritative)
 
-The ArtCraft Launcher installs `VectorCraft.app` only; `vectorcraft-cli` is a separate release asset, so a
-launcher-only install has no `vectorcraft-cli` on `PATH`.
+| When | Probe | Reading |
+|---|---|---|
+| START (2026-12-10) | `/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' /Applications/VectorCraft.app/Contents/Info.plist` | `0.25.3` |
+| START | `/Applications/VectorCraft.app/Contents/MacOS/VectorCraft --version` | `vectorcraft 0.25.3` |
+| START | `/Applications/VectorCraft.app/Contents/MacOS/vectorcraft-cli --version` | `vectorcraft-cli 0.25.3` (new: the bundle ships the CLI) |
+| START | `ls /Applications/VectorCraft.app/Contents/MacOS` | `VectorCraft`, `vectorcraft-cli` |
+| END (after deliverables) | same three commands | see the END line below |
 
-| Fact | Measured value |
-|---|---|
-| Release asset | `vectorcraft-cli-0.25.2-macos-universal.zip` |
-| Size | 150.5 MB — 157,830,782 bytes |
-| `SHA256SUMS.txt` entry | `8961ff1b74fe508cd115a860e48d1697167eeb8e3b8e66e477c37d09837a5607  vectorcraft-cli-0.25.2-macos-universal.zip` |
-| Release URL | `https://github.com/storytold/vectorcraft/releases/download/v0.25.2/vectorcraft-cli-0.25.2-macos-universal.zip` |
-| Bundle `find` result | `ls /Applications/VectorCraft.app/Contents/MacOS` -> `VectorCraft`; `find "/Applications/VectorCraft.app" -name 'vectorcraft-cli'` -> no output |
-| Bundle version | `CFBundleShortVersionString` -> `0.25.2`; `CFBundleIdentifier` -> `ai.storyteller.vectorcraft` |
+END: `VectorCraft --version` → `vectorcraft 0.25.3`; `vectorcraft-cli --version` → `vectorcraft-cli 0.25.3`;
+`CFBundleShortVersionString` → `0.25.3`. No launcher update happened mid-round, so every count is based on
+the tag and matches the installed binary.
 
-What was run: the bundle `ls`/`find`/`defaults read`/`--version` above. The asset name, size and SHA-256
-are the orchestrator's release-asset probe recorded in the round context; they were not re-downloaded in
-this pass. `SKILL.md` › How to operate › Getting the CLI is the shipped install recipe.
+Live count probes run against the installed CLI (headless, no GUI): `vectorcraft-cli commands` →
+1,686 entries (540 `ui: true`, 1,146 non-UI); `vectorcraft-cli run --cmd document.formats` → 38 formats
+(36 readable, 24 writable); `vectorcraft-cli run --cmd effect.list` → 134 effects; a stdio MCP handshake
+(`initialize` → `tools/list` / `prompts/list` / `resources/list` / `resources/templates/list`) → **34 tools**
+(including `agent_folders`), **8 prompts**, **4 resources** and **4 resource templates**. Outputs were parsed
+from the process's JSON, not from docs.
 
-## 1. Capability claims -> evidence -> tier
+## Release notes (old → new)
+
+`gh api repos/storytold/vectorcraft/releases/tags/v0.25.3` returns a body that aggregates changes since
+**v0.21.0** ("Full Changelog: v0.21.0...v0.25.3"), so it is intent, not a per-release inventory. The
+user-facing themes that match code at this tag:
+
+- **DWG read/write, CGM read, PICT write** (new CAD/metafile interchange).
+- **Cutting output**: Cut… dialog, Dry Run, 21 cutter/plotter machines, HP-GL/GP-GL/Silhouette programs.
+- **Concept to Vector**: side-by-side vector styles from an image with an offline Image Trace provider.
+- **3D materials**: base Roughness/Metallic on the live 3D effects, written to glTF.
+- **Scripting**: layers, artboards, images, tracing, save/open/close, ScriptUI palettes, per-script grants.
+- **MCP/agents**: plain `mcp` finds the open window (no port/token config), `agent_folders`, `--when-closed`,
+  agent-folder confinement; `--connect` deprecated.
+- **Plug-in panels**: a new plug-in kind with events and allowlisted commands.
+- Performance/UI work throughout (command palette, panels, canvas, i18n, accessibility).
+
+## 1. Capability claims → evidence → tier
 
 | # | Claim | Evidence (repo-relative) | Tier |
 |---|---|---|---|
-| 1 | 1,081 engine command ids, unchanged from v0.25.1 (none added or removed) | every `cmd!(…)` / `query cmd!(…)` literal under `crates/engine/src/`, set-diffed at both tags; `git diff v0.25.1..HEAD -- crates/engine/src` has no added/removed `cmd!` line | implemented |
-| 2 | 538 UI commands, unchanged | `crates/ui-egui/src/menus/ui_commands.rs` `UI_COMMANDS`; MCP's copy `crates/mcp/src/ui_catalog.rs` is also 538 | implemented |
-| 3 | 33 MCP tools, unchanged | `crates/mcp/src/tools/definitions.rs`: 31 multi-line `tool(` blocks + `tool("undo"…)` / `tool("redo"…)` | implemented |
-| 4 | 8 prompts, 4 fixed resources + 4 URI templates, unchanged | `crates/mcp/src/prompts.rs` `PromptDef` entries; `crates/mcp/src/resources.rs` `list()` and `TEMPLATES` | implemented |
-| 5 | 34 canonical control methods / 35 accepted strings, unchanged | `crates/ui-egui/src/control.rs` `dispatch()` arms; `command` is an alias of `engine.execute`; `crates/ui-egui/src/control.rs` is unchanged v0.25.1..HEAD | implemented |
-| 6 | Control connections must authenticate with a 64-hex token (`auth` or HMAC-SHA256 `auth.challenge`); token file must be owner-only | `apps/vectorcraft/src/{main,automation_args}.rs`; `crates/mcp/src/backend.rs` `control_token()`; `docs/control-protocol.md`; craft-libs rev `052344f6f` `crates/automation/src/security.rs` (`AUTH_METHOD`, `CHALLENGE_METHOD`, `TOKEN_HEX_LEN = 64`, `read_token_file`) | implemented |
-| 7 | 8 CLI subcommands incl. `thumbnail`, unchanged | `apps/vectorcraft-cli/src/main.rs` `USAGE`: mcp, run, commands, convert, info, thumbnail, bench, perf; file unchanged v0.25.1..HEAD | implemented |
-| 8 | Layered TIFF import: one plain Photoshop layer's straight alpha recovered, verified against the composite over white | `crates/doc/src/decode.rs` `decode_tiff_with_photoshop_layers`, `TiffPhotoshopLayers`; `crates/engine/src/cmd/fileio/load.rs` (TIFF branch); `crates/engine/src/cmd/fileio/psdread.rs` `tiff_layer_transparency` | implemented (new) |
-| 9 | 57 open / 61 place extensions, unchanged | `crates/engine/src/cmd/fileio/formats.rs` `OPEN_EXTS`, `PLACE_EXTS`; file unchanged v0.25.1..HEAD | implemented |
-| 10 | 35 `FORMATS` entries: 33 readable, 22 writable + `plugin.<id>` | `crates/engine/src/cmd/fileio/formats.rs`: 23 `Format { … }` blocks (21 `read: true`, 22 `write: true`) + 12 `reader(…)` entries | implemented |
-| 11 | `SAVE_FORMATS` = vectorcraft, template, pdf, svg, svgz, ai, eps (7) | `crates/engine/src/cmd/fileio/save.rs` (`SAVE_FORMATS`, line 24) | implemented |
-| 12 | 57 Photoshop-style filters = 56 `PIXEL_EFFECTS` + `blur.gaussian` | `crates/effects/src/pixel.rs` `PIXEL_EFFECTS: [&str; 56]` (line 49) | implemented |
-| 13 | Effect catalogue 134 = 93 direct + 15 warps + 12 Pathfinder + 14 add-on | `crates/effects/src/catalog.rs` `effect_catalog()` (93) and `WARP_STYLES` (15); `crates/effects/src/group.rs` `PATHFINDER_EFFECTS` (12); `crates/effects/src/addons/{color,halftone,path}.rs` (4+1+9) | implemented |
-| 14 | 111 tool ids (101 toolbar + 10 add-on) | `crates/tools/src/catalog.rs` `TOOL_GROUPS` (101) + `crates/tools/src/addons.rs` (10 `ToolInfo`) | implemented |
-| 15 | 54 `ICON_PANELS` entries, unchanged | `crates/ui-egui/src/state.rs` `ICON_PANELS` | implemented |
-| 16 | 29 interface languages = 28 `.tsv` + English | `crates/ui-egui/src/i18n/*.tsv` (28) | implemented |
-| 17 | Native file `VERSION = 4`, document `FORMAT_VERSION = 3` | `crates/format/src/lib.rs` re-exports `VERSION` from pinned `craft-vectorcraft-format`; `crates/engine/src/cmd/fileio/save.rs` documents `version?: 4`; `crates/doc/src/limits.rs` `FORMAT_VERSION: u32 = 3` (line 20) | implemented |
-| 18 | Scripts run `.js`/`.mjs`/`.jsx`; `.js` reads ES2015 + `?.`/`??`; `.mjs` is a module | `crates/js/src/{lib,module,generator}.rs`; `crates/engine/src/cmd/scripts.rs` `RUN_EXTS`; `docs/mcp.md` › Scripts | implemented |
-| 19 | ScriptUI dialogs, XMP `ExternalObject`, XPath | `crates/js/src/{scriptui,xmp,xmp_classes,xpath}.rs`; `crates/engine/src/script/scriptui.rs` | implemented |
-| 20 | Partial Illustrator DOM (app, documents, page items, text frames/ranges, styles, fonts, variables); layers/artboards/gradient stops missing; `#engine` refused | `crates/engine/src/script/dom/`; `docs/gaps.md` G6 | partial |
-| 21 | File/Folder write only in `Folder.temp`, `Folder.userData` and person-granted paths; grants keyed by SHA-256 | `crates/engine/src/script/{files,folder}.rs`; `crates/engine/src/cmd/scripts.rs` (`script.grants`, `script.grants.revoke`, `Script Grants.json`) | implemented |
-| 22 | Startup scripts run from the Startup Scripts folder | `crates/engine/src/script/startup.rs`; `crates/engine/src/cmd/scripts.rs` `script.startup.run` | implemented |
-| 23 | Script run transaction: one undo step, rollback, fuel/heap limits | `crates/engine/src/script/mod.rs` (`DEFAULT_FUEL`, `MAX_FUEL`, `HEAP_BYTES`, `MAX_ENGINES`, `ENGINE_HEAP_BYTES`) and the `script.run` param doc | implemented |
-| 24 | `.jsx` is still ES5.1 syntax; object rest/spread is a syntax error; no full DOM | `docs/mcp.md` › Scripts; `docs/gaps.md` G6 | partial |
-| 25 | 3D: 4 live + 3 Classic effects, Map Art, Graphics, first-light shadows, wireframe; no materials/ray tracing | `crates/effects/src/catalog.rs` (`CLASSIC_REVOLVE`, `CLASSIC_ROTATE`, `threeD.mapArt`, `threeD.mapGraphic`); `crates/effects/src/{solids,revolve}/`; `docs/three-d.md` | implemented (export only for meshes; materials missing) |
-| 26 | CDR/CDT read-only; CMX read+write; HP-GL read+write; PICT read; `.pcraft` read as image | `crates/engine/src/cmd/fileio/formats.rs`; `crates/cad/src/hpgl.rs`; `Cargo.toml` `craft-cdr` | implemented |
-| 27 | Shape Builder / Divide / Live Paint refuse art past 65,536 segments, 131,072 mapped pieces or the sweep work budget, before changing art | `crates/pathops/src/planar/map.rs` (`map_within`, `TooManyPieces`), `crates/pathops/src/planar/live_paint.rs` (`try_live_paint`), `crates/pathops/src/planar/shape_builder.rs` (`SHAPE_BUILDER_MAX_SEGMENTS`), `crates/pathops/src/budget.rs` `sweep_fits`; `docs/target-app-parity.md` Divide row | implemented (new guard) |
-| 28 | PDF export scales an image over 2^27 px / 65,535-px edge and warns, or leaves it out with a size warning | `crates/pdf/src/images.rs` (`MAX_EMBED_PIXELS = 1 << 27`, `MAX_SCALED_EDGE`, `oversize`); `crates/pdf/src/export/images.rs` (`scaled_down`, `too_large`) | implemented (new) |
-| 29 | `.ai` export writes dashed strokes in the editing copy; a PDF-compatible `.ai`/PDF-with-editing-data opens on trim boxes by default | `crates/eps/src/ai_ops.rs` (`plain_stroke`, `dash_fits`, `dash_pattern`, `line_style`), used in `crates/eps/src/ai_editing/writer/paints.rs`; `crates/engine/src/cmd/fileio/commands.rs` `document.open` param doc | implemented (new) |
-| 30 | Zoom anchors under the pointer off-document, Ctrl+wheel sideways pref, eased wheel zoom, ⌘0 = Fit Artboard in Window | `crates/ui-egui/src/app/view.rs` (`zoom_at_pointer_off_document`, `ctrl_wheel_sideways`, `eased_wheel_zoom`); `crates/ui-egui/src/menus/model.rs` (`replace_defaults(fit_on_screen.id, …)`) | implemented (new) |
-| 31 | MCP is stdio-only; no HTTP/SSE/subscribe/sampling/elicitation; live mode needs a control token | `crates/mcp/src/server.rs`; `crates/mcp/src/backend.rs`; `docs/mcp.md` › Not implemented | implemented (limits) |
-| 32 | No generative-AI features | `docs/gaps.md` G18; no such command or crate found | not implemented (verified absent) |
-| 33 | Desktop `--control` is loopback-only; `--control-token`/`-file`/env or a generated token | `apps/vectorcraft/src/{main,automation_args}.rs`; craft-libs rev `052344f6f` `crates/automation/src/security.rs` | implemented |
+| 1 | 1,116 engine command ids; 35 added, none removed since v0.25.2 | every `cmd!` / `query cmd!` literal under `crates/engine/src/`, set-diffed across tags; live `vectorcraft-cli commands` lists 1,146 non-UI ids (30 are UI-hosted engine commands) | implemented |
+| 2 | 548 UI commands; MCP mirror also 548 | `crates/ui-egui/src/menus/ui_commands.rs` `UI_COMMANDS`; `crates/mcp/src/ui_catalog.rs` | implemented |
+| 3 | 34 MCP tools, adding `agent_folders` | `crates/mcp/src/tools/definitions.rs`: 33 `tool("…")` calls + `tool(craft::control::agents::FOLDERS_TOOL, …)` | implemented |
+| 4 | 8 prompts, 4 fixed resources + 4 URI templates | `crates/mcp/src/prompts.rs` `PromptDef`; `crates/mcp/src/resources.rs` `list()`/`TEMPLATES` | implemented |
+| 5 | 35 canonical control methods / 36 accepted strings; added `agent.folders` | `crates/ui-egui/src/control.rs` `dispatch()` arms; `command` alias of `engine.execute`; `agent.folders` arm returns the request's roots | implemented |
+| 6 | Control connections authenticate with a 64-hex token (`auth` or HMAC-SHA256 `auth.challenge`); token file must be owner-only | `apps/vectorcraft/src/{main,automation_args}.rs`; craft-libs rev `22334cf0` `crates/automation/src/security.rs` (`TOKEN_HEX_LEN=64`, `read_token_file`, `AUTH_DEADLINE`, `IO_TIMEOUT`); `crates/control/src/auth.rs` | implemented |
+| 7 | Agent mode publishes a connection file and token, no port/token in MCP config; `--when-closed`; `--connect` deprecated | `crates/control/src/agents/{connection,live,folders}.rs`; `crates/ui-egui/src/agents.rs`; `apps/vectorcraft/src/agent_settings.rs`; `crates/mcp/src/agents.rs`; `apps/vectorcraft-cli/src/main.rs` (`CONNECT_DEPRECATED`) | implemented (new) |
+| 8 | 8 CLI subcommands; CLI now ships in the macOS bundle | `apps/vectorcraft-cli/src/main.rs` `USAGE`; `packaging/macos/package.sh` copies and signs `Contents/MacOS/vectorcraft-cli`; live bundle probe | implemented (new packaging) |
+| 9 | 62 open / 66 place extensions; +5 (`.dwg/.dws/.dwt/.cgm/.jpe`) | `crates/engine/src/cmd/fileio/formats.rs` `OPEN_EXTS`, `PLACE_EXTS` | implemented |
+| 10 | 38 format entries: 36 readable, 24 writable; +PICT write, +CGM read, +DWG read/write | `formats.rs` 25 `Format` blocks + 13 `reader(…)`; live `document.formats` returns the same 38/36/24 | implemented |
+| 11 | `SAVE_FORMATS` = vectorcraft, template, pdf, svg, svgz, ai, eps (7) | `crates/engine/src/cmd/fileio/save.rs` line 24 | implemented |
+| 12 | 57 Photoshop-style filters = 56 `PIXEL_EFFECTS` + `blur.gaussian` | `crates/effects/src/pixel.rs` `PIXEL_EFFECTS: [&str; 56]`; `blur.gaussian` in `catalog.rs` | implemented |
+| 13 | Effect catalogue 134 = 93 direct + 15 warps + 12 Pathfinder + 14 add-ons; live `effect.list` returns 134 | `crates/effects/src/catalog.rs`, `crates/effects/src/group.rs`, `crates/effects/src/addons/{color,halftone,path}.rs` | implemented |
+| 14 | 111 tool ids (101 toolbar + 10 add-on), unchanged | `crates/tools/src/catalog.rs` `TOOL_GROUPS`; `crates/tools/src/addons.rs` | implemented |
+| 15 | 56 `ICON_PANELS`; +Concept to Vector, +Swatch Strip | `crates/ui-egui/src/state.rs`; `crates/ui-egui/src/panels/{concept_vector,swatch_strip}.rs` | implemented |
+| 16 | 31 interface languages = 30 `.tsv` + English; +Arabic, +Persian | `crates/ui-egui/src/i18n/*.tsv` (`ar.tsv`, `fa.tsv` new) | implemented |
+| 17 | Native file `VERSION = 4`, document model `FORMAT_VERSION = 3` | `crates/engine/src/cmd/fileio/save.rs` `version?: 4 (3, 2 or 1)`; `crates/doc/src/limits.rs` line 20; `crates/format/src/lib.rs` | implemented |
+| 18 | DWG: read via child-process DXF conversion; write versions 2000–2018; `.dws`/`.dwt` read-only; absent on web and FreeBSD aarch64 | `crates/cad/src/dwg.rs` (`DECODES`, `serve_if_asked`, `use_own_worker`); `formats.rs` `dwg`/`dwt`; `crates/engine/src/cmd/fileio/dxf.rs` `DWG_OPTIONS` | implemented (new; hardware/CAD fidelity unverified) |
+| 19 | CGM read into paths/type/images; PICT now written | `crates/metafile/src/{pict.rs,tests/cgm.rs}`; `formats.rs` `reader("cgm", …)` | implemented (new) |
+| 20 | Cutting: `cut.machines/preview/dryRun/export`, 21 machines, 5 languages, no device I/O | `crates/cut/src/{lib,machines,collect,layout,order}.rs`; `crates/engine/src/cmd/cutjob.rs`; `ui.cutDialog`/`ui.cutDryRun` | implemented (new; machine compatibility unverified) |
+| 21 | Concept to Vector: offline Image Trace provider, 5 styles, detail 0–100, no prompt/raster/network | `crates/engine/src/concept_vector.rs`; `crates/engine/src/concept_vector/offline.rs`; `crates/engine/src/cmd/conceptvector.rs`; `crates/ui-egui/src/panels/concept_vector.rs` | implemented (new; provider model, no generative AI) |
+| 22 | 3D base material Roughness/Metallic on live 3D effects; glTF factors; no Substance/ray tracing | `crates/three-d/src/material.rs`; `crates/effects/src/solids/material.rs`; `effect.list` defaults include `material`; `docs/three-d.md` | implemented (new base material; materials library still missing) |
+| 23 | Scripting DOM now includes layers, artboards, groups, compound paths, images, tracing, save/open; ScriptUI palettes; gradient stops and `#engine` still missing | `crates/engine/src/script/dom/{layers,images,save_open,transform}.rs`; `crates/engine/src/script/palettes.rs`; `docs/gaps.md` G6 | implemented / partial |
+| 24 | Plug-in panels (kind `panel`, events, allowlisted commands); API levels 1–4 | `crates/plugins/src/{panel,events}.rs`; `docs/plugins.md`; `plugin.panelEvent`; `window.pluginPanel` | implemented (new) |
+| 25 | Shape Builder/Divide/Live Paint refuse art past 65,536 segments / 131,072 pieces / budget, before changing art | `crates/pathops/src/planar/{map,live_paint,shape_builder}.rs`; `crates/pathops/src/budget.rs` | implemented |
+| 26 | PDF export scales an image over 2^27 px / 65,535-px edge and warns, or omits it with a size warning | `crates/pdf/src/images.rs` (`MAX_EMBED_PIXELS`); `crates/pdf/src/export/images.rs` | implemented |
+| 27 | Layered TIFF import recovers one plain Photoshop layer's alpha; multi-layer TIFF stays flat | `crates/doc/src/decode.rs` `decode_tiff_with_photoshop_layers`; `crates/engine/src/cmd/fileio/psdread.rs` `tiff_layer_transparency` | implemented |
+| 28 | MCP is stdio-only; no HTTP/SSE/subscribe/sampling/elicitation | `crates/mcp/src/server.rs`; `docs/mcp.md` › Not implemented | implemented (limits) |
+| 29 | No generative/model-based AI; Concept to Vector is offline Image Trace | `crates/engine/src/concept_vector.rs` (`offline` provider; no network imports); `docs/target-app-parity.md` generative row | implemented (verified absent) |
 
 Tier labels: implemented = code path exists and is wired; partial/stub = code exists but visibly incomplete;
 not implemented = claimed but absent. Every claim here was checked against this tag or, for shared-library
 behaviour, against the pinned craft-libs rev.
 
-## 2. Automation-surface counts: v0.25.1 -> v0.25.2
+## 2. Automation-surface counts: v0.25.2 → v0.25.3
 
-Columns: the previous skill's measured value at v0.25.1 and the value re-measured at v0.25.2 with the same
-recipe. **Nothing changed in this release**; the far column is the v0.24.1 reference for context.
+| Surface | v0.25.2 | v0.25.3 (measured) | Change | Method |
+|---|---:|---:|---|---|
+| Engine command ids | 1,081 | **1,116** | **+35, none removed** | set of `cmd!`/`query cmd!` ids under `crates/engine/src` at both tags |
+| UI commands (app / MCP) | 538 / 538 | **548 / 548** | **+10 / +10** | `^    (` rows inside `UI_COMMANDS` in both files |
+| MCP tools | 33 | **34** | **+1** (`agent_folders`) | `tool("…")` calls + `FOLDERS_TOOL` |
+| MCP prompts | 8 | **8** | none | `PromptDef {` entries |
+| MCP resources | 4 + 4 templates | **4 + 4** | none | `resources/list` entries + `TEMPLATES` |
+| Control methods | 34 canonical / 35 accepted | **35 / 36** | **+1** (`agent.folders`) | dispatch-arm strings, minus test methods |
+| Control authentication | required token | **required token; agent connection file** | changed | app args, security.rs, control/auth.rs, agents/* |
+| CLI subcommands | 8 | **8** | none (flags changed) | `USAGE` block; live `--help` |
+| Browser API | 11 | **11** | none | PageApi 6 (`request/execute/commands/docInspect/uiInspect/screenshot`) + install 5 (`inspect/openFile/captureDownloads/files/readFile`) |
+| Open / place extensions | 57 / 61 | **62 / 66** | **+5 / +5** | `OPEN_EXTS`, `PLACE_EXTS` |
+| Save formats | 7 | **7** | none | `SAVE_FORMATS` |
+| Format catalogue | 35 (33 read / 22 write) | **38 (36 / 24)** | **+3 entries** (CGM, DWT, DWG); PICT now writable | `Format {}` blocks (25) + `reader()` (13); live `document.formats` |
+| Photoshop-style filters | 57 | **57** | none | `PIXEL_EFFECTS` 56 + `blur.gaussian` |
+| Effect catalogue | 134 | **134** | none (same ids) | 93 direct + 15 + 12 + 14; live `effect.list` 134 |
+| Tools | 111 | **111** | none | `TOOL_GROUPS` 101 + addon `ToolInfo` 10 |
+| Panels (`ICON_PANELS`) | 54 | **56** | **+2** (Concept to Vector, Swatch Strip) | tuple rows in `state.rs`; labels diffed |
+| Languages (tsv + English) | 29 | **31** | **+2** (`ar`, `fa`) | `crates/ui-egui/src/i18n/*.tsv` |
+| Native file version / model | 4 / 3 | **4 / 3** | none | save param doc, `FORMAT_VERSION` |
 
-| Surface | v0.25.1 | v0.25.2 (measured) | Change | v0.24.1 ref |
-|---|---:|---:|---|---:|
-| Engine command ids | 1,081 | **1,081** | none | 955 |
-| UI commands | 538 | **538** | none | 453 |
-| MCP tools | 33 | **33** | none | 33 |
-| MCP prompts | 8 | **8** | none | 8 |
-| MCP resources | 4 + 4 templates | **4 + 4** | none | 4 + 4 |
-| Control methods | 34 canonical / 35 accepted | **34 / 35** | none | 29 / 30 |
-| Control authentication | required token | **required token** | none (token file must now be owner-only) | none |
-| CLI subcommands | 8 | **8** | none | 7 |
-| Browser API | 11 | **11** | none | 11 |
-| Open / place extensions | 57 / 61 | **57 / 61** | none | 46 / 50 |
-| Save formats | 7 | **7** | none | 7 |
-| Format catalogue | 35 (33 read, 22 write) | **35 (33 / 22)** | none | 29 (27/20) |
-| Photoshop-style filters | 57 | **57** | none | 57 |
-| Effect catalogue | 134 | **134** | none | 132 |
-| Tools | 111 | **111** | none | 103 |
-| Panels (`ICON_PANELS`) | 54 | **54** | none | 47 |
-| Languages (tsv + English) | 29 | **29** | none | 28 |
-| Native file version | 4 | **4** | none | 4 |
+**Exact added engine ids (35):** `addon.arrange.artboardGuides`, `addon.arrange.groupRows`,
+`addon.arrange.markBounds`, `addon.arrange.match`, `addon.arrange.offset`, `addon.cleanup.releaseAll`,
+`addon.color.randomFill`, `addon.color.screenMarks`, `addon.document.floodFillArtboards`,
+`addon.select.editPointsOnly`, `addon.type.fontSheet`, `addon.type.numbers`, `clipboard.importCad`,
+`conceptVector.cancel`, `conceptVector.generate`, `conceptVector.insert`, `conceptVector.providers`,
+`conceptVector.results`, `cut.dryRun`, `cut.export`, `cut.machines`, `cut.preview`, `document.setSaved`,
+`links.marked`, `object.newGroup`, `object.stepAndRepeat`, `plugin.panelEvent`, `proof.installPack`,
+`proof.packs`, `proof.removePack`, `script.palette.event`, `script.palettes`,
+`stroke.widthProfile.move`, `stroke.widthProfile.rename`, `view.showMissingLinks`.
 
-**Why "unchanged" is a measurement, not an assumption.** Only 129 files changed, and none of the definition
-sites did: `git diff v0.25.1..HEAD -U0 -- crates/engine/src | grep 'cmd!('` is empty; `ui_commands.rs`,
-`crates/tools/src`, `crates/effects/src`, `crates/mcp/src`, `crates/ui-egui/src/state.rs` and
-`crates/engine/src/cmd/fileio/formats.rs` show no added/removed definition lines; `apps/vectorcraft-cli/src/main.rs`
-and `apps/vectorcraft-web/src/api.rs` are untouched. The one MCP change is a longer description string for
-`ui.livePaintGapOptions` in `crates/mcp/src/ui_catalog.rs` (same 538 entries).
+**Exactly ten net new UI command rows:** `prefs.agents`, `tool.quickPen.arcLarger`,
+`tool.quickPen.arcSmaller`, `ui.conceptVector`, `ui.conceptVector.cancel`, `ui.conceptVector.generate`,
+`ui.cutDialog`, `ui.cutDryRun`, `view.curvatureComb`, `window.pluginPanel` (the `ui.findAndReplace` row
+changed its description only). **Control:** `agent.folders`. **Formats:** `cgm` (reader), `dwt` (reader),
+`dwg` (read/write); `pict` moves from a reader to a read/write block; extensions `cgm`, `dwg`, `dws`, `dwt`,
+`jpe`.
 
 ## 3. Exact count recipes (read-only)
 
 ```sh
-git -C <clone> rev-parse HEAD                                   # b8e28a9f71e78638233896dab6fd709b423c83e5
-git -C <clone> diff --shortstat v0.25.1..HEAD                   # 129 files, +3451/-542
+git -C <clone> rev-parse HEAD                                   # c390b247d77ec5ee50ac5e2bde6acb41c7fa8b9d
+git -C <clone> diff --shortstat v0.25.2 v0.25.3                 # 1382 files, +234190/-14594
 
 # Engine command ids: every cmd! literal, both plain and query forms, set-diffed across tags
-python3 -c 'import re,pathlib;print(len({m for p in pathlib.Path("crates/engine/src").rglob("*.rs") for m in re.findall(r"cmd!\(\s*(?:query\s+)?\"([a-z0-9][a-zA-Z0-9.]*)\"",p.read_text(errors="ignore"))}))'   # 1081
+python3 -c 'import re,pathlib;print(len({m for p in pathlib.Path("crates/engine/src").rglob("*.rs") for m in re.findall(r"cmd!\(\s*(?:query\s+)?\"([a-z0-9][a-zA-Z0-9.]*)\"",p.read_text(errors="ignore"))}))'   # 1116
 
-# UI commands: four-tuples in UI_COMMANDS (app and MCP copies)
-python3 - <<'EOF'
-import re
-for f in ("crates/ui-egui/src/menus/ui_commands.rs","crates/mcp/src/ui_catalog.rs"):
-    t=open(f).read();i=t.index("public const UI_COMMANDS") if "public const" in t else t.index("pub const UI_COMMANDS")
-    b=t[i:t.index("\n];",i)];print(f,len(re.findall(r"(?m)^    \(",b)))   # 538, 538
-EOF
+# UI commands: 4-tuple rows in UI_COMMANDS (app and MCP copies)
+awk '/pub const UI_COMMANDS/,/^\];/' crates/ui-egui/src/menus/ui_commands.rs | grep -cE '^    \('   # 548
+awk '/pub const UI_COMMANDS/,/^\];/' crates/mcp/src/ui_catalog.rs | grep -cE '^    \('              # 548
 
-grep -cE '^\s+tool\($' crates/mcp/src/tools/definitions.rs          # 31 (+2 single-line = 33)
-grep -cE '^\s{4}PromptDef \{' crates/mcp/src/prompts.rs             # 8
-grep -cE '^\s{4}Template \{' crates/mcp/src/resources.rs             # 4
+# MCP tools: 33 literal tool("…") calls + FOLDERS_TOOL = 34
+grep -cE 'tool\(\s*"' crates/mcp/src/tools/definitions.rs                                          # 33
+grep -n 'FOLDERS_TOOL' crates/mcp/src/tools/definitions.rs                                          # +1
 
 # Control methods: string patterns of dispatch() arms, plus the `command` alias
 python3 - <<'EOF'
@@ -132,94 +147,93 @@ import re
 t=open("crates/ui-egui/src/control.rs").read();i=t.index("fn dispatch(");j=t.index("\n}\n",i);b=t[i:j]
 m=set()
 for x in re.finditer(r'(?m)^        ((?:"[a-zA-Z.]+"\s*\|\s*)*"[a-zA-Z.]+")\s*=>',b): m|=set(re.findall(r'"([a-zA-Z.]+)"',x.group(1)))
-m-={"test.panic","test.status"};print(len(m), "incl. command ->", len(m)-1, "canonical")   # 35 / 34
+m-={"test.panic","test.status"};print(len(m), "incl. command ->", len(m)-1, "canonical")   # 36 / 35
 EOF
 
-awk '/pub const OPEN_EXTS/,/^\];/' crates/engine/src/cmd/fileio/formats.rs | grep -c '^\s*"'   # 57
-awk '/pub const PLACE_EXTS/,/^\];/' crates/engine/src/cmd/fileio/formats.rs | grep -c '^\s*"'  # 61
-awk '/pub const FORMATS/,/^\];/' crates/engine/src/cmd/fileio/formats.rs | grep -cE '^\s+Format \{'   # 23
-awk '/pub const FORMATS/,/^\];/' crates/engine/src/cmd/fileio/formats.rs | grep -cE '^\s+reader\('   # 12 -> 35
-grep 'pub const SAVE_FORMATS' crates/engine/src/cmd/fileio/save.rs     # 7 ids incl. eps
-grep -n 'PIXEL_EFFECTS: \[' crates/effects/src/pixel.rs               # [&str; 56]
+awk '/pub const OPEN_EXTS/,/^\];/' crates/engine/src/cmd/fileio/formats.rs | grep -c '^\s*"'   # 62
+awk '/pub const PLACE_EXTS/,/^\];/' crates/engine/src/cmd/fileio/formats.rs | grep -c '^\s*"'  # 66
+awk '/pub const FORMATS/,/^\];/' crates/engine/src/cmd/fileio/formats.rs | grep -cE '^\s+Format \{'   # 25
+awk '/pub const FORMATS/,/^\];/' crates/engine/src/cmd/fileio/formats.rs | grep -cE '^\s+reader\('   # 13
+grep 'pub const SAVE_FORMATS' crates/engine/src/cmd/fileio/save.rs                                  # 7 ids
 
-# Effect catalogue = 93 direct calls + 15 warps + 12 Pathfinder + 14 add-ons
-python3 - <<'EOF'
-import re
-t=open("crates/effects/src/catalog.rs").read();i=t.index("pub fn effect_catalog()");j=t.index("\n}\n",i);b=t[i:j]
-print(len(re.findall(r'(?m)^\s+[gr]\(',b)) + 4)   # 93
-EOF
-grep -n 'WARP_STYLES: \[' crates/effects/src/catalog.rs               # 15
-grep -n 'PATHFINDER_EFFECTS: ' crates/effects/src/group.rs            # 12
-grep -n 'EFFECTS: \[' crates/effects/src/addons/{color,path}.rs        # 4 + 9, halftone 1  => 14
+# Effects: constants + live call
+grep -n 'PIXEL_EFFECTS: \[&str; 56\]' crates/effects/src/pixel.rs
+grep -n 'WARP_STYLES: \[(&str, &str); 15\]' crates/effects/src/catalog.rs
+grep -n 'PATHFINDER_EFFECTS: \[(&str, &str, PathfinderOp); 12\]' crates/effects/src/group.rs
+# add-ons: color 4 + halftone 1 + path 9 = 14 (catalog() functions in addons/{color,halftone,path}.rs)
 
-# Tools: TOOL_GROUPS entries + addons::GROUPS
+# Tools / panels / languages / versions
 python3 -c 'import re;t=open("crates/tools/src/catalog.rs").read();i=t.index("pub const TOOL_GROUPS");j=t.index("\n];",i);print(len(re.findall(r"\bt\(",t[i:j])))'   # 101 (+10 add-on = 111)
-grep -c 'ToolInfo {' crates/tools/src/addons.rs                        # 10
+grep -c 'ToolInfo {' crates/tools/src/addons.rs                                                   # 10
+awk '/pub const ICON_PANELS/,/^\];/' crates/ui-egui/src/state.rs | grep -cE '^    \('              # 56
+ls crates/ui-egui/src/i18n/*.tsv | wc -l                                                          # 30 (+English = 31)
+grep -n 'FORMAT_VERSION' crates/doc/src/limits.rs                                                 # 3
+grep -o 'version?: 4 (3, 2 or 1' crates/engine/src/cmd/fileio/save.rs                              # native VERSION 4
 
-awk '/pub const ICON_PANELS/,/^\];/' crates/ui-egui/src/state.rs | grep -cE '^\s+\('   # 54
-ls crates/ui-egui/src/i18n/*.tsv | wc -l                              # 28 (+English = 29)
-grep -n 'FORMAT_VERSION' crates/doc/src/limits.rs                     # 3
-
-# This release's definition sites must show no change:
-git diff v0.25.1..HEAD -U0 -- crates/engine/src | grep -c '^[+-].*cmd!('   # 0
-git diff v0.25.1..HEAD -U0 -- crates/ui-egui/src/menus/ui_commands.rs | grep -c '^[+-]    ('  # 0
+# Live cross-checks (installed 0.25.3 CLI; headless, no GUI)
+/Applications/VectorCraft.app/Contents/MacOS/vectorcraft-cli commands | jq 'length'                # 1686
+/Applications/VectorCraft.app/Contents/MacOS/vectorcraft-cli run --cmd document.formats            # 38 formats (36/24)
+/Applications/VectorCraft.app/Contents/MacOS/vectorcraft-cli run --cmd effect.list                 # 134 in catalog
 ```
 
 ## 4. Re-measured vs carried forward
 
-- **Re-measured at this tag:** every row in §2; the control auth/token claims (app + MCP client + docs +
-  craft-libs `security.rs` at the new rev); the v0.25.2 import/export claims (layered TIFF, trim-box default,
-  AI dashed strokes, PDF image limits, path complexity guards); the canvas zoom bindings; the panel, tool,
-  language, format and effect sets. Every repo-relative path cited in `SKILL.md` was re-resolved.
-- **Carried forward after a path check (not re-derived):** older drawing/paint/type prose from v0.22.0 and
-  the v0.25.1 add-on families (Pathfinder, appearance, brushes, symbols, blends, perspective, graph types,
-  Affinity import, PDF/`.ai` internals, scripting internals, platform notes). Their evidence paths still
-  exist; behaviour was not exercised in this pass.
-- **Corrections made this round:** the previous skill's Image Trace pointer `crates/engine/src/cmd/imagetrace*.rs`
-  does not exist at this tag — the commands are in `crates/engine/src/cmd/buildcmds/trace.rs`. The thumbnailer
-  path is `packaging/linux/ai.storyteller.vectorcraft.thumbnailer`, not a bare `share/thumbnailers/…`.
-- **Not measured:** parity percentages, localization scores, hour estimates, real-world `.ai` fidelity,
-  GUI behaviour and performance numbers. Those remain project self-assessments.
+- **Re-measured at this tag:** every row in §2; the agent connection/token claims (app + CLI + craft-libs
+  rev `22334cf0`); DWG/CGM/PICT format flags and options; cutting commands and machine/language sets; Concept
+  to Vector providers and limits; 3D material defaults; scripting DOM/palette changes; the panel, language,
+  format and effect sets.
+- **Carried forward after a path check (not re-derived):** older drawing/paint/type prose, the v0.25.1 add-on
+  families, Affinity/PDF/`.ai` internals, and the v0.25.2 bug-fix details (layered TIFF, trim boxes, PDF image
+  limits, path complexity guards). Their evidence paths still exist; behaviour was not exercised in this pass.
+- **Corrections made this round:** the baseline said the bundle ships no CLI (now it does); said MCP live mode
+  needed `--connect` + token (now plain `mcp` discovers the window); said the DOM lacked layers/artboards and
+  ScriptUI palettes (both now ship); said 3D had no base material (Roughness/Metallic now exist); said there
+  were no generative-AI-adjacent features (Concept to Vector exists, offline only); listed DWG as unsupported
+  (now read/write on desktop).
+- **Not measured:** parity percentages, localization scores, hour estimates, real-world `.ai`/DWG/CAD
+  fidelity, GUI behaviour, cutting-machine compatibility and performance numbers. Those remain project
+  self-assessments.
 
 ## 5. Uncertain / not verified
 
-- The control handshake and transport were read from craft-libs at rev `052344f6f` over the public GitHub
-  mirror (`crates/automation/src/security.rs`), not from a running server: the app was not launched. The
-  `auth`/`auth.challenge` flow, 64-hex token rule, 1 MiB request line, 16 connections, 10 s auth deadline and
-  30 s read/write timeout are code facts at that rev.
-- `docs/control-protocol.md` (updated in this release) documents authentication but still quotes a **4 MiB**
-  request line and a **5-minute** idle wait; the shared transport constants at the pinned rev are 1 MiB and a
-  30 s timeout. Code and pin win; treat the doc's two figures as stale. Its method table also omits `ui.find`,
-  `ui.type`, `ui.release`, `ui.ime` and `ui.capsLock`; those are dispatch arms in `crates/ui-egui/src/control.rs`.
-- `ui.find` semantics come from craft-libs `crates/automation/src/access.rs`; this repo's docs do not describe them.
-- No script was executed (no build/run). `.mjs` module linking, ScriptUI layout and grant persistence are
-  documented from code and `docs/mcp.md`, not exercised.
-- The layered-TIFF recovery is documented from `tiff_layer_transparency`'s guards and tests, not run against a
-  real multi-layer TIFF in this pass; the code recovers **one** plain normal-blend layer and returns `None`
-  (flattened pixels) for anything else.
-- The release asset's size/SHA-256 are from the orchestrator's probe in the round context, not re-downloaded;
-  the bundle's version and absence of a CLI were checked locally.
+- The agent connection flow was read from craft-libs at rev `22334cf0` and the app's `agents` module, not
+  exercised by opening the GUI or an MCP client. The file names (`agent-connection.json`,
+  `agent-control.token`), fields (`version`, `pid`, `port`, `tokenFile`, `app`) and the challenge handshake are
+  code facts at that rev.
+- The explicit `--control` transport was not run. `docs/control-protocol.md` still quotes a 4 MiB request line
+  and a 5-minute idle wait; `crates/automation/src/security.rs` at the pin has 1 MiB, 16 connections, 10 s auth
+  deadline and a 30 s I/O timeout. Code and pin win.
+- DWG conversion runs through `craft-dwg`/acadrust in a child process; no real drawing was converted in this
+  pass. Version support (2000–2018) and `.dws`/`.dwt` read-only behaviour are from the format table and module
+  docs.
+- Cutting output was not sent to hardware. The machine list says `verified: false`; treat machine parameters
+  and media sizes as untested for a specific cutter.
+- Concept to Vector was not run; the provider registry documents only the offline Image Trace provider. No
+  network/model provider ships in this repo.
+- The layered-TIFF recovery, trim-box default and PDF image limits remain code-derived from v0.25.2; they were
+  not re-run.
+- The release asset size/SHA-256 are from the GitHub API; the bundle's CLI and version were checked locally.
 
 ## 6. Doc-vs-code drift found at this tag (code wins)
 
 | Doc statement | Code reality |
 |---|---|
-| `docs/control-protocol.md`: `ui.find`, `ui.type`, `ui.release`, `ui.ime`, `ui.capsLock` missing from the method table | all five are dispatch arms in `crates/ui-egui/src/control.rs` |
-| `docs/control-protocol.md`: 4 MiB request line, 5-minute idle wait | craft-libs `MAX_REQUEST_BYTES = 1 << 20`, `IO_TIMEOUT = 30 s` at rev `052344f6f` |
-| `README.md` "What's missing": scripting | `script.run`, a partial DOM, ScriptUI and modules ship; only layers/artboards/gradient stops and `#engine` are missing (G6) |
-| `docs/file-format-parity.md` summary: formats opened or placed 34 | `OPEN_EXTS` 57, `PLACE_EXTS` 61 |
-| `ROADMAP.md` / `docs/target-app-parity.md` percentages and counts | lag the code; treat as self-assessments |
-
-**Drift fixed in this release:** `docs/control-protocol.md` and `docs/mcp.md` now document the control token
-and the live-session setup; `docs/effects-parity.md`'s 3D summary row now reads 4 (+3 Classic), matching the
-detail row and the code.
+| `docs/control-protocol.md` opening: "The port has no authentication" | every connection must authenticate (`crates/automation/src/security.rs`, `crates/control/src/server.rs`) |
+| `docs/control-protocol.md`: 4 MiB request line, 5-minute idle wait | `MAX_REQUEST_BYTES = 1 MiB`, `IO_TIMEOUT = 30 s` at rev `22334cf0` |
+| `docs/control-protocol.md` method table omits `ui.find`, `ui.type`, `ui.release`, `ui.ime`, `ui.capsLock`, `agent.folders` | all are dispatch arms in `crates/ui-egui/src/control.rs` |
+| `README.md` "What's missing": scripting | `script.run`, a broad DOM (layers, artboards, images, tracing, palettes) ships; only gradient stops/#engine remain (G6) |
+| `docs/file-format-parity.md` summary: "Formats opened or placed" `~30 \| 37` | `OPEN_EXTS` 62, `PLACE_EXTS` 66; 38 format entries |
+| `ROADMAP.md` headline: 3D has "no base materials" | `crates/three-d/src/material.rs` ships Roughness/Metallic |
+| `docs/gaps.md` history: "33 tools" | `crates/mcp/src/tools/definitions.rs` defines 34 |
+| `docs/effects-parity.md` / `docs/target-app-parity.md` percentage rows | lag the code; treat as self-assessments |
 
 ## 7. Verification commands (environment)
 
 ```sh
 git -C <clone> rev-parse HEAD
-git -C <clone> diff --shortstat v0.25.1..HEAD
-defaults read /Applications/VectorCraft.app/Contents/Info.plist CFBundleShortVersionString   # 0.25.2
-/Applications/VectorCraft.app/Contents/MacOS/VectorCraft --version                            # vectorcraft 0.25.2
-ls /Applications/VectorCraft.app/Contents/MacOS                                               # VectorCraft (no CLI)
+git -C <clone> diff --shortstat v0.25.2 v0.25.3
+defaults read /Applications/VectorCraft.app/Contents/Info.plist CFBundleShortVersionString   # 0.25.3
+/Applications/VectorCraft.app/Contents/MacOS/VectorCraft --version                            # vectorcraft 0.25.3
+/Applications/VectorCraft.app/Contents/MacOS/vectorcraft-cli --version                        # vectorcraft-cli 0.25.3
+ls /Applications/VectorCraft.app/Contents/MacOS                                               # VectorCraft, vectorcraft-cli
 ```

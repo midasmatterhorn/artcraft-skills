@@ -1,3 +1,63 @@
+# 2026-12-10 — v0.25.2 -> v0.25.3
+
+New pin: **v0.25.3** (`c390b247d77ec5ee50ac5e2bde6acb41c7fa8b9d`, 2026-12-07). Previous pin: v0.25.2
+(`b8e28a9f71e78638233896dab6fd709b423c83e5`). Delta: **1,382 files changed, +234,190 / -14,594**
+(`git diff --shortstat v0.25.2 v0.25.3`). A patch number over a large feature release; the GitHub release
+body aggregates changes since v0.21.0, so it is not a per-release inventory. Installed bundle checked:
+`0.25.3`, `ai.storyteller.vectorcraft`, binary prints `vectorcraft 0.25.3`, and **the bundle now ships
+`Contents/MacOS/vectorcraft-cli`** (`vectorcraft-cli 0.25.3`).
+
+## Headline counts — every value re-measured
+
+| Surface | v0.25.2 | v0.25.3 |
+|---|---:|---:|
+| Engine command ids | 1,081 | **1,116** (+35) |
+| UI commands (app / MCP catalogue) | 538 / 538 | **548 / 548** (+10) |
+| MCP tools | 33 | **34** (+`agent_folders`) |
+| MCP prompts / resources | 8 / 4 + 4 | **8 / 4 + 4** |
+| Control methods (canonical / accepted) | 34 / 35 | **35 / 36** (+`agent.folders`) |
+| CLI subcommands | 8 | **8** (flags changed) |
+| Browser API calls | 11 | **11** |
+| Open / place extensions | 57 / 61 | **62 / 66** (+`.dwg/.dws/.dwt/.cgm/.jpe`) |
+| Format catalogue (read / write) | 35 (33 / 22) | **38 (36 / 24)** (+CGM, +DWT, +DWG; PICT now writable) |
+| Save formats | 7 | **7** |
+| Photoshop-style filters | 57 | **57** |
+| Effect catalogue | 134 | **134** (same ids) |
+| Tools | 111 | **111** |
+| Panels | 54 | **56** (+Concept to Vector, Swatch Strip) |
+| Interface languages | 29 | **31** (+Arabic, +Persian) |
+| Native file version / document model | 4 / 3 | **4 / 3** |
+
+Measured by set-diffing definitions, then cross-checked with the installed CLI: `vectorcraft-cli commands`
+1,686 entries (540 UI, 1,146 non-UI), `document.formats` 38 (36/24), `effect.list` 134.
+
+## What changed (verified against code)
+
+- **AGENTS-IMPACT — agent connection model.** Plain `vectorcraft-cli mcp` finds the open window through
+  `agent-connection.json` + `agent-control.token` in the settings folder and authenticates with
+  `auth.challenge`; no port or token in client config. `--when-closed launch|headless|error` is new;
+  `--connect` is deprecated. `agent_folders` (MCP) / `agent.folders` (control) report the confined folders.
+  Explicit `--control` keeps its 64-hex token requirement.
+- **DWG read/write (new).** `.dwg`/`.dws` read and `.dwt` templates open through a child-process DXF
+  conversion; export writes DWG 2000–2018. Absent on web and FreeBSD aarch64 (`crates/cad/src/dwg.rs`).
+- **CGM read (new)** and **PICT write (new)** (`crates/metafile/src/pict.rs`; `formats.rs`).
+- **Cutting (new).** `cut.machines/preview/dryRun/export`, Cut… and Dry Run UI; 21 machines, HP-GL/GP-GL/
+  Silhouette; no device I/O (`crates/cut/`, `crates/engine/src/cmd/cutjob.rs`).
+- **Concept to Vector (new).** Offline Image Trace provider, five styles; no prompt, raster output, network
+  or model (`crates/engine/src/concept_vector.rs`, `crates/engine/src/cmd/conceptvector.rs`).
+- **3D base material.** Live 3D effects take `material {roughness, metallic}` with a glTF metallic-roughness
+  BRDF; still no Substance/material library or ray tracing (`crates/three-d/src/material.rs`).
+- **Scripting.** Layers, artboards, groups, compound paths, images, tracing, save/open and ScriptUI palettes
+  now work; gradient stops and `#engine` remain missing (`crates/engine/src/script/`).
+- **Plug-in panels.** New `panel` kind with events and allowlisted commands; API levels 1–4
+  (`crates/plugins/src/{panel,events}.rs`).
+- **New commands/UI.** 35 engine ids including `object.stepAndRepeat`, `addon.arrange.*`,
+  `addon.cleanup.releaseAll`, `addon.color.randomFill/screenMarks`, `proof.*` language packs,
+  `script.palettes`, `plugin.panelEvent`, `links.marked`, `document.setSaved`; 10 net UI rows including
+  `prefs.agents`, `ui.cutDialog`, `ui.conceptVector*`, `view.curvatureComb`, `window.pluginPanel`.
+- **CLI packaging.** `packaging/macos/package.sh` copies and signs the CLI into the app bundle; the separate
+  `vectorcraft-cli-0.25.3-macos-universal.zip` remains a fallback.
+
 # 2026-12-03c — v0.25.1 -> v0.25.2
 
 New pin: **v0.25.2** (`b8e28a9f71e78638233896dab6fd709b423c83e5`, 2026-12-03). Previous pin: v0.25.1

@@ -1,0 +1,3 @@
+interface:
+  display_name: "NoteCraft"
+  short_description: "Local-first OneNote-style notebooks as plain HTML/Markdown folders, drivable by CLI, control channel and MCP"

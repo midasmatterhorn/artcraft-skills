@@ -1,3 +1,117 @@
+# 2026-12-10 — v0.16.0 -> v0.17.0
+
+Re-pinned: v0.16.0 (`acc15a98e03ce38340814a9072c7c5dbc269e906`) → **v0.17.0**
+(`f9c9743b404ebac056d6f3ee79d1efcdcffe3d32`, "Merge pull request #2581 from
+UCSLabs/release/v0.17.0", committed 2026-12-09, published 2026-12-09T16:46:23Z). The upstream slug
+is **UCSLabs/mailcraft** (the old `UCS-Care-Group` name survives only in some README links).
+1614 commits, **927 files changed, +203 541 / −8 802**, read from the tree diff (both tags are in
+the checkout). MailCraft is still not installed here — no bundle — but the **release CLI was
+downloaded, checksum-verified and run** (`mailcraft-cli 0.17.0`), so the counts below are
+source-derived and cross-checked live.
+
+## Counts that moved
+
+- **Engine commands: 399 → 432** (+33, none removed): `account.setDefault`,
+  `account.setEncryption`, `account.setSigning`, `compose.deliveryReceipt`, `compose.editQuote`,
+  `compose.encrypt`, `compose.picture.replace`, `compose.removeForwardHeaders`, `compose.removeQuote`,
+  `compose.removeRecipients`, `compose.sign`, `file.print`, `file.saveAsPdf`, `mail.decryptAgain`,
+  `mail.details`, `mail.savePicture`, `rules.edit`, `search.favorite`, `search.unfavorite`,
+  `sync.{ewsDirectoryRequest,applyEwsDirectory,imapFetchRequest,applyImapFetch,zimbraRequest,applyZimbra,zimbraFetchRequest}`,
+  `view.{collapseAllGroups,collapseGroup,columns,expandAllGroups,expandGroup,olderByMonth,todoList}`
+  (`crates/engine/src/cmd/`). Live `mailcraft-cli commands --json` answers the same 432.
+- **Window commands: 110 → 115** (+5, none removed): `ui.showFormattingMarks` (Format Text ›
+  Paragraph), `ui.showBcc`, `ui.showCc` (Message), `ui.keepPictures`, `ui.startView` (File › Options)
+  (`UI_COMMANDS`, `crates/ui-egui/src/lib.rs`).
+- **Feature catalogue: 258/319 → 267/323 in scope (80.9% → 82.7%)**; rows 336 → 340, 17 out of scope
+  (`crates/engine/src/catalog.rs`). The generated `docs/parity-checklist.md` now agrees with the
+  code (it said 396 commands when the code held 399 last round).
+- **MCP tools: 20 → 20** — same names; `list_events` gained `calendars`, and an event now reports
+  its calendar, `uid` (framed as untrusted), private/cancelled marks and the owner's answer;
+  `read_message`/`mail.get` answer `encrypted`/`encryptedFormat` for an Encrypted message and
+  nothing of what it opens to (`crates/mcp/src/tools.rs`, `docs/mcp.md`). Protocol `2025-06-18`,
+  1 MiB line cap unchanged.
+- **Control-channel method names: 21 → 21** — unchanged: 18 dispatch arms (one is
+  `"engine.execute" | "command"`) plus `auth` and `auth.challenge`. `crates/control-key/` and
+  `apps/mailcraft/src/control_server.rs` have **no diff**. New behaviour: `engine.execute` and the
+  shorthand arm refuse any command that would turn Encrypt off (`refused_from_outside`), and every
+  request marks the window as driven for a few frames (`touch_control`).
+- **CLI: 14 subcommands / 18 long flags → unchanged.** Behaviour: `sync`/`import`/`import-pst`/`run
+  --save` take the mailbox lock; `mcp --file` takes it too (one client per mailbox file); a sample
+  round trip still works (`run --save` → `info` → `export` → `convert`).
+- **Crates/apps: 31/4 → 33/4** — `crates/print` (PDF layout and writing) and `crates/zimbra`
+  (Zimbra's SOAP/JSON web service, switched off behind `MAILCRAFT_ZIMBRA=1`). `docs/architecture.md`
+  still says "30 crates".
+- **Mailbox form: 4 → 5** — `VERSION = 5`, `OLDEST = 3`; a form 3/4 file is rewritten as form 5 on
+  the first changed save with `<file>.before-<version>` beside it; **v0.16.0 and earlier refuse a
+  file saved by this version** (`crates/engine/src/{store_index,store_before}.rs`).
+- **Languages: 18 → 19 `Lang` values / 16 → 17 catalogues** — Turkish joined as a preview
+  (`crates/i18n/src/lib.rs`, `crates/i18n/po/tr.po`).
+- **Commands carrying a shortcut: 56 → 59** — `file.print` (Mod+P), `view.collapseGroup`
+  (ArrowLeft), `view.expandGroup` (ArrowRight). (Previous rounds counted `.key(...)` call sites,
+  which over-counts; the live `commands --json` `shortcut` field is the authority.)
+- **Agent classes (live): 269/82/48 → 291/83/58** safe/owner/never over the 432 ids.
+  **Fuzz targets: 33 → 40** (`attext`, `autoconfig`, `jmap_event_stream`, `openpgp_decrypt`,
+  `smime_decrypt`, `svg`, `zimbra`). **Tests: 11 917 → 14 299** `#[test]`.
+
+## Automation-surface changes
+
+- **Encryption is one-way for agents.** `compose.encrypt` is `safe` only with `"value": true`;
+  every other value (including a bare toggle) classifies as `never`, and the control channel refuses
+  it with "Encrypt is turned off only by you". `account.setEncryption` that would turn the account
+  setting off is refused the same way. `compose.sign` that turns signing off asks the owner every
+  time (`Asked(Class::Send)`; headless: refused). `account.setSigning` and
+  `account.setEncryption` are `never`.
+- **Encrypted content never reaches an agent**: `mail.get`/`read_message` give `encrypted`,
+  `encryptedFormat`, the encrypted file's own `body`/`attachments` and a null `digitalSignature`;
+  `mail.decryptAgain` is `never`; `screenshot` is refused while an opened Encrypted message is on
+  screen; nothing of it enters search, rules, previews, notifications or printing.
+- **New engine commands** all reachable through `execute`/`batch`/`engine.execute`: signing and
+  encryption (`compose.sign`, `compose.encrypt`, `compose.removeRecipients`,
+  `account.setSigning`, `account.setEncryption`), printing (`file.print`, `file.saveAsPdf`),
+  Encrypted-mail retry (`mail.decryptAgain`), reading (`mail.details`, `mail.savePicture`),
+  composing (`compose.deliveryReceipt`, `compose.editQuote`, `compose.removeQuote`,
+  `compose.removeForwardHeaders`, `compose.picture.replace`), view/search (`view.columns`,
+  `view.todoList`, `view.olderByMonth`, group collapse/expand, `search.favorite`,
+  `search.unfavorite`, `account.setDefault`), rules (`rules.edit`, class `settings`) and host-only
+  sync (`sync.ewsDirectory*`, `sync.imapFetch*`, `sync.zimbra*`, all `never`).
+- **New file params** in `FILE_PARAMS`: `file.print`/`file.saveAsPdf` write `pdf`, `mail.savePicture`
+  writes a picture; an agent may name those paths only inside `--files DIR`.
+- **New window commands**: `ui.showFormattingMarks`, `ui.showBcc`, `ui.showCc`, `ui.keepPictures`,
+  `ui.startView`.
+- **New switched-off surface**: `AccountKind::Zimbra` needs `MAILCRAFT_ZIMBRA=1`; off, a Zimbra
+  account opens and shows its mail but syncs nothing. CalDAV/CardDAV remain behind `MAILCRAFT_DAV=1`.
+- **Auth hardening, not a new mechanism**: OAuth identity tokens are validated against the provider,
+  client id and expiry; a token not meant for MailCraft is refused (`crates/net/src/oauth.rs`).
+
+## Doc corrections and drift
+
+- `ROADMAP.md` is stale again: "344 commands · 29 crates", "251 / 316 (79.4%)", "8,413 tests".
+  `docs/architecture.md` says 30 crates. `docs/gaps.md` gap 17 says "57 of 322"; the code says 56 of
+  323. Gap 18 calls v0.16.0 the newest release. Gap 8 still says "format 3".
+- `docs/parity-checklist.md` (generated) is accurate at this tag: 267/323, 432 commands.
+- The release body's asset table and `SHA256SUMS.txt` agree with the digests measured here.
+
+## Not verified
+
+- No GUI, no control-channel session, no real server: signing/encryption, Exchange calendars and
+  contacts, JMAP accounts and Zimbra mail are verified as code paths with tests.
+- Printing was not sent to a printer; the PDF writer was read and its command surface checked.
+- Windows-only behaviour (drag a message out as `.eml`, PDF opens in the viewer) is from code and
+  release notes. The Android build is documented from the tree and the release notes; the Play
+  listing was not observable.
+
+## Method
+
+- `git -C <clone> rev-parse HEAD` → `f9c9743b404ebac056d6f3ee79d1efcdcffe3d32`;
+  `git describe --tags` → `v0.17.0`; `git fetch --depth 1 origin tag v0.16.0` brought the old tag in,
+  so all deltas are tree diffs.
+- Counts by `git grep`/`python3` extraction (see `evidence.md` §3 and §7), then cross-checked with
+  `mailcraft-cli 0.17.0` (`--version`, `commands --json`, `parity`) and, for the old column, with the
+  0.16.0 CLI asset.
+- A sample mailbox was created in a scratch folder outside the checkout (`run --sample --save`),
+  read (`info`, `list`), exported (`export` → `.mbox`) and converted back; the checkout stayed clean
+  (`git status --porcelain` empty).
+
 # 2026-12-03 — v0.15.0 -> v0.16.0
 
 Re-pinned: v0.15.0 (`448ad7a7026d97b9dd8538bce55ff6232f9ae94c`) → **v0.16.0**

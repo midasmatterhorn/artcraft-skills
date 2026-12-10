@@ -1,147 +1,178 @@
-# Craft Anything — evidence ledger (tag v0.6.1)
+AGENTS-IMPACT: the control/auth surface changed at v0.7.0 — an integrator must re-check the repo AGENTS-anything claims. (1) **An agent's CLI is pinned to the run's mode**: `cli_run_mode()` reads `CRAFT_ANYTHING_AGENT`; only a Deep run may go Deep, any other value keeps it in Clean room, and `--deep` is refused with a stderr note (`crates/engine/src/tool.rs`; verified live — see probe 4). (2) **`--allow-run` is ignored for an agent's CLI**: only the person can allow tools that run code or change the computer; the flag prints a refusal note for an agent caller (`apps/craft-anything-cli/src/main.rs` `allow_run_for`, `caller`). (3) **Only the person answers an approval**: `project_inbox_answer` returns `NoPermission` for `Caller::Mcp` and `Caller::Agent` ("An agent can't answer an approval") — new enforcement; v0.6.1 had none (`crates/engine/src/tools/project_tools.rs`). (4) **Only the person loosens asset spending**: `project_assets_allow` / `project_assets_budget` now refuse an agent turning generation on or raising the budget (an agent may only lower or turn it off); at v0.6.1 any caller could set them (`crates/engine/src/tools/project_tools.rs` `agent()`). (5) **New credential store**: `web_site_sign_in` keeps a per-site browser profile in a private folder (`sign-ins/`) under the app's config folder, reuses a copy for that exact host+port, is deleted by `web_site_sign_out`, and both tools are dropped in MCP `--restricted` mode (`crates/engine/src/tools/site_sign_in.rs`, `crates/mcp/src/lib.rs` `ACTS_ON_DESKTOP`). (6) **Credential files are now owner-only**: `config.toml` is written `0600` in a `0700` folder, inbox requests/answers and saved-sign-in locks are `0600` (`crates/engine/src/settings.rs`, `crates/engine/src/inbox.rs`). (7) **A builder's shell command that names no timeout now stops after 20 minutes** (Claude Code `BASH_DEFAULT_TIMEOUT_MS`, max = the run's shell budget) (`crates/ai/src/cli_agents/mod.rs` `agent_env`). The MCP flag set itself is unchanged (`--all-tools`, `--restricted`, `--allow-web`, `--allow-capture`, `--inbox`, `--target`), and the Clean-room tool allow-list grew 108 → 117 (the nine additions include `web_site_sign_in`/`web_site_sign_out`, `project_builder_set`, `engines_analysis_stop`).
 
-Audit basis: this checkout is tag **`v0.6.1`**, commit **`48a9c5a60ff83ff620f98661339be6281a7debc6`**
-("Merge tested main for v0.6.1", 2026-11-11; shallow clone of the release tag). Inspection date
-**2026-11-12**. The previous tag **`v0.5.0`** = `622d023cdfdb91c00df8b9a37c486a2a18fb0917` is the
-other shallow root and was diffed for the delta. The installed bundle is 0.6.1
-(`CFBundleIdentifier` `ai.storyteller.craft-anything`); its bundled `craft-anything-cli --version`
-prints `craft-anything-cli 0.6.1`; the GUI was never launched.
+# Craft Anything — evidence ledger (tag v0.7.0)
 
-## CLI availability (measured 2026-11-15)
+Audit basis: this checkout is tag **`v0.7.0`**, commit **`147ae6fec8af767c5e90dc190794c2610431d52e`**
+("Merge tested main for v0.7.0", 2026-12-08; shallow clone of the release tag). Inspection date
+**2026-12-10**. The previous tag **`v0.6.1`** = `48a9c5a60ff83ff620f98661339be6281a7debc6` was fetched as
+a second shallow root and diffed for the delta. The installed bundle is 0.7.0
+(`CFBundleShortVersionString` 0.7.0, `CFBundleIdentifier` `ai.storyteller.craft-anything`); its bundled
+`craft-anything-cli --version` prints `craft-anything-cli 0.7.0`; the GUI was never launched and the app
+binary was not executed.
 
-- Release asset: `craft-anything-cli-0.6.1-macos-universal.zip` — **27.9 MB** (27,891,145 bytes, HTTP
-  `content-length`).
-- `SHA256SUMS.txt` entry: `ddbae05f52a5526e149f656b0b44cf73a60ad9ec0a33d718f330bf231b988c2f  craft-anything-cli-0.6.1-macos-universal.zip`
-  — the downloaded file's `shasum -a 256` matched it.
-- Bundle: `find "/Applications/Craft Anything.app" -name 'craft-anything-cli'` →
-  `/Applications/Craft Anything.app/Contents/MacOS/craft-anything-cli` (the app path contains a space,
-  so quote it); that copy prints `craft-anything-cli 0.6.1`, the same build as the app.
-- Ran on 2026-11-15: downloaded the zip from `https://github.com/storytold/craft-anything/releases/download/v0.6.1/`,
-  compared the checksum, unzipped it (top-level `craft-anything-cli-0.6.1-macos-universal/craft-anything-cli`)
-  and ran `craft-anything-cli --version` → `craft-anything-cli 0.6.1`.
+## Live probes (installed bundle, read-only)
 
-v0.5.0 → v0.6.1 delta (tree diff, 499 files, +51,694/−3,455): engine tools **301 → 303** in the
-same 17 toolsets (`core` 35 → 36 for `core_text_read`; `projects` 20 → 21 for
-`project_approvals_set`); `MIN_TOOLS` stays 271. A per-project **approval policy** landed for seven
-builder action kinds (allow/ask/refuse, unset following Auto mode); `craft.json` 2 → 5
-(`approvals`, `agent_session_deep`, `capture_deep`), `build-progress.json` 1 → 2 (`checked`) and
-`transcript.json` 1 → 2 (`deep`). Coding-agent built-ins 9 → 12 (Aider, Grok Build, Devin) with a
-new grants table, and the known CLI list 11 → 14. UI languages 15 → 17 (Thai, Estonian). The
-installed CLI prints **323** commands (303 + 20 AI/setup). **Doc drift, still uncorrected:**
-README says "320 tools (300 in the engine)" and `docs/STATUS.md` says "300 engine tools (320 with
-the AI and setup layers')" against 303/323 in the generated list; `docs/file-formats.md`'s
-`config.toml` row says `SETTINGS_VERSION` = 2 while the code constant is 3.
+| Probe | Reading |
+|---|---|
+| 1. Start of round, 2026-12-10, `Info.plist` `CFBundleShortVersionString` | **0.7.0** |
+| 2. Start, bundled `Contents/MacOS/craft-anything-cli --version` | `craft-anything-cli 0.7.0` |
+| 3. Start, bundled CLI `commands --json` / `capabilities` | **334** commands; capabilities `tools` 334, `version` 0.7.0, `analysis_mode` clean-room |
+| 4. Mode pinning, live | `CRAFT_ANYTHING_AGENT=clean-room … --deep core-session-show` → prints "`--deep` is ignored: a coding agent started by Craft Anything is running this command in a Clean room run, so it stays in Clean room", and the result reports `analysis_mode: clean-room` |
+| 5. End of round, same probes | CLI `0.7.0`, plist `0.7.0`, `commands` 334, `capabilities` tools 334 / version 0.7.0 |
+| 6. Release asset, downloaded and checked | `craft-anything-cli-0.7.0-macos-universal.zip`, 30,864,762 bytes; `shasum -a 256` = `e1d3e13ac019096f48650b08870e8b35d2cfc5db829a83b5fbfaefa47a48f2eb`, equal to the release's `SHA256SUMS.txt`; the unzipped binary prints `craft-anything-cli 0.7.0` |
 
-## 1. Capability claims → evidence → tier
+No launcher update happened mid-round: the start and end readings are identical (`Dec 8 19:25` bundle
+mtime, version 0.7.0), so every count below is from the v0.7.0 tag and matches the live bundle.
+
+## Release notes v0.6.1 → v0.7.0 (GitHub, `gh api repos/storytold/craft-anything/releases`)
+
+Upstream calls it "the biggest release since 0.6.1: more than 1,100 changes … fixes for over 50
+problems people reported". User-facing items, summarised (never used as a fact source — each claim
+below was re-checked in code):
+
+- **Builds**: a builder shell command that names no timeout now stops (was holding builds for hours);
+  HTTP 429s are retried by themselves; a used-up Claude Code 5-hour/weekly plan limit stops the build
+  with its reset time; Claude Code respects its own model setting and loads tool schemas on demand;
+  a question asked with "Change it" on no longer edits the app; queued requests survive a restart.
+- **AI**: new coding agents Kimi Code CLI, ZCode, Hermes and (on Windows) DeepSeek Harness; Codex model
+  choice; OpenCode model listing fixed for 2.4; Lemonade and a custom-endpoint tab; OpenRouter free /
+  no-tool models marked; pictures and videos attached to messages; per-backend billing shown.
+- **Websites**: study a site behind a login with a saved sign-in; accessibility and requested-language
+  checks; a website can be pinned as a frozen copy; a HAR can become a stand-in backend and an OpenAPI
+  document.
+- **Deep mode**: Ghidra 12.2 with guided setup, analysis can be stopped, honest fallback when Ghidra's
+  import fails, a macOS `.app` studied as an app.
+- **App**: Approvals menu shows each row's value; UI scale setting; macOS Edit menu; project names in
+  Thai and other scripts preserved; "Just look inside" starts a new investigation.
+- **Engines under the hood**: ~300 reader-hardening changes (archives, firmware/filesystem images,
+  signatures, Swift, .NET, Java, Python 3.15 bytecode, Unity/Unreal textures, source maps, JS bundles),
+  WebAssembly function-body decoding, packet captures, radio recordings.
+
+## 1. Counts, old → new, with the method for each
+
+| Surface | v0.6.1 | v0.7.0 | Method used at this tag |
+|---|---:|---:|---|
+| Engine tools / toolsets | 303 / 17 | **313 / 17** | `grep -c '^- \`' docs/tools.md` = 313; the 17 heading counts (37+55+14+38+8+14+6+24+24+11+14+9+17+1+23+11+7) = 313 |
+| Tool floor `MIN_TOOLS` | 271 | 271 | `crates/engine/src/tool_list.rs:7` |
+| CLI `commands` entries | 323 | **334** | installed `commands --json` length; the 21 ids not in `docs/tools.md` are the AI/setup extras |
+| Named CLI subcommands | 12 | 12 | `Command` enum in `apps/craft-anything-cli/src/main.rs` (11 shown by `--help` + hidden `builder-notes`) + `Tool(Vec<String>)` |
+| MCP tools (Deep, `--all-tools`) | 323 | **334** | live stdio `initialize` + `tools/list` |
+| MCP tools (Clean room, `--all-tools`) | 108 | **117** | live `tools/list`; the 117 ids equal `crates/engine/src/clean_room.rs` `TOOLS` exactly (set equality checked) |
+| MCP prompts | 6 | 6 | live `prompts/list` = `PROMPTS` (`crates/mcp/src/prompts.rs`) |
+| Versioned file rows | 12 | **15** | `grep -cE '^\| \`' docs/file-formats.md` |
+| `craft.json` / settings / `.cany` / transcript / build-progress / pin / feed | 5 / 3 / 1 / 2 / 2 / 2 / 5 | **7 / 3 / 1 / 2 / 2 / 3 / 6** | the `*_VERSION` constants in code (line numbers in the skill) |
+| UI languages (`LANGUAGES`) | 17 | 17 | `grep -cE 'LangInfo \{ code:' crates/ui-egui/src/i18n.rs` |
+| Project toolchains | 8 | 8 | `grep -c '\[\[toolchain\]\]' crates/engine/src/toolchains.toml` |
+| Built-in agent adapters / adapter modules / known CLIs | 12 / 9 / 14 | **14 / 11 / 16** | `Arc::new` rows in `built_in()`; `ls crates/ai/src/cli_agents/adapters/*.rs`; rows inside `KNOWN` in `crates/ai/src/cli_agents/mod.rs` |
+| Approval kinds | 7 | 7 | `KindRow {` rows in `ACTION_KINDS` (`crates/engine/src/workspace.rs`) |
+| Workspace crates / apps | 13 / 3 | 13 / 3 | `ls crates`, `ls apps` |
+
+**Count correction (method).** The previous ledger counted known agent CLIs with
+`grep -c '^    ("' crates/ai/src/cli_agents/mod.rs`, which now also matches two Windows install-location
+rows (`mod.rs:227-228`) and reports 18. Counted inside the `KNOWN` table the list holds **16** rows
+(14 in v0.6.1 + Qwen Code and Goose). Both bases are stated so the integrator isn't surprised by 16 vs 18.
+
+**Toolset deltas (nothing removed).** `core` 36 → 37 (`core_evidence_groups_list`), `formats` 36 → 38
+(`game_unreal_sound_export`, `web_openapi_export`), `browser` 22 → 24 (`web_site_sign_in`,
+`web_site_sign_out`), `projects` 21 → 23 (`project_ai_requests_show`, `project_usage_reset`), `setup`
+9 → 11 (`engines_analysis_stop`, `plugins_test`), `build` 6 → 7 (`build_files_search`). Extras went 20 →
+21 (new: `project_builder_set`). Clean room 108 → 117 (+`build_files_search`,
+`core_evidence_groups_list`, `engines_analysis_stop`, `plugins_test`, `project_ai_requests_show`,
+`project_builder_set`, `project_usage_reset`, `web_site_sign_in`, `web_site_sign_out`; none removed).
+
+**Doc drift, uncorrected at this tag.** `README.md:191` still says "320 tools (300 in the engine …)" and
+`docs/STATUS.md:428` still says "300 engine tools (320 with the AI and setup layers')" against 313/334;
+`docs/file-formats.md:13` still gives `SETTINGS_VERSION` = 2 while `crates/engine/src/settings.rs:316`
+says 3 (the same drift as the v0.3.0, v0.5.0 and v0.6.1 audits); `docs/tool-status.md`'s "Added since
+the audit" list still names 16 tools and includes only one of the 10 added at this tag
+(`project_ai_requests_show`).
+
+## 2. Capability claims → evidence → tier
 
 | # | Claim | Evidence (repo-relative) | Tier |
 |---|---|---|---|
-| 1 | 303 engine tools in 17 toolsets; each an MCP tool + CLI command + agent tool | `docs/tools.md` (generated, 303 tool rows); `crates/engine/src/tool_list.rs` `MIN_TOOLS = 271` and `report()` | implemented |
-| 2 | Toolset sizes: core 36, native 55, apple 14, formats 36, managed 8, android 14, java 6, adb 24, browser 22, javascript 11, runtime 14, frida 9, application 17, database 1, projects 21, setup 9, build 6 | `docs/tools.md` section headings (sums to 303) | implemented |
-| 3 | The CLI's `commands` list is 323, not 303: 20 AI/setup tools on top (`rebuild_*` 9, `assets_key_*` 3, `ai_model*` 4, `setup_*` 4) | installed `craft-anything-cli commands` (323 rows) diffed against the 303 ids in `docs/tools.md`; `apps/craft-anything-cli/src/main.rs` `make_engine` (adds `craft_anything_ai::tools()` and `craft_anything_setup::tools::specs()`); `crates/ai/src/rebuild/tools.rs`, `model_tools.rs`, `key_tools.rs`; `crates/setup/src/tools.rs` | implemented |
-| 4 | 12 named CLI subcommands, 11 shown by `--help`, hidden `builder-notes`, plus the external tool pass-through | `apps/craft-anything-cli/src/main.rs` `Command` (12 variants + `Tool(Vec<String>)`); installed `--help` | implemented |
-| 5 | MCP lists 323 tools in Deep `--all-tools` and 108 in Clean room `--all-tools`; 6 guided prompts | live `tools/list` and `prompts/list` against the installed CLI; `crates/mcp/src/lib.rs` `listed`/`tools_list`; `crates/mcp/src/prompts.rs` `PROMPTS` (6); `crates/engine/src/clean_room.rs` `TOOLS` (108 ids) | implemented |
-| 6 | Shared-host MCP mode: `--restricted`, `--allow-web`, `--allow-capture`, `--inbox`, `--target` | `apps/craft-anything-cli/src/main.rs` `Command::Mcp`; `crates/mcp/src/lib.rs` `restricted_refusal` — unchanged at v0.6.1 | implemented |
-| 7 | `core_text_read` (new): paged text read, UTF-8 / BOM'd UTF-16, 200 lines default, 2,000 max, 256 KiB a page, 64 MiB a file, binary refused, runs nothing; Deep-only | `crates/engine/src/tools/text_tools.rs`; `docs/tools.md` `core` list; `docs/tool-status.md` "15 new"; absent from `crates/engine/src/clean_room.rs` | implemented; unit-tested, not in the 2026-10-16 functional audit |
-| 8 | `project_approvals_set` (new): seven kinds, allow/ask/refuse/default, Auto-mode defaults; an agent's call can only tighten | `crates/engine/src/tools/project_tools.rs`; `crates/engine/src/workspace.rs` `ACTION_KINDS`, `Manifest::approval`, `Agent` caller check; `crates/engine/src/clean_room.rs` (allowed); `docs/claude-code.md` | implemented |
-| 9 | Approval policy recorded per project in `craft.json` `approvals`; Auto on allows web/commands/outside_files and refuses the other four; Auto off asks for all but web | `crates/engine/src/workspace.rs` `ACTION_KINDS` rows `auto`/`manual`; `docs/schemas/craft.schema.json` `approvals`; `docs/file-formats.md` manifest 5 | implemented |
-| 10 | 12 built-in coding-agent adapters (9 with their own module) and 14 known agent CLIs; Aider, Grok Build and Devin added | `crates/ai/src/cli_agents/adapters.rs` `built_in` (12 `Arc::new`), `crates/ai/src/cli_agents/adapters/*.rs` (9 files), `crates/ai/src/cli_agents/mod.rs` `KNOWN` (14) | implemented; declarations only — no live run here |
-| 11 | Grants table: Claude Code, Copilot (ACP) and Grok (ACP) get tool server + approvals; Codex, OpenCode and DeepSeek Harness get the server without our approvals; Devin's print path gets neither, while its ACP build path hands over the server and approvals; Gemini CLI, Antigravity, Hermes, Maki and Aider get neither | `crates/ai/src/cli_agents/grants.rs` `DECLARED`; `crates/ai/src/cli_agents/adapters/devin.rs` ACP note | implemented (typed declarations checked by tests) |
-| 12 | Deep Claude Code builders may start subagents; Clean room leaves `Agent` out | `crates/ai/src/cli_agents/adapters.rs:459` and `crates/ai/src/cli_agents/mod.rs:1932`; `docs/claude-code.md` | implemented |
-| 13 | Clean room vs Deep; only 108 tools run/list in Clean room; Clean room is a rule, not an OS sandbox | `crates/engine/src/clean_room.rs`; `crates/mcp/src/lib.rs` `listed`; `README.md` "Clean room or Deep" | implemented |
-| 14 | Versioned project files, newer files never downgraded; manifest 5, settings 3, `.cany` 1, transcript 2, build-progress 2, pin 2, feed 5; docs table has 12 rows | `docs/file-formats.md`; `crates/engine/src/workspace.rs:83`; `crates/engine/src/settings.rs:222`; `crates/engine/src/project.rs:22`; `crates/ai/src/context.rs:22`; `crates/engine/src/workspace/progress.rs:21`; `crates/engine/src/pins.rs:37`; `crates/engine/src/feed.rs:19`; `crates/engine/src/versioned.rs` | implemented; settings row of the doc is stale (says 2) |
-| 15 | Mode is recorded with the work: `agent_session_deep`, `capture_deep`, transcript `deep`; a pre-v4 session and pre-v5 capture migrate as Deep, a capture with no recorded mode is studied again, and a transcript without `deep` resumes only in Deep | `crates/engine/src/workspace.rs` `manifest_v3_to_v4`/`manifest_v4_to_v5`; `crates/ai/src/rebuild/study.rs` `capture_deep`; `crates/ai/src/rebuild/mod.rs` `capture_in_mode`; `crates/ai/src/context.rs` `TRANSCRIPT_VERSION` 2; `docs/file-formats.md` | implemented |
-| 16 | A fully passing check round is kept in `build-progress.json` `checked` and stands while its inputs are unchanged | `crates/ai/src/rebuild/kept_check.rs`; `crates/engine/src/workspace/progress.rs` `CheckedBuild`; `docs/schemas/build-progress.schema.json` | implemented |
-| 17 | `rebuild` flags unchanged (`--rounds` default 2, `--backend`, `--unattended`, `--projects-dir`, `--project-folder`, `--existing`, `--continue-in`, `--resume`, `--deep`/`--clean-room`, `--build-with`, `--generate-assets`); a folder already holding a project becomes a follow-up and refuses the new-project-only flags | `apps/craft-anything-cli/src/rebuild_cmd.rs` `RebuildArgs`; installed `rebuild --help`; `crates/ai/src/rebuild/project.rs` `has_project`/`attached_request` | implemented |
-| 18 | 8 new-project toolchains (Rust, Node.js, Python, Go, .NET, Maven, Gradle, Make) | `crates/engine/src/toolchains.toml` (8 `[[toolchain]]`); `docs/STATUS.md` "New-project toolchains" | implemented / unchanged |
-| 19 | 17 UI languages (Thai and Estonian added) | `crates/ui-egui/src/i18n.rs` `LANGUAGES` (17 entries); `crates/ui-egui/src/i18n/{th,et}.tsv`; `docs/localization.md` | implemented |
-| 20 | Codex CLI discovered inside ChatGPT.app/Codex.app after PATH; Settings → AI Check runs `--version`/sign-in status on a worker without a prompt | `crates/ai/src/cli_agents/mod.rs:165` (bundle locations); `docs/codex.md`; `docs/STATUS.md` "Local Codex discovery and sign-in" | implemented; fixture-tested, no live Codex run |
-| 21 | `requests_per_minute` paces every request on an API backend | `crates/ai/src/pace.rs`; `crates/ai/src/config.rs` `requests_per_minute`; `crates/ai/src/lib.rs` paced model | implemented |
-| 22 | `ai add --acp`, `ai key --forget`, `ai test`, and the `ai model`, `effort`, `builder`, `extractor`, `program` and `folder` subcommands | `apps/craft-anything-cli/src/ai_cmd.rs` `AiCommand`; installed `ai --help` | implemented |
-| 23 | README's 320/300 and `docs/STATUS.md`'s 300/320 are stale; quote 303/323 | `README.md:89`, `README.md:190`, `docs/STATUS.md:267` vs `docs/tools.md` and the live `commands`/`capabilities` count | doc drift |
-| 24 | No DRM/login/anti-cheat bypass; dependency installs run code and are consent-gated | `README.md` "Responsible use", "Clean room or Deep" | policy (by design) |
-| 25 | macOS bundle ships `craft-anything-cli` beside the app | bundle `Contents/MacOS/` listing (two executables); `craft-anything-cli --version` → 0.6.1 | verified present |
-| 26 | `setup` writes the plain `mcp` command, so re-running it over an `--all-tools` entry drops the full tool list; `--dry-run` changes nothing | `crates/setup/src/plan.rs` `default_command` (`[cli, "mcp"]`); `crates/setup/src/skill.md` warning | implemented |
-
-## 2. Counts
-
-| Surface | v0.5.0 (measured then) | v0.6.1 (measured now) |
-|---|---:|---:|
-| Engine tools / toolsets | 301 / 17 | **303 / 17** |
-| Tool floor `MIN_TOOLS` | 271 | 271 (unchanged) |
-| CLI `commands` entries | 321 | **323** (303 + 20 AI/setup) |
-| Named CLI subcommands | 12 | 12 (unchanged) |
-| MCP tools (Deep, `--all-tools`) | not captured | **323** |
-| MCP tools (Clean room, `--all-tools`) | not captured | **108** |
-| MCP prompts | 6 | 6 (unchanged) |
-| Versioned file formats (doc rows) | 12 | 12 (versions changed) |
-| UI languages (`LANGUAGES`) | 15 | **17** |
-| Project toolchains | 8 | 8 (unchanged) |
-| Built-in agent adapters / modules / known CLIs | 9 / 6 / 11 | **12 / 9 / 14** |
-| Approval kinds | 0 | **7** |
-| Workspace crates / apps | 13 / 3 | 13 / 3 (unchanged) |
+| 1 | 313 engine tools in 17 toolsets; each an MCP tool + CLI command + agent tool | `docs/tools.md` (generated by `cargo xtask tools`, 313 rows); `crates/engine/src/tool_list.rs` `MIN_TOOLS = 271`, `report()` | implemented |
+| 2 | The CLI's `commands` list is 334, not 313: 21 AI/setup tools on top (`rebuild_*` 9, `assets_key_*` 3, `ai_model*` 4, `setup_*` 4, `project_builder_set`) | installed `commands --json` diffed against the 313 ids in `docs/tools.md`; `apps/craft-anything-cli/src/main.rs` `make_engine` | implemented |
+| 3 | MCP lists 334 tools in Deep `--all-tools` and 117 in Clean room; 6 guided prompts | live `tools/list` and `prompts/list`; `crates/mcp/src/lib.rs` `listed`/`tools_list`; `crates/mcp/src/prompts.rs` `PROMPTS`; `crates/engine/src/clean_room.rs` `TOOLS` (117, set-equal to live) | implemented |
+| 4 | Shared-host MCP mode: `--restricted`, `--allow-web`, `--allow-capture`, `--inbox`, `--target`; restricted also drops the desktop sign-in tools | `apps/craft-anything-cli/src/main.rs` `Command::Mcp`; `crates/mcp/src/lib.rs` `restricted_refusal` (`ACTS_ON_DESKTOP`) | implemented |
+| 5 | 12 named CLI subcommands + external tool pass-through; global `--format/--json/--project/--allow-run/--deep/--clean-room` | `apps/craft-anything-cli/src/main.rs` `Cli`, `Command`; installed `--help` | implemented |
+| 6 | `rebuild` flags unchanged (`--rounds` 2, `--backend`, `--unattended`, `--projects-dir`, `--project-folder`, `--existing edit\|start-from`, `--continue-in`, `--resume`, `--build-with`, `--generate-assets`); a folder already holding a project becomes a follow-up | `apps/craft-anything-cli/src/rebuild_cmd.rs` `RebuildArgs`; `--help` | implemented |
+| 7 | Website sign-in: visible window, per-site profile under the config folder's `sign-ins/`, exact host+port, `web_site_open` reuses a copy unless `signed_in: false`, `web_site_sign_out` deletes it, password/cookie values never read | `crates/engine/src/tools/site_sign_in.rs` `sign_ins_dir`; `crates/engine/src/tools/website_tools.rs` `web_site_open` summary and `reuse_profile` | implemented; GUI window not exercised here |
+| 8 | Stand-in backend from a HAR: `web_standin_build` → `standin.json`, `web_standin_start` listens on loopback only, `web_standin_show` counts refused writes, `web_standin_stop` | `crates/engine/src/tools/standin_tools.rs`; `crates/analysis/src/standin.rs` `STANDIN_VERSION` 2; `docs/file-formats.md` standin row | implemented |
+| 9 | `web_openapi_export` writes one OpenAPI 3.1 document per host, shapes only, no body values, cookies or credentials | `crates/engine/src/tools/web_tools.rs`; `docs/tools.md` `formats` | implemented |
+| 10 | Per-project approvals: seven kinds, allow/ask/refuse/default; Auto on allows web/commands/outside_files and refuses the other four; Auto off asks for all but web; only the person loosens, an agent may only tighten | `crates/engine/src/workspace.rs` `ACTION_KINDS`; `crates/engine/src/tools/project_tools.rs` `project_approvals_set`, `agent()`; `docs/schemas/craft.schema.json` `approvals` | implemented |
+| 11 | Asset spending is person-only: `generate_assets` off by default, budget default $5 (0–10,000); an agent may lower it or turn generation off, never raise or turn on | `crates/engine/src/workspace.rs` `ASSET_BUDGET_USD` 5.0, `asset_budget_usd`, `generate_assets`; `crates/engine/src/tools/project_tools.rs` `project_assets_budget`/`project_assets_allow` with `NoPermission` | implemented (new enforcement) |
+| 12 | Only the person answers an approval; `project_inbox_answer` refuses `Caller::Mcp`/`Caller::Agent` | `crates/engine/src/tools/project_tools.rs` `project_inbox_answer`; unit test asserting `NoPermission` for both callers | implemented (new) |
+| 13 | 14 built-in coding-agent adapters (11 modules) and 16 known agent CLIs; Kimi Code and ZCode added | `crates/ai/src/cli_agents/adapters.rs` `built_in()` (14 `Arc::new`); `crates/ai/src/cli_agents/adapters/*.rs` (11 files); `crates/ai/src/cli_agents/mod.rs` `KNOWN` (16 rows) | implemented; declarations only, no live run here |
+| 14 | Grants table: Claude Code, Copilot (ACP), Grok (ACP) and Kimi Code (ACP) get tool server + approvals; Codex and OpenCode get the server without our approvals; DeepSeek Harness gets the server with approvals "not yet"; ZCode "not yet" for both; Devin both only over ACP; Gemini CLI, Antigravity, Hermes, Maki, Aider and plain get neither | `crates/ai/src/cli_agents/grants.rs` `DECLARED` (one row per adapter, checked by tests against what the adapter hands over) | implemented (typed declarations) |
+| 15 | An agent's CLI is pinned to the run's mode; `--deep` is refused in a Clean-room run; `--allow-run` is ignored for an agent caller; an MCP client or agent starts a new project with generated assets off | `crates/engine/src/tool.rs` `cli_run_mode`, `AGENT_ENV`, `agent_env_value`; `apps/craft-anything-cli/src/main.rs` `caller`/`allow_run_for`; `docs/STATUS.md` "Clean room and Deep mode" row (R2.8: no release up to 0.5.0 reads `CRAFT_ANYTHING_AGENT`); verified live (probe 4) | implemented |
+| 16 | Versioned project files, newer files never downgraded; manifest 7, settings 3, `.cany` 1, transcript 2, build-progress 2, pin 3, feed 6, usage 2, standin 2; docs table has 15 rows | `docs/file-formats.md`; `crates/engine/src/workspace.rs:88`; `crates/engine/src/settings.rs:316`; `crates/engine/src/project.rs:22`; `crates/ai/src/context.rs:22`; `crates/engine/src/workspace/progress.rs:21`; `crates/engine/src/pins.rs:51`; `crates/engine/src/feed.rs:25`; `crates/analysis/src/standin.rs:28`; settings row of the doc is stale (says 2) | implemented |
+| 17 | Website checks: three widths by default (1440/768/390, up to four), an opt-in accessibility floor (`build.a11y_floor`, a floor not an audit) and the requested `website_language` | `crates/engine/src/settings.rs` `web_widths`; `crates/ai/src/rebuild/kinds/a11y_floor.rs`; `crates/ai/src/rebuild/kinds/website.rs`; `crates/engine/src/workspace.rs` `website_language` (manifest 7) | implemented |
+| 18 | Pinned builds, including a frozen website copy served on its own loopback port (`pin.json` version 3 `site`) | `crates/engine/src/pins.rs` `PIN_VERSION` 3, `pin_v2_to_v3`, `Pin::site`, `Sites`; `crates/engine/src/tools/project_tools.rs` `project_pin_*` | implemented |
+| 19 | A fully passing check round is kept in `build-progress.json` `checked` and stands while its inputs are unchanged | `crates/ai/src/rebuild/kept_check.rs`; `crates/engine/src/workspace/progress.rs` `CheckedBuild`; `docs/schemas/build-progress.schema.json` | implemented |
+| 20 | A builder's shell command with no timeout stops after 20 minutes; the person-set ceiling is still pending | `crates/ai/src/cli_agents/mod.rs` `agent_env` (`BASH_DEFAULT_TIMEOUT_MS` = min(shell/2, 20 min), `BASH_MAX_TIMEOUT_MS` = shell); `docs/ROADMAP.md` `[ ]` command-limit items | implemented default / ceiling not implemented |
+| 21 | Retry and plan-limit handling: a 429 is retried, a used-up Claude Code plan limit stops the build with its reset time | `crates/ai/src/failure.rs` `retry_after_secs`, `MAX_RETRY_WAIT`; `crates/ai/src/cli_agents/mod.rs` `plan_limit_fix`, `plan_limit` | implemented |
+| 22 | AI request telemetry and usage reset: `project_ai_requests_show` (times, HTTP status, retry, tokens) and `project_usage_reset` | `crates/engine/src/ai_requests.rs`; `crates/engine/src/tools/project_tools.rs`; `docs/tools.md` `projects` | implemented |
+| 23 | Generated assets: fal.ai key (keychain or private file) or the person's own ComfyUI server; `assets_image_generate` / `assets_model_generate` in the core toolset | `crates/engine/src/tools/asset_tools.rs`; `crates/engine/src/tools/mod.rs`; `docs/tools.md` `core` | implemented |
+| 24 | `core_text_read` unchanged: UTF-8 / BOM'd UTF-16, 200 lines default, 2,000 max, 256 KiB a page, 64 MiB a file, binary refused, runs nothing; Deep-only | `crates/engine/src/tools/text_tools.rs` (`PAGE_BYTES`, `SNIFF`, `MAX_LINES`); absent from `clean_room::TOOLS` | implemented |
+| 25 | Ghidra 12.2 guided setup, a running analysis can be stopped from the app or `engines_analysis_stop`, and a macOS `.app` is studied as an app | `docs/STATUS.md`; `docs/tools.md` `setup`; `crates/engine/src/tools/install_tools.rs`; `crates/engines/src/` | implemented; no Ghidra installed on this machine |
+| 26 | 17 UI languages, 8 toolchains, 13 crates + 3 apps, 7 approval kinds | `crates/ui-egui/src/i18n.rs`; `crates/engine/src/toolchains.toml`; `ls crates`/`ls apps`; `crates/engine/src/workspace.rs` `ACTION_KINDS` | implemented / unchanged |
+| 27 | macOS bundle ships `craft-anything-cli` beside the app | bundle `Contents/MacOS/` listing (two executables); `--version` → 0.7.0 | verified present |
+| 28 | `setup` writes the plain `mcp` command, so re-running it over an `--all-tools` entry drops the full tool list; `--dry-run` changes nothing | `crates/setup/src/plan.rs` `default_command` (`[cli, "mcp"]`); `crates/setup/src/skill.md` warning | implemented |
 
 ## 3. Uncertain / not verified
 
-- GUI behaviour never launched; Simple/Advanced workbench claims come from README + screenshots
-  (`docs/images/`) + the UI crate layout. The new approval-policy UI is documented from code and
-  `docs/claude-code.md`, not observed on screen.
-- Tool-level availability on this machine depends on installed engines; the live `capabilities`
-  run found adb, a Chromium browser, LLDB, Java and objdump, and no Ghidra/JADX/Apktool/Frida/tshark.
-  `craft-anything-cli capabilities` remains the live answer.
-- Codex, Copilot, Grok, Devin, Aider and the other adapters were not exercised here; their status is
-  the README's claim plus the typed grants table, not a live measurement.
-- The 15 new tools in `docs/tool-status.md` are unit/smoke-tested rather than part of the
-  2026-10-16 real-input audit; `core_text_read` is among them.
+- GUI behaviour was never launched: Simple/Advanced flows, the Start Guide, the Approvals menu, UI
+  scale and the macOS Edit menu come from `README.md`, `docs/STATUS.md` and the UI crate layout, not
+  from a screen.
+- Tool-level availability on this machine depends on installed engines; the live `capabilities` run
+  found adb, a Chromium browser, LLDB, Java and objdump, and no Ghidra/JADX/Apktool/Frida/tshark/
+  rizin/rtl_433/Vineflower/ILSpy. `craft-anything-cli capabilities` remains the live answer.
+- Codex, Copilot, Grok, Kimi Code, ZCode, Devin, Aider and the other adapters were not exercised here;
+  their status is the README/STATUS text plus the typed grants table, not a live measurement.
+- The website sign-in flow needs a desktop window and a real site; only its code path, tool text,
+  storage location and restricted-mode exclusion were verified.
+- The 10 tools added at this tag are unit/smoke-tested rather than part of the 2026-10-16 real-input
+  audit; `docs/tool-status.md`'s "added since the audit" list has not been updated for them.
+- The command-limit ceiling (per project, and in Settings) is a `[ ]` roadmap item; only the 20-minute
+  default and the run's shell budget exist in code at this tag.
 - `docs/file-formats.md` still says `SETTINGS_VERSION` = 2; the code and its migration list say 3.
-  This drift has persisted across the v0.1.0, v0.3.0, v0.5.0 and v0.6.1 audits.
+  This drift has persisted across the v0.1.0, v0.3.0, v0.5.0, v0.6.1 and v0.7.0 audits.
 
 ## 4. Verification commands (read-only)
 
 ```sh
-git -C <clone> rev-parse HEAD                                  # 48a9c5a60ff83ff620f98661339be6281a7debc6
-git -C <clone> describe --tags --exact-match                   # v0.6.1
-grep -c '^- `' docs/tools.md                                   # 303
-grep -oE '\(`[a-z]+`, [0-9]+\)' docs/tools.md | wc -l          # 17 toolsets
+git -C <clone> rev-parse HEAD                                  # 147ae6fec8af767c5e90dc190794c2610431d52e
+git -C <clone> describe --tags --exact-match                   # v0.7.0
+git -C <clone> diff --shortstat v0.6.1 HEAD                    # 915 files changed, +184229 −22647
+grep -c '^- `' docs/tools.md                                   # 313
 grep -n 'MIN_TOOLS' crates/engine/src/tool_list.rs             # 271
 grep -cE 'name: "' crates/mcp/src/prompts.rs                   # 6 prompts
-grep -cE '^\| `' docs/file-formats.md                          # 12 versioned files
+grep -cE '^\| `' docs/file-formats.md                          # 15 versioned files
 grep -cE 'LangInfo \{ code:' crates/ui-egui/src/i18n.rs        # 17 UI languages
 grep -c '\[\[toolchain\]\]' crates/engine/src/toolchains.toml  # 8 toolchains
-sed -n '/pub fn built_in/,/^        }/p' crates/ai/src/cli_agents/adapters.rs | grep -c 'Arc::new'   # 12 built-in adapters
-ls crates/ai/src/cli_agents/adapters/*.rs | wc -l              # 9 adapter modules
-grep -c '^    ("' crates/ai/src/cli_agents/mod.rs              # 14 known agent CLIs
-sed -n '/const ACTION_KINDS/,/^];/p' crates/engine/src/workspace.rs | grep -c 'KindRow {'   # 7 approval kinds
-<installed bundle>/Contents/MacOS/craft-anything-cli --version # craft-anything-cli 0.6.1
-<installed bundle>/Contents/MacOS/craft-anything-cli commands | jq 'length'        # 323
-<installed bundle>/Contents/MacOS/craft-anything-cli capabilities | jq '.tools'    # 323
-# MCP tools/list with --all-tools: 323 with --deep, 108 without (Clean room)
-# MCP prompts/list: 6
-grep -n 'pub const MANIFEST_VERSION' crates/engine/src/workspace.rs   # 5
-grep -n 'pub const SETTINGS_VERSION' crates/engine/src/settings.rs    # 3
-grep -n 'pub const FORMAT_VERSION' crates/engine/src/project.rs        # 1
-grep -n 'pub const TRANSCRIPT_VERSION' crates/ai/src/context.rs        # 2
+sed -n '/pub fn built_in/,/^        }/p' crates/ai/src/cli_agents/adapters.rs | grep -c 'Arc::new'   # 14
+ls crates/ai/src/cli_agents/adapters/*.rs | wc -l              # 11 adapter modules
+sed -n '/pub const KNOWN/,/^];/p' crates/ai/src/cli_agents/mod.rs | grep -cE '^    \('   # 16 known CLIs
+sed -n '/const ACTION_KINDS/,/^];/p' crates/engine/src/workspace.rs | grep -c 'KindRow {'   # 7
+<installed bundle>/Contents/MacOS/craft-anything-cli --version # craft-anything-cli 0.7.0
+<installed bundle>/Contents/MacOS/craft-anything-cli commands --json | jq 'length'          # 334
+<installed bundle>/Contents/MacOS/craft-anything-cli capabilities | jq '.tools'             # 334
+# MCP tools/list with --all-tools: 334 with --deep, 117 without (Clean room); prompts/list: 6
+grep -n 'pub const MANIFEST_VERSION' crates/engine/src/workspace.rs          # 7
+grep -n 'pub const SETTINGS_VERSION' crates/engine/src/settings.rs           # 3
+grep -n 'pub const FORMAT_VERSION' crates/engine/src/project.rs             # 1
+grep -n 'pub const TRANSCRIPT_VERSION' crates/ai/src/context.rs             # 2
 grep -n 'pub const BUILD_PROGRESS_VERSION' crates/engine/src/workspace/progress.rs  # 2
-grep -n 'pub const PIN_VERSION' crates/engine/src/pins.rs              # 2
-grep -n 'pub const FEED_VERSION' crates/engine/src/feed.rs             # 5
+grep -n 'pub const PIN_VERSION' crates/engine/src/pins.rs                   # 3
+grep -n 'pub const FEED_VERSION' crates/engine/src/feed.rs                  # 6
+grep -n 'pub const USAGE_VERSION' crates/engine/src/workspace.rs            # 2
+grep -n 'pub const STANDIN_VERSION' crates/analysis/src/standin.rs          # 2
 ```
 
-## Round 2026-11-04 (refresh)
+## 5. Round history
 
-- Pinned to `v0.3.0` = `e6280b5dc518b9f3266c82d794a4e2f0367d9a53` (installed `craft-anything 0.3.0`).
-- Engine tools 298 → **299** (`projects` 18 → 19). The macOS bundle does ship `craft-anything-cli` — corrected.
-- Id sets were diffed between the two tags with the same extraction method as the claims above; counts here are the new ones.
-
-## Round 2026-11-07 (pin-and-verify refresh to v0.5.0)
-
-- Re-pinned to `v0.5.0` = `622d023cdfdb91c00df8b9a37c486a2a18fb0917`; installed bundle 0.5.0, bundled CLI `craft-anything-cli 0.5.0` (read-only `--version`/`--help`/`commands`; GUI not launched).
-- **Re-measured:** 301 tool ids in `docs/tools.md` and 17 toolsets (heading counts); 321 entries from the installed CLI's `commands` JSON; 6 prompts; 13 `Command` variants (12 named + the external tool pass-through); 12 format rows; 15 `LANGUAGES` entries; 8 toolchains; 13 crates + 3 apps. Constants re-read from source: 2 / 3 / 1 plus pin 2, feed 5, build-progress 1.
-- **Corrected:** CLI subcommands had been described as "13 named"; the bundle's CLI presence had been corrected in prose but contradicted later in "How to operate"; `config.toml` settings version had been given as 2 in one place (3 is correct); README tool numbers were 320/300 against 301.
-
-## Round 2026-11-12 (pin-and-verify refresh to v0.6.1)
-
-- Re-pinned to `v0.6.1` = `48a9c5a60ff83ff620f98661339be6281a7debc6`; installed bundle 0.6.1 (`Info.plist`), bundled CLI `craft-anything-cli 0.6.1` (read-only `--version`/`--help`/`commands`/`capabilities`/tool `--help`; GUI not launched).
-- **Re-measured:** 303 tool ids / 17 toolsets (sizes above sum to 303); 323 `commands` entries with the 20 extras diffed against the generated list; 12 `Command` variants; 6 prompts (also live over `prompts/list`); 12 format rows; 17 `LANGUAGES`; 8 toolchains; 12 built-in adapters / 9 modules / 14 known CLIs; 7 approval kinds; 13 crates + 3 apps. Live MCP `tools/list`: 323 in Deep `--all-tools`, 108 in Clean room (matches `clean_room::TOOLS`).
-- **Corrected:** the v0.5.0 delta's "adapters 3 → 6" was counting adapter *module files*, not the built-in registry (which held 9); both bases are now stated. The new MCP mode filter (Deep 323 / Clean room 108) is documented for the first time. `docs/file-formats.md` now documents manifest 5, progress 2 and transcript 2, but still says settings 2 against the code's 3.
-- **Unchanged at v0.6.1:** 17 toolsets, `MIN_TOOLS` 271, 6 MCP prompts, 12 named CLI subcommands, 12 versioned-file rows, 8 toolchains, 13 crates / 3 apps, the `rebuild` flag set and defaults, the three-width website check and game self-test model, the `--restricted` MCP mode, `pin.json` 2 and `feed.json` 5.
-- **Path check:** every repo-relative path cited in `SKILL.md`/`evidence.md` was re-resolved against the clone; all exist. `crates/engine/src/tools/{text_tools,project_tools,interaction_tools}.rs`, `crates/ai/src/cli_agents/{adapters,grants}.rs`, `crates/ai/src/{pace,context}.rs`, `crates/ai/src/rebuild/{kept_check,study}.rs`, `crates/setup/src/plan.rs`, `crates/setup/src/skill.md`, `crates/ui-egui/src/i18n.rs`, `crates/engine/src/{workspace,settings,project,pins,feed}.rs`, `crates/engine/src/workspace/progress.rs` were read at the new tag.
+- **2026-11-04**: pinned to `v0.3.0` = `e6280b5dc518b9f3266c82d794a4e2f0367d9a53`; engine tools 298 → 299.
+- **2026-11-07**: pinned to `v0.5.0` = `622d023cdfdb91c00df8b9a37c486a2a18fb0917`; 301 tools / 17 toolsets, 321 commands.
+- **2026-11-12**: pinned to `v0.6.1` = `48a9c5a60ff83ff620f98661339be6281a7debc6`; 303 tools, 323 commands, MCP 323 Deep / 108 Clean room, 12 versioned rows, adapters 12/9/14.
+- **2026-12-10 (this round)**: pinned to `v0.7.0` = `147ae6fec8af767c5e90dc190794c2610431d52e`; 313 tools / 17 toolsets, 334 commands, MCP 334 Deep / 117 Clean room, 15 versioned rows, adapters 14/11/16, plus the control changes named in the AGENTS-IMPACT line. Path check: every repo-relative path cited in `SKILL.md` resolves in the v0.7.0 clone (brace lists expanded); no absolute local paths.

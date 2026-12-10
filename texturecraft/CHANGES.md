@@ -1,51 +1,91 @@
-# TextureCraft — round 2026-11-12 changes
+# TextureCraft — round 2026-12-10 changes (skills v2.2.0)
 
-## 2026-11-28b — description trim (issue #3)
+## 2026-12-10 — v0.6.1 → v0.7.3 (three-minor jump)
 
-The frontmatter `description` of every skill was tightened so a parser that caps
-`description` at 1,024 characters (ZCode, and some other agents) loads all 19 skills instead of
-dropping the over-limit ones. Measured with folded-YAML semantics, every description now sits
-between 891 and 950 characters; the trigger content (file formats, CLI/MCP/control-channel terms,
-job phrases) was kept and the enumerations were compressed — the cut detail lives in the `SKILL.md`
-bodies, which did not change. `pdfcraft`'s description was already under the cap and is untouched.
-## 2026-11-15b — CLI availability and install
+Re-pinned: v0.6.1 (`34a196190fe2daa2f43017a0f32b254cca4836f2`) → **v0.7.3**
+(`ba453860ff28cca2a571b95cebbe19753a8713e5`, published 2026-12-10; installed bundle and bundled CLI
+both report 0.7.3/`ba45386`). Every count was re-measured from code and cross-checked with the bundled
+CLI — nothing carried over from the previous skill.
 
-Round **2026-11-15b** (skills release v2.1.0) closes the launcher/CLI gap: the ArtCraft Launcher installs `TextureCraft.app`, and the bundle holds no `texturecraft-cli` at all, so `## How to operate` now carries one canonical *Getting the CLI* block — `command -v texturecraft-cli` → bundle check (`find` finds nothing) → download `texturecraft-cli-0.6.1-macos-universal.zip` (16.9 MB) from `storytold/texturecraft` v0.6.1, compare it against `SHA256SUMS.txt`, `unzip`, `install -m 0755` into `~/.local/bin`, put that on `PATH`. The limitations bullet that said "get the CLI from the release's separate macOS CLI zip … or build it" is now just the bundle fact plus a pointer to that block. Measured 2026-11-15: checksum `80a65494…33bdc` matched, `find "/Applications/TextureCraft.app" -name 'texturecraft-cli'` returns nothing, and the downloaded CLI prints `TextureCraft 0.6.1 (34a1961 2026-11-12)`.
+### Corrected / re-measured
 
-Re-pinned: v0.4.0 (`16e9d21516434a63ac457f49ffd09005f649c02f`) -> v0.6.1
-(`34a196190fe2daa2f43017a0f32b254cca4836f2`, installed `TextureCraft 0.6.1 (34a1961 2026-11-12)`).
+- Engine registry **177 → 251** ids (+74, none removed). The previous skill's 177 was right for
+  v0.6.1; the live `commands --json` list and the source extractor both say 251 now.
+- Menu parity **59/59 → 63/64 live**. The one missing item is File › More Save Options › Save and
+  Reduce File Size (`ui.saveReduced`), an engine-gap; the previous skill's 59/59 was correct for
+  v0.6.1.
+- Control methods **15 → 16** documented (`ui.reset` added) **+ `agent.folders`** in agent scope.
+  `ui.inspect` also gained `titleBar` and `shaderCompile`.
+- MCP **22 → 23** tools: `agent_folders` added. Plain `mcp` now follows the open window via
+  `agent-connection.json` and a challenge handshake; `--headless` needs both roots; `--when-closed`
+  is new; `--bridge` is **deprecated**.
+- CLI stays at **10 subcommands** but moved from a hand-rolled parser to clap, gained `--in-place`
+  and `--json`, gained global preference flags (`--no-prefs`, `--data-folder`, `--threads`,
+  `--reserved-cores`, `--ram-percent`, `--open-limit-gib`, `--cache-budget-mib`, `--undo-steps`,
+  `--gpu-raytracing`), and `--version` now prints `texturecraft-cli <ver> (<sha> <date>)`.
+- Channels **21 → 72**: 21 shaded, 19 stored/exported material channels, and User0–User31
+  (`Channel::ALL` / `SHADED_COUNT`).
+- Generator kinds **7 → 16**; procedurals **23 → 43**; library filters **31 → 47**; export presets
+  **10 → 17**; texture formats **8 → 11** (JNG, PGM, PSD); UI languages **10 → 11** (Russian);
+  brush presets **18 → 17**; project `format_version` **2 → 4**.
+- Everything else re-measured and unchanged at v0.7.3: serve 17 methods, 24 smart masks, 72
+  procedural + 21 smart materials, 6 environments, 67 brush alphas (31 shapes + 36 glyphs), 32 blend
+  modes, 10 baked maps, 12 mesh import / 5 mesh export formats, 9 built-in meshes.
 
-## Corrected / re-measured
+### New capabilities documented from the diff
 
-- Engine registry **172 -> 177** command ids. The five added are `bake.preview`, `effect.colorSelection.pick`, `textureSet.meshMap.import`, `tool.fillSelection` and `tool.swapMaskValue`; none were removed (same `cmd!`/`query!` extractor at both tags, tests excluded).
-- Menu parity **58/58 -> 59/59**; the new item is Help > Check for Updates (`ui.help.checkForUpdates`, `docs/parity.md`, `crates/ui-egui/src/updates_ui.rs`).
-- Control channel **13 -> 15 methods**: `ui.bake.start` and `ui.bake.cancel` are new, and `ui.inspect` now also reports `baking`, `bakeStatus` and `bakePreview` (`crates/ui-egui/src/control.rs`). `auth` is still separate.
-- Everything else re-measured and unchanged at v0.6.1: CLI 10 subcommands, MCP 22 tools, serve 17 methods, 31 library filters, 24 smart masks, 72 procedural + 21 smart materials, 23 procedurals, 6 environments, 67 brush alphas, 18 brush presets, 21 channels, 32 blend modes, 10 baked maps, 10 export presets, 8 texture formats, 12 mesh import / 5 mesh export formats, 9 built-in meshes, 10 UI languages, project `format_version` 2. Each is now stated with that date instead of an undated sentence.
-- Body counts were re-derived, not carried: the v0.4.0 numbers in the published skill were right for that tag, so this round changed only 177 / 59 / 15 and re-dated the rest.
-- New capabilities documented from the diff: live bake preview (streamed, one map at a time, painting paused), bake-mode setup visualization (high poly, cage, UV seams, low poly, missed rays), curvature baked from the mesh by default plus normal-map curvature that follows the surface and curvature-generator detail sizes, batch mesh-map import by file name, movable symmetry plane with axis and angle span, path-tool drafts and editable points, four polygon-fill modes with box selection and 2D-view fills, X inverts the mask paint value, `effect.set` filter swap, ID-color picking, asynchronous layer thumbnails, `ui.json` UI-state storage with RON migration, project open-size budget and parallel project save.
-- Doc drift recorded in `evidence.md` §3 (the skill body follows the code, not the docs): `docs/features.md` still lists polygon fill as "triangle, UV island or the whole mesh" (code has triangle / polygon / UV island / mesh) and its symmetry line predates the movable plane and angle span; `ROADMAP.md` still says 63 procedural materials, 30 filters and 19 channels (code: 72 / 31 / 21) and its "Current focus" still talks about releasing v0.1.0.
-- Historical delta handling: the v0.3.0 -> v0.4.0 paragraph stays in `SKILL.md` as the single older delta; the v0.2.0 -> v0.3.0 paragraph is folded into this file (below) instead of being carried as a third delta.
+- **Automation rework:** open-window agent link (challenge handshake, settings-folder discovery,
+  agent-folder confinement, no prefs/library writes, unsaved-project protection), `agent_folders`,
+  `ui.reset`, `--when-closed`, deprecated bridge.
+- **Bake:** auto-rebake returned (`bake.autoRebake`, app-side only), `bake.log`, out-of-date map
+  tracking, `bake.sync` / `bake.copy`, automatic fitted cages, tangent-space bent normals.
+- **Channels and library:** 72 channels with add/remove/format commands; expanded generator catalog;
+  43 procedurals; 47 filters; 17 export presets; JNG/PGM/PSD export; user brush presets.
+- **Layers:** solo layer, pick-under-cursor, multi-row selection, flatten folder/all instances, mask
+  copy/paste/export, bitmap and height-combination masks, effect blending copy/paste, fill material.
+- **Files and interchange:** `file.changeMesh`, project templates, rebuilt/ persisted UVs, resource
+  updater (`resource.status`/`update`/`relink`/`export`/`rename`), PBR folder/ZIP import, companion
+  USD asset and OpenPBR MaterialX export.
+- **Viewport/UI:** free vs constrained rotation, fixed views, next/previous camera, frame selection,
+  GPU cache readout, seam-padded GPU compositing, pen pressure on macOS/Linux through craft-tablet.
 
-## Method
+### Method
 
-- `git diff --stat v0.4.0..HEAD`: **322 files changed, +30,258/-4,287**. Changed areas: `crates/ui-egui` 130 files, `crates/engine` 83, `crates/bake` 21, `crates/formats` 20, `crates/render` 15, `crates/paint` 9, `crates/core` 8, `crates/compose` 7, `crates/automation` 3, plus apps, packaging, docs and CI. The checkout is a shallow clone with one commit and both release trees, so the diff is reproducible but the commit list is not.
-- Id and count sets were extracted from code at both tags: `cmd!`/`query!` ids, `FILTERS` `def(` rows, `SMART_MASKS`, `m(`/`sm(` materials, `ProceduralKind::ALL`, `ENVIRONMENTS`, alpha shapes + glyphs, `PRESETS`, `Channel::ALL`, `BlendMode` variants, `BakedMap::ALL`, `#[tool(` entries, `METHODS`, `SUBCOMMANDS`, `builtin_presets`, `MESH_EXTENSIONS`, `MESH_EXPORT_FORMATS`, `BUILTINS`, `LANGUAGES`; never README/ROADMAP numbers.
-- Control methods were counted from the dispatch arms in `crates/ui-egui/src/control.rs` plus the deferred `ui.screenshot`; the v0.4.0 set was extracted from `git show v0.4.0:crates/ui-egui/src/control.rs` with the same rule.
-- Every repo-relative path cited in `SKILL.md` was re-resolved against this checkout; all cited paths from the previous skill still exist at v0.6.1, and new citations were checked file by file.
-- Installed bundle inspected read-only: `Info.plist` (0.6.1, `ai.storyteller.texturecraft`), `Contents/MacOS` (only `TextureCraft`), `--version` and `--help` only. The GUI was never launched; no build and no test run happened in the checkout.
+- `git diff --shortstat v0.6.1 HEAD`: **1,894 files changed, +291,325/−25,853** (shallow clone holds
+  both trees but not the intermediate tags, so the range is measured as one).
+- Id and count sets were extracted from code at both tags with one extractor per set: `cmd!`/`query!`
+  ids, `FILTERS` `def(` rows, `SMART_MASKS`, `m(`/`sm(` materials, `ProceduralKind::ALL`,
+  `GeneratorKind::ALL`, `ENVIRONMENTS`, alpha shapes + glyphs, `PRESETS`, `Channel::ALL`/
+  `SHADED_COUNT`, `BlendMode` variants, `BakedMap::ALL`, `#[tool(` entries, `METHODS`, `Command`
+  variants, `builtin_presets`, `FileFormat::ALL`, `MESH_EXTENSIONS`, `MESH_EXPORT_FORMATS`,
+  `BUILTINS`, `LANGUAGES`, `FORMAT_VERSION`; never README/ROADMAP numbers.
+- Live cross-checks with the bundled CLI: `commands --json` (251), MCP `tools/list` (23), serve
+  `methods` (17), `--help` (10), `--version` (0.7.3/ba45386).
+- Every repo-relative path cited in `SKILL.md` and `references/automation-surfaces.md` was re-resolved
+  against this checkout; all v0.6.1 citations still exist unless replaced, and new citations were
+  checked file by file.
+- Installed bundle inspected read-only: `Info.plist` (0.7.3), `Contents/MacOS` (both `TextureCraft`
+  and `texturecraft-cli`), `--version`/`--help` and headless CLI only. The GUI was never launched; no
+  build and no test run happened in the checkout.
 
-## Unchanged
+### Unchanged operational cautions
 
-- CLI 10 subcommands with the same flags; MCP 22 tools with the same names; serve 17 methods; path confinement and reply budgets (8 MiB JSON, 5 MiB PNG, 256 batch steps); 31 filters; 24 smart masks; 72 procedural + 21 smart materials; 23 procedurals; 6 environments; 67 brush alphas (31 shapes + 36 glyphs); 18 brush presets; 21 channels; 32 blend modes; 10 baked maps; 10 export presets; 8 texture formats with the same per-format depths; 12 mesh import / 5 mesh export formats; 9 built-in meshes; 10 UI languages; `format_version` 2.
-- Bake settings model (`model` / `patch` / `preserveEnabled` / `ts`), per-tile `bake.tile.set`, cage and skew paint, and the absence of auto-rebake are all as v0.4.0 described.
-- No auto-rebake was added in this release: `bake.run` is still the only batch bake command, and the new preview path belongs to the app's background bake only.
+- Always trust `texturecraft-cli commands` / `session.inspect` over any static number.
+- `textureSet.meshMap.import` remains desktop-only and refused through `command_run`.
+- The live bake preview remains app/control-channel only; headless bakes show nothing and never
+  auto-rebake.
+- Opening is bounded by `prefs.project_open_limit_gib` (8 GiB default); saving uses the
+  cores/RAM budget.
+- Imported maps are verified through `assigned`/`unmatched`; a silent export is still not trusted.
 
-## Known gap in this round
+## Older history
 
-- Pin-and-verify refresh plus a code-diff delta; not a new deep audit. The GUI was not launched, the control channel was not exercised live, and the repo's GPU multipliers (~12x bake, ~25x path tracer) remain unbenchmarked claims.
-- The intermediate tags between v0.4.0 and v0.6.1 are not in the shallow checkout, so the delta is measured as one range; individual releases inside it are not attributed.
-- The v0.2.0 -> v0.3.0 history below is the previous round's published text, not re-measured (that tag is not in the clone). The v0.3.0 -> v0.4.0 paragraph in `SKILL.md` is likewise carried from the previous round: v0.4.0's id set was re-extracted here, but v0.3.0 is not in the clone, so its 162 ids, 216-file diff and 86-commit compare were not re-derived.
-
-## Older history (folded from SKILL.md)
-
-- **v0.2.0 -> v0.3.0.** 168 files changed; the engine command set grew 135 -> 162 ids (+27: `bake.autoRebake*`, `bake.skew.*`, `brush.preset.*`, `effect.copy/cut/duplicate/histogram/move`, ...), none removed then. Menu parity 55/55. The control channel hardened: owner-only token file, 10 s auth deadline, one attempt per connection, 16-connection cap, 600 s idle.
+- **2026-11-28b — description trim.** Frontmatter descriptions were tightened below the 1,024-char
+  parser cap; compiler detail moved into the body.
+- **2026-11-15b — CLI install.** The launcher installed the app without a CLI, so the skill carried a
+  download/checksum/install recipe for `texturecraft-cli-0.6.1-macos-universal.zip`. At v0.7.3 the
+  bundle ships the CLI, so that recipe is replaced by a bundle-path link plus the standalone zip as a
+  fallback.
+- **v0.6.1 round.** Live bake preview, bake-setup visualization, curvature defaults/detail sizes,
+  batch mesh-map import, symmetry plane, path/polygon-fill/2D painting, mask-value swap, filter swap,
+  ID-colour picking, async thumbnails, UI-state storage, project open/save budgets.

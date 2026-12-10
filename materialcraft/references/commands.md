@@ -1,11 +1,11 @@
-# MaterialCraft — engine command index (v0.4.1)
+# MaterialCraft — engine command index (v0.5.0)
 
-Measured at tag `v0.4.1` (`65f7bfd3e5f40d695d03162285879f0f8079ff6c`) from the `cmd!` literals in the
-37 modules aggregated by `crates/engine/src/commands.rs::command_specs()`: **119 unique ids**.
-Labels are the registry's own. Params docs, menu paths and live `enabled` state come from
-`materialcraft-cli commands` (or MCP `command_list`); run them there before scripting an id.
-
-Menu-less ids are still runnable through `command.run`, the CLI `run` subcommand and MCP.
+Measured at tag `v0.5.0` (`c913d46dd0d04061be13b885212dc366e6a89123`) from the `cmd!` literals in the
+43 modules aggregated by `crates/engine/src/commands.rs::command_specs()`, and cross-checked against the
+installed app's bundled `materialcraft-cli commands`: **137 unique ids**. Labels are the registry's own.
+Params docs, menu paths, shortcuts and live `enabled` state come from `materialcraft-cli commands`
+(or MCP `command_list`); run them there before scripting an id. Menu-less ids are still runnable
+through `command.run`, the CLI `run` subcommand and MCP.
 
 ## `edit.*` (13)
 
@@ -33,7 +33,7 @@ Menu-less ids are still runnable through `command.run`, the CLI `run` subcommand
 | `explorer.move` | Move Explorer item |
 | `explorer.paste` | Paste Explorer item |
 
-## `file.*` (13)
+## `file.*` (14)
 
 | id | label |
 |---|---|
@@ -47,6 +47,7 @@ Menu-less ids are still runnable through `command.run`, the CLI `run` subcommand
 | `file.open` | Open... |
 | `file.reload` | Reload package |
 | `file.save` | Save |
+| `file.saveAll` | Save all |
 | `file.saveAs` | Save as... |
 | `file.saveCopyAs` | Save a copy as... |
 | `file.sendToTextureCraft` | Send to TextureCraft |
@@ -61,7 +62,7 @@ Menu-less ids are still runnable through `command.run`, the CLI `run` subcommand
 | `folder.remove` | Remove folder |
 | `folder.rename` | Rename folder |
 
-## `graph.*` (65)
+## `graph.*` (66)
 
 | id | label |
 |---|---|
@@ -91,6 +92,7 @@ Menu-less ids are still runnable through `command.run`, the CLI `run` subcommand
 | `graph.function.node.info` | Copy function node info |
 | `graph.function.set` | Edit Function Graph |
 | `graph.function.variables` | List function variables |
+| `graph.grid.size` | Grid snap size |
 | `graph.input.bind` | Set input preview image |
 | `graph.input.unbind` | Clear input preview image |
 | `graph.instance.add` | Add graph instance |
@@ -131,16 +133,25 @@ Menu-less ids are still runnable through `command.run`, the CLI `run` subcommand
 | `graph.wire.insertDot` | Insert reroute dot |
 | `graph.wire.swap` | Swap links |
 
-## `library.*` (6)
+## `library.*` (8)
 
 | id | label |
 |---|---|
 | `library.add` | Add library entry |
+| `library.cache.clear` | Clear library preview cache |
+| `library.cache.configure` | Library preview cache preferences |
 | `library.function.add` | Add library function |
 | `library.functions` | List library functions |
 | `library.list` | Library |
 | `library.reload` | Reload library |
 | `library.tree` | Library categories |
+
+## `material.*` (2)
+
+| id | label |
+|---|---|
+| `material.cook` | Cook material |
+| `material.info` | Inspect material |
 
 ## `package.*` (3)
 
@@ -158,16 +169,27 @@ Menu-less ids are still runnable through `command.run`, the CLI `run` subcommand
 | `session.history` | History preferences |
 | `session.inspect` | Inspect |
 
-## `view.*` (8)
+## `view.*` (20)
 
 | id | label |
 |---|---|
 | `view.2d` | View output in 2D view |
+| `view.2d.copyImage` | Copy displayed image |
 | `view.3d` | 3D view settings |
 | `view.3d.assign` | View output in 3D view |
 | `view.3d.clear` | Clear material assignments |
+| `view.3d.exportGeometry` | Export displayed geometry |
+| `view.3d.frame` | Frame |
 | `view.3d.loadMesh` | Load mesh... |
+| `view.3d.loadState` | Load State File... |
 | `view.3d.outputs` | View outputs in 3D view |
 | `view.3d.reset` | Reset scene |
+| `view.3d.resetCamera` | Reset Position |
+| `view.3d.resetEnvironment` | Reset Environment |
+| `view.3d.resetLights` | Reset Lights |
+| `view.3d.resetMaterial` | Reset Material |
+| `view.3d.saveDefault` | Save Current State As Default |
+| `view.3d.saveRender` | Save displayed render |
+| `view.3d.saveState` | Save Current State... |
+| `view.3d.viewpoint` | Viewpoint |
 | `view.previewSize` | Preview size |
-

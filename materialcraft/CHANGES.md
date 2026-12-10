@@ -1,142 +1,111 @@
 # MaterialCraft — skill change log
 
+## 2026-12-10 — re-pin to v0.5.0
+
+Re-pinned **v0.4.1** (`65f7bfd3e5f40d695d03162285879f0f8079ff6c`) → **v0.5.0**
+(`c913d46dd0d04061be13b885212dc366e6a89123`); the installed bundle's GUI binary prints
+`MaterialCraft 0.5.0 (c913d46 2026-12-07)` and its bundled CLI prints
+`materialcraft-cli 0.5.0 (c913d46 2026-12-07)`, so bundle and tag match. Delta measured from
+`git diff --shortstat v0.4.1 HEAD` — **1 390 files, +106 237 / −18 037** (the compare API reports
+1 113 commits but caps its file list at 300).
+
+### Corrected / re-measured
+
+- **The CLI ships inside the app.** The v0.4.1 skill said the bundle held only the GUI binary and a
+  launcher-only install had no CLI. v0.5.0 packs `materialcraft-cli` at
+  `MaterialCraft.app/Contents/MacOS/materialcraft-cli`; *Getting the CLI* now checks `PATH`, then
+  copies the bundle binary into `~/.local/bin` (verified), and only falls back to the release zip
+  (`materialcraft-cli-0.5.0-macos-universal.zip`, 58 554 220 bytes, SHA-256 `8eb943f4…`).
+- **The agent surface changed shape.** Plain `materialcraft-cli mcp` drives the **open window** with
+  no port/token in the client config; the window publishes `agent-connection.json`, serves only the
+  agent folders (`Documents/ArtCraft/Agents/MaterialCraft` by default) and is gated by
+  Preferences ▸ AI Agents (or the Launcher's AI-MCP switch). A new `agent_folders` MCP tool names
+  the folders. `--bridge` is deprecated. MCP tools: **20 → 21**; CLI subcommands: **11 → 12**
+  (`publish`). `AGENTS-IMPACT` is recorded at the top of `evidence.md`.
+- **Control auth tightened.** Desktop token must be 64 hexadecimal characters (was 16–1024
+  printable ASCII), the framework's `auth.challenge` proof handshake is available, unsafe token
+  files (symlink, non-regular, foreign owner, group/other access) are refused, the app's request
+  line is capped at 1 MiB, connections at 16, idle close at 30 s, reply timeout at 60 s. Headless
+  `serve` keeps 16–1024 tokens and the 8 MiB transport cap.
+- **Command registry: 119 → 137 ids over 43 modules** (was 37). +18, none removed: `file.saveAll`,
+  `graph.grid.size`, `library.cache.clear`, `library.cache.configure`, `material.cook`,
+  `material.info`, `view.2d.copyImage`, and eleven `view.3d.*` camera/light/state/geometry/render
+  ids. Namespaces: graph 66, view 20, file 14, edit 13, library 8, folder 5, package 3, explorer 3,
+  session 3, material 2. `references/commands.md` regenerated from the live registry.
+- **`.mcmat` is version 3 and procedural.** The old "v2 + cooked maps + source.sbs" description was
+  wrong for this release. `publish` (new), `file.exportMaterial` and `material.export` write a ZIP
+  with `material.json` `{"version":3}`, DEFLATE `source.sbs` and `resources/`; there are **no
+  cooked maps**, and consumers re-cook. v1/v2 archives are rejected. `info`/`cook`/`export`/`render`
+  accept a `.mcmat` directly. Verified by publishing, unzipping and re-cooking.
+- **MaterialX OpenPBR export landed.** `export --profile materialx` writes `material.mtlx` plus
+  baked textures (EXR in the smoke test), honours `displacementScale` and normal convention. The
+  Export window's MaterialX and MCMAT tabs are implemented, not stubs; only DDS remains planned.
+- **Library counts replaced.** Instead of "171 functions" as the whole library: **549 SBS
+  packages, 954 function definitions, 1 025 processing graphs and 869 addable `library.tree`
+  entries** across 14 top categories. `functions.sbs` still holds 171 functions / 2 334 nodes, and
+  `library.functions` returns all 954. Bundled PBR materials cook (`bricks_001.sbs` smoke test).
+- **3D view: 7 → 13 scenes**, two point lights plus ambient (the old "no custom light rigs" line is
+  deleted), nine shaders, shadows, AO, alpha transparency/alpha view, viewpoints, saved view state,
+  Save Render (PNG/EXR/TGA) and OBJ geometry export. Still a CPU renderer; no GPU path tracer.
+- **Two false limitations corrected**: the Shortcuts list is read-only but node-creation keys are
+  remappable in Preferences ▸ Shortcuts; mesh-based generator graphs *are* in the library and cook
+  from image inputs, but MaterialCraft still does not bake mesh maps from a mesh.
+- **Export size floor corrected**: code clamps sizes to powers of two in **1..8192**, not 16..8192
+  as the help text says; `info` lists supported sizes from 1.
+- **Usages**: the fixed "9 map usages" line became the 48-entry SBS component-usage table (47 named
+  + `any` at index 9), which is what documents store; `.mcmat` v3 carries the selected graph, not a
+  fixed nine-map bake.
+- **Headless automation is stricter**: `command.run` refuses every `file.*` command and any host
+  path (not only path-taking `file.*`), and reads are capped at 2 GiB. Documented in the limitations
+  and agent sections.
+- **2D/editing additions** documented: 2D view node picking/channels/histogram/UV/sampler, Levels
+  histogram editor, wire selection/delete/swap/reroute, group undo, 4K previews.
+- **Doc drift updated**: `docs/atomic-workflow.md` (`.mcraft`, `.mcmat` v2),
+  `docs/file-format-parity.md` (cooked-map manifest), `ROADMAP.md`/`node-catalog-parity.md`
+  (25 + 4 taxonomy), export help (16 px), `docs/gaps.md` (English only, 227 nodes, signed release,
+  mesh generators).
+- Frontmatter `description` retuned to **928 characters** (cap 950), keeping the trigger terms and
+  adding MCMAT v3/MaterialX/publish. `agents/openai.yaml` short description now names procedural
+  MCMAT v3 and MaterialX.
+- `evidence.md` rebuilt: START/END live probes, old-vs-new count table with method, 27-row claim
+  table, release-notes summary, smoke tests (SBS/`.mcraft`/`.mcmat` v3/MaterialX/PBR cook) and drift.
+
 ## 2026-11-28b — description trim (issue #3)
 
-The frontmatter `description` of every skill was tightened so a parser that caps
-`description` at 1,024 characters (ZCode, and some other agents) loads all 19 skills instead of
-dropping the over-limit ones. Measured with folded-YAML semantics, every description now sits
-between 891 and 950 characters; the trigger content (file formats, CLI/MCP/control-channel terms,
-job phrases) was kept and the enumerations were compressed — the cut detail lives in the `SKILL.md`
-bodies, which did not change. `pdfcraft`'s description was already under the cap and is untouched.
+The frontmatter `description` of every skill was tightened so a parser that caps `description` at
+1,024 characters (ZCode, and some other agents) loads all 19 skills instead of dropping the
+over-limit ones. Measured with folded-YAML semantics, every description now sits between 891 and
+950 characters; the trigger content (file formats, CLI/MCP/control-channel terms, job phrases) was
+kept and the enumerations were compressed — the cut detail lives in the `SKILL.md` bodies, which did
+not change. `pdfcraft`'s description was already under the cap and is untouched.
+
 ## 2026-11-15b — CLI availability and install
 
 Round v2.1.0: every ArtCraft skill must teach an agent to find the headless CLI and install it when
-the launcher's app install did not include one. MaterialCraft's bundle holds only `MaterialCraft` —
-`find "/Applications/MaterialCraft.app" -name 'materialcraft-cli'` returns nothing (verified
-2026-11-15) — and the CLI is a separate release asset,
-`materialcraft-cli-0.4.1-macos-universal.zip` (11.9 MB, SHA-256 `bcf0e871…`), so a launcher-only
-install has no `materialcraft-cli` at all. `## How to operate` gained the canonical *Getting the
-CLI* block (PATH check → bundle check documented as empty → download → `SHA256SUMS.txt` checksum →
-unzip → `install -m 0755` into `~/.local/bin` → `--version`), with the release binary presented as
-the normal route. The recipe was run end to end on this release and its real output is pasted in
-`evidence.md`. No pin, count, section heading or audit-basis line changed.
+the launcher's app install did not include one. MaterialCraft's bundle then held only
+`MaterialCraft` — `find "/Applications/MaterialCraft.app" -name 'materialcraft-cli'` returned nothing
+(verified 2026-11-15) — and the CLI was a separate release asset
+(`materialcraft-cli-0.4.1-macos-universal.zip`, 11.9 MB, SHA-256 `bcf0e871…`), so a launcher-only
+install had no `materialcraft-cli` at all. `## How to operate` gained the canonical *Getting the
+CLI* block (PATH check → bundle check → download → `SHA256SUMS.txt` checksum → unzip →
+`install -m 0755` into `~/.local/bin` → `--version`). v0.5.0 keeps the section but flips the bundle
+step from "empty" to "copy the bundled binary"; the release asset is now the fallback.
 
 ## 2026-11-12 — re-pin to v0.4.1
 
 Re-pinned **v0.2.0** (`a1bbd4a83f62365d90f085e5f1ad61410f9cf11c`) → **v0.4.1**
-(`65f7bfd3e5f40d695d03162285879f0f8079ff6c`); the installed bundle's own binary prints
-`MaterialCraft 0.4.1 (65f7bfd 2026-11-12)` and `git rev-parse HEAD` in the pinned checkout
-matches the tag commit. Delta measured from `git diff v0.2.0..HEAD` — **434 files, +28 465 /
-−3 661**. The checkout carries both tags but a squashed history, so this is a tree diff, not a
-replay of the commits between the releases.
-
-## Corrected / re-measured
-
-- **`.mcraft` is a native format again — and it is not the old package.** The v0.2.0 skill said
-  `.mcraft` support was removed. v0.4.1 reads and writes a *MaterialCraft Project* ZIP that holds
-  exactly one root SBS (`package.sbs`) plus `resources/`, with no manifest and no private graph
-  payload (`crates/formats/src/project.rs`, `crates/formats/src/project/project_files.rs`; asserted
-  in `crates/formats/tests/project_packages.rs`). `file.save` / `file.saveAs` / `file.saveCopyAs`
-  pick the container from the path (`crates/engine/src/file_cmds.rs` `is_mcraft`,
-  `write_package_at`), Save As offers "SBS XML Package (*.sbs)" and "MaterialCraft Project
-  (*.mcraft)" separately (`crates/ui-egui/src/windows.test.rs`), and autosaves are `.mcraft`
-  (`crates/ui-egui/src/material_craft_app.rs`). `docs/architecture.md` agrees with the code;
-  `docs/atomic-workflow.md` still says support was removed — stale doc, recorded as drift.
-- **Engine command registry: 86 → 119 ids over 37 modules (was 19).** New namespaces appear:
-  `package.*` (3), `folder.*` (5), `explorer.*` (3); `library.*` grew 1 → 6, `graph.*` 53 → 65,
-  `file.*` 10 → 13 (`crates/engine/src/commands.rs` `command_specs()`; ids by `cmd!` literals in
-  exactly those modules). The full list moved to `references/commands.md`.
-- **Node catalog: 30 → 29 entries** — 24 `Atomic nodes` + 5 `Graph items`
-  (`crates/nodes/src/atomic/catalog.rs::defs()`); `motion_blur` was deleted
-  (`git diff` shows `D crates/nodes/src/atomic/motion_blur.rs`). `ROADMAP.md` (26 + 4) and
-  `docs/architecture.md` (30) both disagree with the code; the measured split is used here.
-- **Map export: 8 → 7 formats.** TIFF is import-only now; `EXPORT_FORMATS` is png, jpg, tga, bmp,
-  webp, exr, hdr (`crates/formats/src/lib.rs`; `encode` in `crates/formats/src/image.rs` rejects
-  anything else). The CLI usage text still advertises `tif` (`apps/materialcraft-cli/src/main.rs`)
-  — doc drift; the engine refuses it.
-- **Image import widened to 17 extensions** (16 bitmap + `svg`): DDS, WebP, GIF, HDR, EXR,
-  JPEG/JIF/JPE, PGM, PNG, TIFF, TGA/TARGA, BMP (`BITMAP_EXTENSIONS`), SVG vectors
-  (`VECTOR_EXTENSIONS`), decoded in `crates/formats/src/image.rs` with DDS in
-  `crates/formats/src/dds_image.rs` (first frame of a GIF, largest mip of a DDS).
-- **Export gained output selection and colour spaces.** `file.export` takes `outputs` (identifiers)
-  and `colorSpaces` (`srgb|linear|raw` per output) and a `size` that is either the larger side or
-  `[width, height]` (`crates/engine/src/export_request.rs`, `crates/engine/src/color_space.rs`).
-  The UI Export window has four tabs — From graph, Batch, MaterialX, MCMAT — where MaterialX and
-  MCMAT report "not available yet" (`crates/ui-egui/src/export/`).
-- **The 3D view displaces real geometry.** The v0.2.0 wording ("CPU renderer with parallax") was
-  inaccurate: `Scene::displaced` subdivides the mesh up to a triangle budget and moves vertices along
-  their normals by `height − level` (`crates/render/src/preview.rs`). It is still a CPU renderer;
-  `crates/render` has no wgpu path.
-- **Several packages can be open, and graphs can be linked across them.** `package.activate`,
-  `package.close`, `package.closeAll`, `session.inspect.documents`, and `graph.instance.add` /
-  `graph.instance.reference` for a graph in another open package (requires a source output,
-  rejects dependency cycles) —
-  `crates/engine/src/{package_commands,graph_instance_commands,linked_packages}.rs`.
-- **Reusable SBS functions shipped.** `assets/sbs/functions.sbs` bundles **171 function graphs and
-  2 334 function nodes**, asserted in `crates/formats/tests/function_library.rs`; agents list them
-  with `library.functions` and insert them with `library.function.add` (default package
-  `sbs://functions.sbs`, `crates/engine/src/function_library.rs`). `library.tree` / `library.add`
-  expose the whole category tree, including entries that are `missing`.
-- **Explorer became a package browser.** Folders, resources, clipboard and context menus:
-  `folder.create/rename/remove/attributes/properties`, `explorer.copy/paste/move`, empty folders
-  persisted as SBS groups (`crates/engine/src/{folder_commands,explorer_clipboard_commands}.rs`;
-  `crates/formats/tests/explorer_folders.rs`).
-- **Undo is configurable.** `session.history {undoLimit?}` sets retained steps per package,
-  1–10 000, default 200 (`crates/engine/src/history_prefs.rs`,
-  `crates/engine/src/document_history_commands.rs`); `edit.undo` / `edit.redo` accept
-  `{document?}`.
-- **Self-update and a signed macOS build.** Help → Check for updates… (`ui.help.checkForUpdates`,
-  `crates/ui-egui/src/updates_ui.rs`, `craft-update`). The installed bundle is Developer ID-signed,
-  notarized and stapled, and `spctl` reports "accepted / Notarized Developer ID", so the old
-  "no signed/notarized release" limitation is deleted.
-- **Shared UI moved to craft-libs.** `craft-ui` (docking/widgets), `craft-keymap`, `craft-dialogs`,
-  `craft-update`, `craft-quit`, `craft-window`, `craft-menu`, all pinned to one rev in
-  `Cargo.toml`; the dock hosts eight panels including Console and History
-  (`crates/ui-egui/src/docking.rs`). Still egui/eframe: no Tauri, Electron or webview.
-- **MCP tools (20) and JSON-lines methods (12) are unchanged at v0.4.1** — now stated with the
-  version instead of as an undated sentence. The eight app-only control methods are likewise
-  unchanged at v0.4.1.
-- **CLI subcommands unchanged at 11**, but the export/render/mcp/serve flags grew and root aliases
-  were added (`apps/materialcraft-cli/src/main.rs` `SUBCOMMANDS`).
+(`65f7bfd3e5f40d695d03162285879f0f8079ff6c`); the installed bundle's own binary printed
+`MaterialCraft 0.4.1 (65f7bfd 2026-11-12)` and `git rev-parse HEAD` in the pinned checkout matched
+the tag commit. Delta measured from `git diff v0.2.0..HEAD` — **434 files, +28 465 / −3 661**. That
+round established: `.mcraft` as a one-root-SBS ZIP; 119 command ids over 37 modules; 29 catalog
+entries after `motion_blur` was deleted; 7 export formats (TIFF import-only); 17 image extensions;
+171 bundled functions / 2 334 nodes; multi-package sessions and linked graph instances; Explorer
+folders/resources; configurable undo; `.mcmat` **v2** with cooked maps; a signed, notarized bundle;
+and the token-authenticated control channel.
 
 ## Method
 
-Read-only: `git show`, `git diff`, `git rev-parse`, code parses, and the installed bundle's
-`--version` / `--help` only. No GUI launch, no build, no test run. Counts by source parse:
-
-| Count | How |
-|---|---|
-| 119 engine commands | Perl `cmd!\(\s*"(id)"` over the 37 modules named in `commands.rs::command_specs()`, deduped (119 occurrences, 119 unique) |
-| 20 MCP tools | `#[tool(...)]` immediately followed by `async fn` in `crates/automation/src/server/material_craft_mcp.rs` |
-| 12 JSON-lines methods | literal entries of `METHODS` in `crates/automation/src/rpc.rs` |
-| 11 CLI subcommands | `SUBCOMMANDS` slice in `apps/materialcraft-cli/src/main.rs` |
-| 29 catalog entries | `atomic::defs()` list, categorised by the `ATOMIC` / `GRAPH_ITEMS` constant in each `node(...)` call |
-| 85 function operations | entries of `FUNCTIONS` in `crates/nodes/src/function/catalog.rs` (85 unique ids) |
-| 4 pattern kinds | `crates/nodes/src/pattern/catalog.rs` + `PatternNodeKind::ALL` |
-| 171 functions / 2 334 nodes | `<function>` and `<paramNode` counts in `assets/sbs/functions.sbs`, matching the assertions in `crates/formats/tests/function_library.rs` |
-| 3 templates, 7 scenes, 4 environments, 2 locales, 9 map usages | `crates/engine/src/samples.rs` `TEMPLATES`; `crates/engine/src/view_cmds.rs` `SCENES`; the `view.3d` environment ids; `crates/ui-egui/src/i18n.rs` language table; `crates/formats/src/material/map_entry.rs` usage doc |
-| 7 export formats / 17 image extensions | `EXPORT_FORMATS`, `IMAGE_EXTENSIONS`, `BITMAP_EXTENSIONS`, `VECTOR_EXTENSIONS` in `crates/formats/src/lib.rs` |
-| `.mcmat` version 2 | `crates/formats/src/material/archive.rs` `VERSION`, `SOURCE`, read-path version check |
-| signed bundle | `codesign -dv` / `spctl -a -vv` on the installed app (read-only) |
-
-## Unchanged
-
-- 11 CLI subcommands — same 11 ids at v0.4.1 (`info`, `commands`, `nodes`, `run`, `batch`, `new`,
-  `cook`, `export`, `render`, `mcp`, `serve`); only flags grew.
-- 20 MCP tools, 12 JSON-lines methods, 8 app-only control methods, and the token handshake
-  (one auth attempt in 10 s, 16 connections, 8 MiB requests, 256 batch steps).
-- 9 `.mcmat` map usages; manifest version 2 with `source.sbs`; version-1 archives still rejected.
-- 7 built-in 3D scenes and 4 environment ids (`studio`, `sunset`, `overcast`, `night`).
-- 3 graph templates (`empty`, `pbr`, `atomics`); 85 function operations; 4 pattern kinds.
-- 2 UI locales (English, Arabic RTL).
-- Headless path confinement (`--read-root` / `--write-root`, aliases `--automation-*`),
-  `MATERIALCRAFT_NO_PREFS=1`, the `.mcmat` ↔ TextureCraft contract, and the wasm build.
-
-## Known gap in this round
-
-No GUI and no build: the Explorer tree, docking layout, self-update prompt, Export window tabs,
-undo-limit preference, function editor and RTL layout are verified by code paths only. The
-`ui.screenshot` timeout (`docs/gaps.md` #7) was not retested and stays a repo claim. `.mcmat`
-read/write was not exercised, only parsed. The installed bundle ships only the GUI binary — there
-is no `materialcraft-cli` on this machine, so CLI counts come from source and only the GUI
-binary's `--version` / `--help` were run.
+Read-only: `git show`, `git diff`, `git rev-parse`, code parses, GitHub release/compare API, and the
+installed bundle's `--version`/`--help` plus headless CLI commands. No GUI launch, no build, no test
+run beyond the headless smoke round-trip. Counts and their commands are in `evidence.md`; the live
+CLI was the cross-check for the registry, nodes, library tree/functions, MCP tools and RPC methods.

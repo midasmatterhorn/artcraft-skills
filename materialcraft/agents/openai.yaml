@@ -1,3 +1,3 @@
 interface:
   display_name: "MaterialCraft"
-  short_description: "Drive MaterialCraft's node-based PBR materials: SBS/.mcraft graphs, map export, .mcmat, CLI and MCP"
+  short_description: "Drive MaterialCraft's node-based PBR materials: SBS/.mcraft graphs, map and MaterialX export, procedural MCMAT v3, CLI and MCP"

@@ -1,13 +1,15 @@
-# MaterialCraft — library, formats and presets index (v0.4.1)
+# MaterialCraft — library, formats and presets index (v0.5.0)
 
-Measured at tag `v0.4.1` (`65f7bfd3e5f40d695d03162285879f0f8079ff6c`). Counts are parsed from the
-code paths named in each heading; `evidence.md` records the method.
+Measured at tag `v0.5.0` (`c913d46dd0d04061be13b885212dc366e6a89123`). Counts are parsed from the
+code paths named in each heading and cross-checked with the installed bundled `materialcraft-cli`;
+`evidence.md` records the method.
 
 ## Main-graph catalog — 29 entries
 
 24 `Atomic nodes` + 5 `Graph items`, from `crates/nodes/src/atomic/catalog.rs::defs()` and the
-`ATOMIC` / `GRAPH_ITEMS` constant in each `node(...)` call. No SBS-library node has a Rust
-reimplementation; SBS nodes live in SBS graphs and appear through `library.tree`.
+`ATOMIC` / `GRAPH_ITEMS` constant in each `node(...)` call; `materialcraft-cli nodes` prints the live
+split. No SBS-library node has a Rust reimplementation; SBS nodes live in SBS graphs and appear
+through `library.tree`.
 
 | id | label | category |
 |---|---|---|
@@ -28,21 +30,22 @@ reimplementation; SBS nodes live in SBS graphs and appear through `library.tree`
 | `levels` | Levels | Atomic nodes |
 | `normal` | Normal | Atomic nodes |
 | `pixel_processor` | Pixel processor | Atomic nodes |
-| `sharpen` | Sharpen | Atomic nodes |
 | `svg` | SVG | Atomic nodes |
+| `sharpen` | Sharpen | Atomic nodes |
 | `text` | Text | Atomic nodes |
 | `transformation` | Transformation 2D | Atomic nodes |
 | `uniform` | Uniform color | Atomic nodes |
 | `value_processor` | Value processor | Atomic nodes |
 | `warp` | Warp | Atomic nodes |
-| `dot` | Dot | Graph items |
 | `input_color` | Input color | Graph items |
 | `input_grayscale` | Input grayscale | Graph items |
 | `input_value` | Input value | Graph items |
 | `output` | Output | Graph items |
+| `dot` | Dot | Graph items |
 
-`motion_blur` was deleted between v0.2.0 and v0.4.1; v0.2.0 had 30 entries (25 + 5).
-`materialcraft-cli nodes --category "Atomic nodes"` is the live listing.
+The repo's `ROADMAP.md` and `docs/node-catalog-parity.md` count 25 primitives + 4 items by
+treating Dot/reroute as a primitive; the registry and the live CLI put Dot under `Graph items`
+(24 + 5). `motion_blur` has been absent since v0.4.1.
 
 ## Function operations — 85
 
@@ -76,44 +79,80 @@ the operation menu's group.
 Iterative traversal, cycle detection and node/execution budgets apply; a shared child in a DAG is
 legal and an exhausted budget is an error (`docs/atomic-workflow.md` "Files and execution").
 
-## Reusable SBS functions — 171
+## Bundled SBS library — 549 packages, 954 functions, 869 entries
 
-`assets/sbs/functions.sbs` holds **171 function graphs / 2 334 function nodes** (asserted in
-`crates/formats/tests/function_library.rs`). The library loads once per process from the library
-folder (`assets/sbs`, or `MATERIALCRAFT_SBS_DIR`); installed and browser builds embed it
-(`docs/architecture.md`). Discover with `library.functions {filter?}` or `library.tree {canvas?}`,
-insert with `library.function.add {graph, package?, function?, at?}`. Library aliases are
-read-only save destinations; an edited library is saved to a local path.
+The library folder (`assets/sbs`, or `MATERIALCRAFT_SBS_DIR`) is loaded once per process by
+`crates/engine/src/node_library.rs`; `library.reload` reads it again. Measured here:
+
+- **549** `.sbs` packages under `assets/sbs/` (including `materials/pbr/`).
+- **954** `<function>` definitions across those packages; `assets/sbs/functions.sbs` alone holds
+  **171 functions / 2 334 function nodes** (`<function>` / `<paramNode>`). `library.functions` returns
+  all 954.
+- **1 025** `<graph>` processing graphs. `docs/sbs-root-nodes.md` inventories 546 roots among them.
+- **869** addable `library.tree` entries across 14 top-level categories, with no `missing` entries:
+  material canvas 547, function canvas 315, any 4, pattern 3. Top-level counts:
+
+| Category | entries |
+|---|---:|
+| Filters | 197 |
+| Functions | 184 |
+| Texture generators | 154 |
+| Function nodes | 84 |
+| MCF functions | 47 |
+| Mesh-based generators | 43 |
+| Material filters | 38 |
+| Spline & Path tools | 36 |
+| Atomic nodes | 28 |
+| PBR materials | 26 |
+| 3D view | 16 |
+| Values | 9 |
+| Graph items | 4 |
+| FxMap nodes | 3 |
+
+Graphs marked `hideInLibrary`, and uncategorized functions beside material graphs, stay out of the
+tree (helpers). `library.tree {canvas?}` filters by canvas; `library.add {entry}` inserts a native
+node, graph item or SBS graph instance. Bundled PBR materials cook: `bricks_001.sbs` returned
+baseColor/normal/roughness/metallic/AO at 128 px in the smoke test recorded in `evidence.md`.
+Library aliases are read-only save destinations; an edited library is saved to a local path.
 
 ## Formats
 
 | Direction | Extensions | Code |
 |---|---|---|
 | Native project | `.sbs` (XML + adjacent `resources/`) | `crates/formats/src/sbs/` |
-| Native project archive | `.mcraft` (ZIP: one root SBS, conventionally `package.sbs`, + `resources/`) | `crates/formats/src/project.rs` |
-| Portable material | `.mcmat` (manifest v2 + `maps/` + `source.sbs`) | `crates/formats/src/material/` |
+| Native project archive | `.mcraft` (ZIP: one root SBS `package.sbs` + `resources/`) | `crates/formats/src/project.rs` |
+| Portable material | `.mcmat` (v3: `material.json` `{"version":3}`, `source.sbs`, `resources/`) | `crates/formats/src/material/archive.rs` (delegates to `craft-mcmat`) |
 | Bitmap import | `dds webp gif hdr exr jpg jif jpeg jpe pgm png tif tiff tga targa bmp` | `BITMAP_EXTENSIONS`, `crates/formats/src/image.rs` |
 | Vector import | `svg` | `VECTOR_EXTENSIONS`, `crates/formats/src/svg.rs` |
-| Map export | `png jpg tga bmp webp exr hdr` at 8/16/32 bit | `EXPORT_FORMATS`, `encode` |
+| Map export | `png jpg tga bmp webp exr hdr` at 8/16/32 bit | `EXPORT_FORMATS`, `Encode` |
+| MaterialX | `material.mtlx` + baked textures (EXR or PNG) | `crates/engine/src/material_bake.rs`, `craft-materialx` |
 | Mesh for the 3D view | `obj glb gltf` | `MESH_EXTENSIONS`, `crates/formats/src/mesh.rs` |
 
-TIFF is import-only. DDS uses its own decoder and loads the first surface at the largest mip; GIF
-loads its first frame (`docs/architecture.md` "Files"). SVG is vector geometry only; fonts are not
-loaded.
+TIFF is import-only (the encoder has no TIFF arm). DDS uses its own decoder and loads the first
+surface at the largest mip; GIF loads its first frame. SVG is vector geometry only; the Text cook
+does not rasterize external fonts. Export sizes round down to powers of two and clamp to 1..8192
+(`crates/engine/src/export_size.rs`; the help text still says 16).
 
-## Portable material map usages — 9
+## SBS component usages — 47 named + `any` = 48
 
-`crates/formats/src/material/map_entry.rs`: `baseColor`, `normal`, `roughness`, `metallic`,
-`height`, `ambientOcclusion`, `emissive`, `opacity`, `specular`. Colour usages are written 8-bit
-sRGB, data 16-bit linear, normals OpenGL-style; `source.sbs` rides along so a consumer can re-cook.
+`crates/core/src/component_usage.rs::ALL` is the input/output semantics table saved in SBS
+documents. The first nine are the classic map usages: `baseColor`, `normal`, `roughness`,
+`metallic`, `height`, `ambientOcclusion`, `emissive`, `opacity`, `specular`; index 9 is `any`;
+the rest cover diffuse/glossiness, anisotropy, IOR, scattering/absorption, coat, sheen,
+reflection, displacement, ambient, mask/bump and `user0`–`user7`. Indices are stable in saved
+documents (`ANY_INDEX = 9`). The `.mcmat` publisher copies the selected graph's outputs and lets
+`craft-mcmat` v3 carry them; it is not a fixed nine-map bake.
 
 ## Presets and views
 
 - Templates for `file.new`: `empty`, `pbr`, `atomics` (`crates/engine/src/samples.rs::TEMPLATES`).
-- 3D scenes: `cube`, `cylinder`, `plane`, `sphere`, `material_ball`, `rounded_cube`, `torus`, plus
-  `custom` after `view.3d.loadMesh` (`crates/engine/src/view_cmds.rs::SCENES`).
-- 3D environments: `studio`, `sunset`, `overcast`, `night` (`view.3d` environment ids). The IBL
-  module builds six named environments in all — "Studio Soft", "Studio Contrast", "Overcast",
-  "Sunset", "Warehouse", "Night" (`crates/render/src/ibl.rs`) — but `view.3d` accepts only the four
-  ids, mapping `studio` to "Studio Soft".
+- 3D scenes (13 + `custom` after `view.3d.loadMesh`): `cube`, `cylinder`, `hollow_box`, `inner_box`,
+  `plane`, `plane_hi_res`, `sphere`, `cloth`, `material_ball`, `rounded_cube`, `rounded_cylinder`,
+  `sphere_2_tiles`, `torus` (`crates/engine/src/view_cmds.rs::SCENES`).
+- 3D environments: `studio`, `sunset`, `overcast`, `night` (`view.3d` environment ids).
+- 3D shaders: `openPbr`, `blinn`, `lambert`, `meshInfo`, `metallicRoughness`, `metallicRoughnessCoated`,
+  `metallicRoughnessSss`, `specularGlossiness`, `unlit`; techniques `tessellation` and `parallax`
+  (`view.3d` params).
 - UI locales: `en`, `ar` (right-to-left) — `crates/ui-egui/src/i18n.rs`.
+- Preferences ▸ Shortcuts remaps node-creation keys only; the Shortcuts list is read-only
+  (`crates/ui-egui/src/preference/shortcuts_page.rs`, `crates/ui-egui/src/shortcuts_list.rs`).

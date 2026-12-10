@@ -1,13 +1,15 @@
 # FilmCraft file formats — what the code actually reads and writes
 
-Version: repo tag **v0.21.0**, commit `1d72183dba1a424c16404741982472f98e294253` (inspected 2026-12-03).
+Version: repo tag **v0.21.1**, commit `b2853f13f27f3bafdaf96666f9c5f121bf98f7df` (inspected 2026-12-10).
 Carried from v0.20.1 unless marked **New in 0.21.0**. The 0.21.0 wave moves nearly every codec, container,
 still decoder and the interchange/time model to craft-libs (`craft-video`, `craft-media`, `craft-audio`,
 `craft-timeline`, `craft-psd`, `craft-dpx`, `craft-exr`, `craft-tiff`, `craft-tga`, `craft-hdr`,
 `craft-raw`), raises the project schema to 19 and the read cap to 256 MiB, adds Script project items,
 fixes uncompressed/PackBits YCbCr TIFF orientation and APV 4:4:4 chroma, and moves the `.fcproj`
-envelope to `craft-fcproj-format`. No import or export table row lost a format. Every list below is read
-out of the code, not the marketing docs.
+envelope to `craft-fcproj-format`. The v0.21.1 patch changes no format: it adds one optional `.fcproj`
+field (saved absolute media locations) and a preference that chooses which saved path is tried first.
+No import or export table row lost a format. Every list below is read out of the code, not the
+marketing docs.
 
 **Shared ownership.** This repository registers the openers and wires the types; the bytes are decoded by
 craft-libs at pin **`a4db799563c9ccd7217e1731ec34c58f6ba57248`** — except the `.fcproj` envelope and
@@ -19,7 +21,7 @@ instead of guessing.
 
 ## Import extension lists (authoritative)
 
-`crates/media/src/lib.rs` (unchanged at v0.21.0):
+`crates/media/src/lib.rs` (unchanged at v0.21.1):
 
 ```rust
 STILL_EXTENSIONS = ["png","jpg","jpeg","gif","webp","tif","tiff","bmp","tga","dpx","exr","hdr","dng","psd"]
@@ -128,10 +130,10 @@ burn-in (`burnCaptions: true`) or a sidecar (`captionSidecar: "srt"|"vtt"`).
 - UTF-8 JSON envelope: `{"format": "filmcraft.project", "schema_version": 19, "generator": …, "project": {…}, "view": {…}}`.
   `SCHEMA_VERSION` comes from `craft-fcproj-format`; a test asserts **19**
   (`crates/format/src/lib.rs`). Compact on write.
-- **Schema 18 → 19 at this tag.** v18 is camera raw **Source Settings** on media items, defined
-  upstream and *not implemented* by this build; builds from before the craft-libs pin move also wrote
-  Script items as v18, and those upgrade. v19 adds Script project items (screenplay rows, linked takes,
-  marks, independent thumbnails) and needs no data rewrite (`docs/project-files.md`).
+- **Schema 18 → 19 at v0.21.0** (unchanged at v0.21.1). v18 is camera raw **Source Settings** on media
+  items, defined upstream and *not implemented* by this build; builds from before the craft-libs pin
+  move also wrote Script items as v18, and those upgrade. v19 adds Script project items (screenplay rows,
+  linked takes, marks, independent thumbnails) and needs no data rewrite (`docs/project-files.md`).
 - **Reads are capped at 256 MiB** (`MAX_PROJECT_BYTES`, `crates/format/src/lib.rs`), on decode,
   autosave/recovery snapshots and every project read path.
 - Each sequence stores `settings.display` — the Video Display Format (`timecode`, `feet35`, `feet16`,
@@ -148,6 +150,17 @@ burn-in (`burnCaptions: true`) or a sidecar (`captionSidecar: "srt"|"vtt"`).
 - Media is by path only; each item stores a size + first/last-MiB fingerprint (`MediaClip::identity`)
   used by relinking. Stored paths from documents open only when local or on the document's own network
   share (`crates/engine/src/doc_path.rs`, built on `craft-docpath`); others become offline items.
+- **Saved locations (new in v0.21.1, #5568).** `project.saved_media_paths` maps a media item id to
+  `{"media"?, "proxy"?}` absolute paths: one for each media/proxy path the file stores *relative* to
+  itself. Opening tries the relative and the saved path in the order **Settings ▸ Media ▸ Find media**
+  (`media.findMedia`: `relativeFirst` default, or `savedLocationFirst`) and uses the first that names a
+  regular file. The map is `#[serde(default, skip_serializing_if = "BTreeMap::is_empty")]`, so it adds
+  no schema version and a build that ignores it loses only the fallback; it is consumed on open, so a
+  loaded project writes it afresh from the next save (`crates/project/src/lib.rs`,
+  `crates/engine/src/doc_path.rs`, `docs/project-files.md`). On the web build `absolutize` returns
+  before using the fallback, because stored paths there are keys of files the host gave the page. Files
+  saved by v0.21.0 have relative paths only; a copy that lost its media needs Link Media once, and
+  saving again stores both.
 - Writes are atomic (temp in the same directory → fsync → rename → fsync dir) — projects, auto-saves,
   recovery snapshots, preferences; `atomic_write_new` publishes extracted audio without replacing an
   occupied path (`crates/format/src/atomic.rs`).
@@ -204,7 +217,7 @@ H.264 + PCM, start timecode), MXF OP-Atom (picture + one mono PCM file per chann
 GIF, WAV/AIFF/AAC/MP3/FLAC.
 
 **45 built-in presets** (`crates/export/src/presets.rs`; default
-`"Match Source – Adaptive High Bitrate"`), unchanged at v0.21.0: Match Source Adaptive High/Medium/Low,
+`"Match Source – Adaptive High Bitrate"`), unchanged at v0.21.1: Match Source Adaptive High/Medium/Low,
 High Quality 1080p/2160p, YouTube 1080p/2160p, Vimeo 1080p/2160p, Social Vertical, TikTok, Instagram
 Reels, YouTube Shorts, Apple ProRes 422 HQ/422/LT/Proxy/4444/4444 with Alpha/4444 XQ, Avid DNxHR HQ/SQ/LB,
 H.264 High 10 Master/Intra, APV 422-10/422-12, MXF OP1a DNxHR HQ/ProRes 422 HQ/H.264, MXF OP-Atom DNxHR
@@ -214,7 +227,7 @@ presets" — stale.
 
 H.264 encode profiles are selectable on `file.exportMedia` (`h264Profile`, `h264IntraOnly`): High 10
 writes 10-bit 4:2:0 into MP4/MOV and MXF OP1a. High 4:2:2, High 4:4:4 Predictive and lossless H.264
-remain absent. **APV 4:4:4 profiles write full-resolution chroma** at v0.21.0.
+remain absent. **APV 4:4:4 profiles write full-resolution chroma** (since v0.21.0).
 
 A finished export's report adds **`encoder`** (`"NVENC"`, `"VideoToolbox"` or `"software"`) and
 **`warnings`** (hardware encoding declined and why) (`crates/export/src/lib.rs`, `crates/export/src/job.rs`).

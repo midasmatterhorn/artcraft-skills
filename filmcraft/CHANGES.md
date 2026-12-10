@@ -1,3 +1,46 @@
+# 2026-12-10 — v0.21.0 -> v0.21.1
+
+Re-pinned: v0.21.0 (`1d72183dba1a424c16404741982472f98e294253`) -> **v0.21.1**
+(`b2853f13f27f3bafdaf96666f9c5f121bf98f7df`, installed `filmcraft 0.21.1`). Round: 11 files changed,
++344/−65; one squashed hotfix commit. Craft-libs pins unchanged (`a4db7995…` and `33fb95c7…` for
+`craft-fcproj-format`).
+
+## What changed
+
+- **A project copied away from its media still finds it (#5568).** `.fcproj` now stores, beside every
+  media/proxy path it holds relative, the file's absolute location (`project.saved_media_paths`).
+  Opening tries both and uses the first that names a regular file; **Settings ▸ Media ▸ Find media**
+  (`media.findMedia`: `relativeFirst` default, or `savedLocationFirst`) picks the order
+  (`crates/engine/src/doc_path.rs`, `crates/project/src/lib.rs`, `crates/engine/src/settings/schema.rs`,
+  `docs/project-files.md`).
+- No schema step: the field is optional, schema stays **19**, and a v0.21.0 build ignores it and loses
+  only the fallback. Files saved by v0.21.0 have relative paths only.
+
+## Automation surface
+
+- Command registry **748 -> 748** at runtime: the 0.21.0 and 0.21.1 release CLIs both list 748 unique ids
+  (`commands --json`), and the sets are equal (added `[]`, removed `[]`).
+  **Count correction:** the previous edition's **573** was a static scan that misses per-module helper
+  functions (named `query`, `q`, `cmd`, …) and id macros (`label_cmd!`, `align_cmd!`, `camera_keys!`).
+  It still matches at both tags (176 + 17 + 344 + 36 literals, union 573) and is useful for the
+  tag-to-tag diff, but 748 is the registry size to quote.
+- UI-only ids (`uic!`) **236 -> 236**: identical set; not exposed by the CLI/`command_list`.
+- CLI **13 subcommand words**, control channel **24 methods**, MCP **17 tools + 2 resources**: unchanged.
+  No CLI, control-server, control-handler, MCP or auth file appears in the diff.
+- New preference `media.findMedia` (`relativeFirst` | `savedLocationFirst`); no command id was added for
+  it — set it with `prefs.set`.
+
+## Counts that moved
+
+None. Export formats 22, built-in presets 45, caption formats 7, transitions 112, video effects 93/16,
+audio effects 53, blend modes 27, log curves 10, shortcut presets 4, panels 29, workspaces 11,
+languages 17, schema 19, project read cap 256 MiB — all re-measured at v0.21.1 and unchanged.
+
+## Method
+
+`git diff --shortstat v0.21.0..v0.21.1` = 11 files, +344/−65; `git rev-list --count` = 1. Count sets
+were re-derived at both tags with the same extraction recipe (`evidence.md` §2) and diffed.
+
 # 2026-12-03 — v0.20.1 -> v0.21.0
 
 Re-pinned: v0.20.1 (`cedf0c9bd060eb06a977d532402be2097c9ebe42`) -> **v0.21.0**
