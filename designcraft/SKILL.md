@@ -303,6 +303,7 @@ MCP registration (`docs/mcp.md`):
 ```sh
 claude mcp add designcraft -- designcraft-cli mcp \
   --automation-read-root "$PWD" --automation-write-root "$PWD/out"
+claude mcp remove designcraft    # undo the registration; the app and its files stay
 ```
 
 ## Working with an AI agent

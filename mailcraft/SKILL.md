@@ -228,6 +228,10 @@ mailcraft-cli mcp --connect 127.0.0.1:7991           # bridge to the running win
 **Control channel.** Start the app with `--control <port>`; it listens on `127.0.0.1` only and requires the per-port key from `<settings>/control-key.local-<port>` — exactly that name in every packaging including Flatpak (`crates/control-key/src/lib.rs`; one app per port, a stale file replaced at start, mode 0600 on Unix, removed on exit, a new key each start). The MCP bridge reads the same file. One JSON object per line:
 
 ```sh
+# The bridge reads control-key.local-7991 itself, so the key never enters this transcript:
+mailcraft-cli mcp --connect 127.0.0.1:7991
+# A client with no MCP bridge reads that owner-only file itself; only if it cannot, read the key here —
+# and keep it out of logs, commits and messages:
 cat "$HOME/Library/Application Support/MailCraft/control-key.local-7991"
 # {"id":1,"key":"<key>","method":"engine.execute","params":{"command":"view.allAccounts","params":{"kind":"inbox"}}}
 # {"id":2,"key":"<key>","method":"ui.inspect"}

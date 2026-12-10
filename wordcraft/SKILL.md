@@ -222,6 +222,10 @@ Plain `wordcraft-cli mcp` is what the launcher starts: with the AI-agents switch
 Driving the running app (control channel):
 ```sh
 open -a WordCraft --args --control 7981
+# The app writes control-key.local-7981 (mode 0600) beside its settings. Give a client the path,
+# never a copy of the value: WORDCRAFT_CONTROL_TOKEN_FILE="$HOME/Library/Application Support/WordCraft/control-key.local-7981".
+# Prefer plain `wordcraft-cli mcp` (the agent link) or that env var; the raw channel below is the
+# last resort, and a key read for it belongs in no log, commit or message:
 cat "$HOME/Library/Application Support/WordCraft/control-key.local-7981"
 # then one JSON object per line to 127.0.0.1:7981, authenticating once per connection:
 {"id":1,"method":"auth","params":{"token":"<token>"}}
