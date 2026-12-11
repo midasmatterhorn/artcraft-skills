@@ -220,11 +220,13 @@ Authentication differs per app — check the app's SKILL.md before connecting:
   to the agent folders (`agent_folders` tool, `agent.folders` method); `--bridge` is deprecated.
 - **SolidCraft**: `SOLIDCRAFT_CONTROL_TOKEN` or the app's token file for that port (the token
   is scoped to the port the app opened; 32 random bytes, 64 hex, `SOLIDCRAFT_CONTROL_DIR`, loopback
-  only, 16 connections, 16 MiB lines, still **off on a new install**, port 27878). The method set is
-  now **106**: `ui.describe` (settled UI tree, stable node ids, host capabilities) and `ui.intent`
-  (post a node activation or a batch to the desktop intent queue) were added, and
-  `control/current.port` is written atomically with 0600/0700 permissions. `solidcraft-cli mcp`
-  lists **9 core tools** by default (`screenshot` joined), 35 with `--all-tools`, and `--step-mode`
+  only, 16 connections, 16 MiB lines, **off on a new install**, port 27878). The control channel
+  documents **106 method/command ids** (unique ids across the tables in `docs/control-protocol.md`);
+  among them `ui.describe` (settled UI tree, stable node ids, host capabilities) and `ui.intent`
+  (post a node activation or a batch to the desktop intent queue), and `control/current.port` is
+  written atomically with 0600/0700 permissions. The app ID is `io.tangencylabs.solidcraft` (it was
+  `ai.storyteller.solidcraft`), so a Flatpak update offers to replace the old app and keeps settings.
+  `solidcraft-cli mcp` lists **9 core tools** by default (`screenshot` joined), 35 with `--all-tools`, and `--step-mode`
   adds a `delta` to `execute`/`call_command`/`batch`.
 - **MailCraft** (community app): a control *key* file, `<settings>/control-key.local-<port>` —
   named after the control port in every packaging, Flatpak included (#1199) — in the app's
@@ -232,7 +234,7 @@ Authentication differs per app — check the app's SKILL.md before connecting:
   otherwise `$XDG_CONFIG_HOME/mailcraft` or `~/.config/mailcraft`), mode 0600 on Unix, a stale file
   replaced per start and the file removed when the window closes — or `MAILCRAFT_CONTROL_KEY`; the
   MCP bridge proves the key to the app before the app answers (HMAC-SHA256 challenge, 1 MiB lines,
-  30 s timeout — unchanged at v0.17.0). The channel refuses any request that would turn Encrypt off
+  30 s timeout). The channel refuses any request that would turn Encrypt off
   ("Encrypt is turned off only by you"), never returns the contents of an Encrypted message to an
   agent, and refuses an agent's screenshot while one is on screen; `mailcraft-cli mcp --file` takes
   the mailbox lock, so several agents must share one window through `--control` + `mcp --connect`.
