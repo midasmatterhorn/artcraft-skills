@@ -247,9 +247,13 @@ Authentication differs per app — check the app's SKILL.md before connecting:
   or sampling, and nothing beyond `127.0.0.1`. The CLI itself needs no authentication and acts on
   the notebooks folder; section passwords are separate at rest (`_protected.ncsafe`, Argon2id +
   XChaCha20-Poly1305).
-- **AniCraft**: no loopback control channel — it is driven headlessly by `anicraft-cli`
-  (`info`, `render`, `render-seq`, `gif`, `commands`, `run`, `exec`, `new`, `bench`, `serve`,
-  `mcp`) with no token needed; the live GUI has its agent chat instead.
+- **AniCraft**: a live window listens only when started with `--control <port>` (or
+  `ANICRAFT_CONTROL_PORT`; 9878 by convention), which shows "Remote control on" in the status bar;
+  `ANICRAFT_CONTROL_TOKEN` supplies the token when the app cannot save one. Headless use needs no
+  token: `anicraft-cli` has 17 subcommands, including the JSON-lines `serve` channel and the stdio
+  `mcp` server (5 tools, which needs both `--automation-read-root` and `--automation-write-root` and
+  takes `--bridge <port>` to reach that window). There is no click-by-coordinate API: drive
+  commands, not panels.
 - **Craft Anything**: no loopback control channel — `craft-anything-cli` (12 named subcommands
   plus every engine tool id as a pass-through) and its stdio MCP server. Its agent surface is
   person-gated: an agent's CLI is pinned to the run's Clean room/Deep mode, `--allow-run` is ignored
