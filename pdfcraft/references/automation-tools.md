@@ -1,9 +1,9 @@
 # PdfCraft automation tool table (names, titles, hints)
 
-There are **217 tools** in the release this skill matches. The repo's own docs are stale on the
+There are **217 tools** in PdfCraft 0.23.2. The repo's own docs are stale on the
 count: `docs/ui-parity.md` and `docs/target-app-parity.md` still say "141 automation tools" and
 "184 registered commands"; `docs/roadmap.md` (M13) says 123 tools and describes a "UI control
-channel with drag", which no longer exists (drag is click-hold/move/release). Trust the table
+channel with drag", which the app does not have (drag is click-hold/move/release). Trust the table
 below, `pdfcraft-cli tools` or MCP `tools/list` for the version in front of you.
 
 ## How the table is used
@@ -21,14 +21,12 @@ below, `pdfcraft-cli tools` or MCP `tools/list` for the version in front of you.
   is one of them (`command_run` fails with "has no headless tool",
   `crates/automation/src/conventions.rs`).
 - 57 tools are read-only (`.ro()`), 32 are destructive (`.destructive()`): destructive ones may
-  remove content or overwrite a file on disk. (The previous edition said 54 / 30; the per-block
-  parse gives 56 / 32 at v0.22.0 and 57 / 32 here.)
+  remove content or overwrite a file on disk.
 - This table is **not** the All tools catalogue. The catalogue (`crates/engine/src/catalog.rs:75`)
   is a UI list of 152 entries in 23 groups (29 sections); its availability variants are `Ready`,
   `Planned` and `Provider`. 20 entries and 5 whole groups carry a planned-milestone badge that
   does not by itself mean the command is absent (for example the "Protect a PDF" group is badged
-  M8 while "Protect with password" in it is ready); one group is provider-only. "Audit space
-  usage" moved from Planned to Ready this release, so the planned count fell from 21 to 20.
+  M8 while "Protect with password" in it is ready); one group is provider-only.
 - `doc_open` opens PDFs only. Word, Excel, PowerPoint, OpenDocument and RTF files convert through
   an installed LibreOffice in `doc_combine` and `doc_create_multiple` (and in the GUI's File ▸ Open),
   not through `doc_open`.
@@ -264,7 +262,7 @@ below, `pdfcraft-cli tools` or MCP `tools/list` for the version in front of you.
 ## Not in this table
 
 - Commands with no tool are UI/menu actions: save and print workflows, dialogs, page copy/cut/paste,
-  view toggles such as `view.page_gaps`, and since v0.23.2 the page/zoom/rotate commands and
+  view toggles such as `view.page_gaps`, and the page/zoom/rotate commands and
   `optimize.audit`. Check `command_list` (MCP) or `pdfcraft-cli run command_list …` before assuming
   a command has a headless entry.
 - GUI-only surfaces: the Pages tool menu, Pin a tool, the Certificate Viewer, date calendars and

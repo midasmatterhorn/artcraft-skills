@@ -4,12 +4,12 @@
 
 | Surface | Count | Extracted from |
 |---|---:|---|
-| Engine commands | **329** (234 ordinary + 57 `noundo` + 38 `query`) | `cmd!` literals in `crates/engine/src/cmd/*.rs`; ids diffed between tags: +0/−0 |
+| Engine commands | **329** (234 ordinary + 57 `noundo` + 38 `query`) | `cmd!` literals in `crates/engine/src/cmd/*.rs`; all ids unique |
 | Engine shortcuts | **57** commands, 56 distinct strings | the shortcut argument of each `cmd!`; `Cmd+Shift+V` appears twice |
-| UI-only commands | **52** (15 with shortcuts) | `UI_COMMANDS` in `crates/ui-egui/src/lib.rs` (block byte-identical at both tags) |
-| CLI subcommands | **12** | `SUBCOMMANDS` in `apps/deckcraft-cli/src/help.rs` (unchanged file) |
-| Control methods | **25** + aliases `ui.menu.invoke`, `command` | top-level arms of `match req.method.as_str()` in `crates/ui-egui/src/control.rs` (unchanged file) |
-| MCP tools | **25** | `tool(` names in `crates/mcp/src/tools.rs` (unchanged file) |
+| UI-only commands | **52** (15 with shortcuts) | `UI_COMMANDS` in `crates/ui-egui/src/lib.rs` |
+| CLI subcommands | **12** | `SUBCOMMANDS` in `apps/deckcraft-cli/src/help.rs` |
+| Control methods | **25** + aliases `ui.menu.invoke`, `command` | top-level arms of `match req.method.as_str()` in `crates/ui-egui/src/control.rs` |
+| MCP tools | **25** | `tool(` names in `crates/mcp/src/tools.rs` |
 | Web page API | **6** functions | `PageApi` wiring in `apps/deckcraft-web/src/api.rs` (`request` plus `Methods::default()`) |
 | Transitions | **49** rows (48 + `none`) | `TRANSITIONS` in `crates/model/src/anim.rs` |
 | Animations | **107** (24 entrance, 17 emphasis, 23 exit, 40 path, 3 media) | `ANIMATIONS` in `crates/model/src/anim.rs` |
@@ -46,7 +46,7 @@ artistic, zoom, compress. That order breaks shortcut ties. `Session::execute` is
 path for the UI, keyboard, CLI, control channel and MCP (`crates/engine/src/lib.rs`),
 panic-guarded by `crates/engine/src/guard.rs`.
 
-**Total: 329 commands** (234 ordinary + 57 `noundo` + 38 `query`); all ids unique.
+**Total: 329 commands** (234 ordinary + 57 `noundo` + 38 `query`); all ids unique. These are the DeckCraft 0.20.0 counts: a `deckcraft-cli` older than 0.20.0 — 0.18.1, for example — lists 331, which is a different build, so install the CLI that matches the app instead of changing this table.
 
 | Family module (under `crates/engine/src/cmd/`) | Commands | Covers |
 |---|---:|---|
@@ -107,7 +107,7 @@ Sources: the engine registry's `shortcut` field matched by `shortcut_matches`
 `Session::key`/`text_key`; slide-show keys in `crates/ui-egui/src/show.rs`. `Cmd` matches Command on
 macOS and Ctrl elsewhere; `Alt` matches Option/Alt. **57 engine commands carry a shortcut.**
 
-At this version the craft-ui framework runtime also routes the window's Escape, Tab and clipboard events
+The craft-ui framework runtime routes the window's Escape, Tab and clipboard events
 (`crates/ui-egui/src/framework.rs`); the document canvas keeps the edit chords, the clipboard and
 Tab-while-it-has-work through the app's own key routing.
 
@@ -369,9 +369,8 @@ Read-back queries: `file.info`, `file.render {slide?, scale?, edit?, transparent
   line) and may repeat and mix with `--cmd` in order.
 - `app`, `mcp`, `bench [--runs N] [--json]`, `links`, `--version`.
 - The CLI is a **separate signed/notarized zip**, not inside the `.app`
-  (`packaging/macos/package.sh`); this machine has no `deckcraft-cli` on `PATH`. `Getting the CLI (the
-  launcher installs the app, not the CLI)` in `SKILL.md` fetches
-  `deckcraft-cli-0.20.0-macos-universal.zip` (91.8 MB; SHA-256 `bf4bbf5e…`), verifies it against
+  (`packaging/macos/package.sh`). `Getting the CLI (the launcher installs the app, not the CLI)` in
+  `SKILL.md` fetches `deckcraft-cli-0.20.0-macos-universal.zip` (91.8 MB; SHA-256 `bf4bbf5e…`), verifies it against
   `SHA256SUMS.txt` and installs it into `~/.local/bin`.
 
 ## Slide show setup

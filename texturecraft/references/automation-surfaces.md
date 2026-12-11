@@ -1,7 +1,6 @@
 # TextureCraft — automation surfaces
 
-Read this when you need the exact method/tool/flag names. Every table was read from the code and
-checked against the bundled CLI.
+Read this when you need the exact method, tool or flag names, or the per-family command split.
 
 Surface summary: **251 engine command ids**, **16 control methods** (+`auth`; the open-window agent
 link adds `agent.folders`), **23 MCP tools**, **17 serve methods**, **10 CLI subcommands**, **63/64
@@ -55,8 +54,7 @@ it (found through `agent-connection.json`; no port or token in the client config
 confines file tools to the agent folders; `--headless` runs an in-process session confined to
 `--read-root` / `--write-root` and requires both; plain `mcp` also needs them when no window is
 usable (the suite AI-MCP flag relaxes only that case); `--bridge <port>` drives an app started with
-`--control` but is **deprecated and goes away next release**
-(`crates/automation/src/{live,bridge,agents}.rs`).
+`--control` but is **deprecated** (`crates/automation/src/{live,bridge,agents}.rs`).
 
 | Tool | Params | Notes |
 |---|---|---|
@@ -132,7 +130,7 @@ without `-o` requires `--in-place`; a mesh input requires `-o`. `--version` prin
 `folder` 3, `edit` 3, `view` 1, `text` 1, `filter` 1, `display` 1, `alpha` 1. Discover the live set
 with `texturecraft-cli commands --filter <text>` rather than hard-coding ids.
 
-## Newer command ids (74)
+## Command ids by area (74 highlighted)
 
 | Area | Ids |
 |---|---|
@@ -146,15 +144,15 @@ with `texturecraft-cli commands --filter <text>` rather than hard-coding ids.
 | Files / projects / resources | `file.changeMesh`, `file.importPbrFolder`, `file.scanPbrFolder`, `project.rename`, `resource.export`, `resource.relink`, `resource.rename`, `resource.status`, `resource.update` |
 | Export / path | `export.preview`, `path.corner` |
 
-## Changed behaviour
+## Behaviour notes
 
-| Id / method | Change |
+| Id / method | Behaviour |
 |---|---|
-| `bake.autoRebake` | Back after its v0.4.0 removal; records one auto-rebake map per set. The app re-bakes it in Bake mode; headless runs do not. |
+| `bake.autoRebake` | Records one auto-rebake map per set; the app re-bakes it in Bake mode, headless runs never do. |
 | `bake.settings` / `bake.run` | Settings can be grouped with `bake.sync` and copied with `bake.copy`; bent normals are tangent-space (format 3+). |
-| `bake.preview` | Unchanged shape; fed by `ui.bake.start`/`ui.bake.cancel`, still app-only. |
+| `bake.preview` | Fed by `ui.bake.start`/`ui.bake.cancel`; app/control-channel only. |
 | `file.reimportMesh` | `preserveStrokes` defaults to false; `file.changeMesh` defaults to true. |
-| `textureSet.meshMap.import` | Still desktop-only and refused through `command_run` (host paths). |
-| `mcp` | Plain `mcp` now follows the open window by `agent-connection.json`; `--headless`, `--when-closed` and `agent_folders` are new; `--bridge` is deprecated. |
-| Control channel | `ui.reset` added; `agent.folders` exists in agent scope; `ui.inspect` adds `titleBar` and `shaderCompile`. |
-| CLI | clap replaced the hand-rolled parser; `--in-place`, `--json` and the global preference flags are new; `--version` prints the CLI name. |
+| `textureSet.meshMap.import` | Desktop-only and refused through `command_run` (host paths). |
+| `mcp` | Plain `mcp` follows the open window by `agent-connection.json`; `--headless` and `--when-closed` select a windowless session; `agent_folders` reports the confinement roots; `--bridge` is deprecated. |
+| Control channel | `ui.reset` resets the interface; `agent.folders` exists in agent scope; `ui.inspect` reports `titleBar` and `shaderCompile`. |
+| CLI | `--in-place`, `--json` and the global preference flags are supported; `--version` prints the CLI name. |

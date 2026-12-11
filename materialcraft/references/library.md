@@ -1,4 +1,4 @@
-# MaterialCraft — library, formats and presets index (v0.5.0)
+# MaterialCraft — library, formats and presets index
 
 Counts come from the code paths named in each heading and match the bundled `materialcraft-cli`.
 

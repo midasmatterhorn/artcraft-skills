@@ -7,13 +7,13 @@ Load this when a job is bigger than a couple of command calls.
 Every user-visible behaviour is a command in `crates/engine/src/cmd/*` (plus the area modules) with
 an id, label, parameter docs and an undo flag (`spec!` macro in `crates/engine/src/cmd.rs`). The
 menus, shortcuts, Actions palette, CLI, control channel, agents channel, MCP server, in-app agent
-and WASM plugins all dispatch the same ids (`docs/architecture.md` › Commands). This version registers
+and WASM plugins all dispatch the same ids (`docs/architecture.md` › Commands). The build registers
 **716 specs** (717 textual `spec!(` sites; one is the macro's doc comment) across 61 files, **529**
 of them under `crates/engine/src/cmd/`. The generated checklist (`docs/parity-checklist.md`,
 2026-12-04) reports **715 commands** and **217 / 217 menu items**; `docs/target-app-parity.md` ›
-Headline still carries the stale 212/212.
+Headline carries the stale 212/212.
 
-New at this version (46 ids, none removed): `motion.*` (10), `icons.*` (4), `image.data`,
+Feature-id index (all present; none of the older ids was removed): `motion.*` (10), `icons.*` (4), `image.data`,
 `image.editInPhotoCraft`, `image.syncEdits`, `image.vectorize`, `board.link`, `board.linkPreview`,
 `board.openLink`, `board.mindMapLayout`, `board.mindMapMove`, `board.mindMapOutline`,
 `file.exportPrototypeHtml`, `file.refresh`, `edit.duplicateAsInstances`, `inspect.contrast`,
@@ -37,7 +37,7 @@ resource `figcraft://command/<id>`.
 
 The macOS release **ships the CLI inside the app bundle**, beside the app binary (241 MB); the
 separate universal zip (`figcraft-cli-0.20.0-macos-universal.zip`, 102.0 MB, SHA-256
-`18afa7cce8e246f7c4e243cb190f4238d6cf29cb74e49a9e9dde4afad6e589bd`) is still published for a
+`18afa7cce8e246f7c4e243cb190f4238d6cf29cb74e49a9e9dde4afad6e589bd`) is also published for a
 `PATH` install. The Linux AppImage bundles it as `FigCraft.AppImage cli …`. `cargo build --release
 -p figcraft-cli` is a developer path only.
 
@@ -94,7 +94,7 @@ also come from `FIGCRAFT_CONTROL_PORT`. Implementation: `crates/ui-egui/src/cont
 `MAX_CONNECTIONS` 8, `MAX_QUEUED_REQUESTS` 8, 60 s default wait, 600 s maximum). Documented in
 `docs/control-protocol.md`. **19 methods**, matching the 19 sections the protocol doc lists:
 `events.poll` is answered by the socket layer itself (no UI thread, no request slot, works while
-minimised), `ui.screenshot` is routed in `route_queued`, and **`agent.folders`** is new.
+minimised), `ui.screenshot` is routed in `route_queued`, and **`agent.folders`**.
 
 **Authentication for `--control`.** Each launch makes a random token and writes it to a file only
 the user can read: `<settings folder>/control/<port>.token` (`FIGCRAFT_CONTROL_DIR` names another
@@ -175,7 +175,7 @@ not answer within 30 s rejects (`apps/figcraft-web/src/{api,host}.rs`, `docs/con
 ## 4. Agents channel and the ArtCraft Launcher
 
 This is the surface external agents use when the person has allowed them in the launcher. It is
-**new at v0.20.0** and is *not* the `--control` channel.
+*not* the `--control` channel.
 
 - While the launcher's **Settings › AI agents › Let AI agents use Craft apps** switch names FigCraft
   (and the suite's `AI-MCP` flag is on), the window serves an agents channel on loopback — any free
@@ -207,8 +207,8 @@ This is the surface external agents use when the person has allowed them in the 
 `figcraft-cli mcp` without flags is the client: it reads the connection file, signs in, and follows
 *When FigCraft is closed* (start it and wait, run a headless session, or fail) — overridable with
 `--when-closed launch|headless|error`. Without the launcher switch, plain `mcp` runs headless and
-**requires both automation roots**; a 0.19-era config with only `["mcp"]` now stops with
-`headless mcp requires both --automation-read-root and --automation-write-root`.
+**requires both automation roots**; a config that passes only `["mcp"]` stops with
+`headless mcp requires both --automation-read-root and --automation-write-root`, so add both roots.
 
 ## 5. MCP server
 
@@ -265,7 +265,7 @@ attached form is `["mcp", "--attach", "7979"]`.
 Resources: `figcraft://document`, `figcraft://commands`, `figcraft://comments`,
 `figcraft://node/{id}`, `figcraft://command/{id}`. A copied layer link (`figcraft://node/12`) works
 as an `id`/`ids` value. Prompts: `mobile_screen`, `design_system`, `landing_page`, `design_review`,
-`prototype_flow`, `fix_comments`, `watch_comments`, `implement_design` — unchanged this tag.
+`prototype_flow`, `fix_comments`, `watch_comments`, `implement_design`.
 
 Semantics an agent must respect:
 - one mutation = one undo step; `batch` makes several steps one, all-or-nothing unless
@@ -382,8 +382,8 @@ text overflow, clipped content).
 Reading: a bare `document.json` also opens; structural problems are repaired and reported; a newer
 `version` is refused; damaged version/library entries are skipped with a note. Writing: staging
 file + one atomic rename, streaming save; images are copied from the old archive when untouched.
-**The numeric caps** (versions, branches, member/document/unpack budget) are imported from
-`craft-figcraft-format` at the pinned rev, so re-measure them there.
+**The numeric caps** (versions, branches, member/document/unpack budget) come from
+`craft-figcraft-format`, so read them there rather than assuming values.
 
 Format notes:
 - `.fig`/`.jam` decode and REST mapping go through craft-libs `craft-fig`; import warnings surface

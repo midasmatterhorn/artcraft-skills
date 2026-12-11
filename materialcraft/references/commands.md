@@ -1,4 +1,4 @@
-# MaterialCraft — engine command index (v0.5.0)
+# MaterialCraft — engine command index
 
 **137 unique ids**, from the `cmd!` literals in the 43 modules aggregated by
 `crates/engine/src/commands.rs::command_specs()`. Labels are the registry's own. Params docs, menu

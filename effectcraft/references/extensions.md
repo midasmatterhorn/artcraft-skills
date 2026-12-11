@@ -107,8 +107,8 @@ implements and tests the host side against a stand-in helper, there is no shippe
 
 One reviewed catalog (`index.json` in a Git repository) lists community packages with version,
 plug-in ABI, the oldest EffectCraft they need, and the release asset URL plus its **SHA-256**. The
-default catalog is the community one (`storytold/effectcraft-plugins`); `library.refresh` accepts a
-`https://` or `file://` catalog of your own.
+default catalog is the community one (`storytold/effectcraft-plugins`); `library.refresh` accepts an
+`https://` catalog or a local catalog file of your own.
 
 | Command | Does |
 |---|---|
@@ -126,7 +126,7 @@ default catalog is the community one (`storytold/effectcraft-plugins`); `library
   `crates/engine/src/system/library.rs`).
 - Downloads use the system's `curl` (like trained models), so no networking code is linked in. Only
   `https://` URLs on GitHub's hosts are fetched and a redirect ending elsewhere is refused; a local
-  `file://` catalog may name local files. Catalog ≤ 4 MiB, module ≤ 64 MiB.
+  catalog file may name local files. Catalog ≤ 4 MiB, module ≤ 64 MiB.
 - Installed packages live under `<Plug-ins>/Library/<id>/<version>/` with an `installed.json` that
   records the SHA-256 they were installed with.
 - **Effects cannot be unregistered**, so installing, updating or removing a package that is loaded

@@ -1,21 +1,26 @@
 ---
 name: texturecraft
 description: >-
-  TextureCraft is the ArtCraft team's open-source, pure-Rust 3D texture-painting app — a clean-room
-  reimplementation of the Adobe Substance 3D Painter texturing workflow: paint PBR materials straight
-  onto 3D models in layers with masks and generators, bake mesh maps (with a live bake preview),
-  drive smart materials, and export texture sets for any engine (glTF, Unreal, Unity, Godot, OpenPBR).
-  Trigger this skill whenever the user mentions TextureCraft — or a `.tcraft`, `.tcmat`, `.tcmask`
-  file — how to bake ambient occlusion / curvature / normal maps, how to drive it headlessly
-  (texturecraft-cli, MCP, control channel), wants textures painted or exported for a game engine,
-  needs baked maps verified (maps from other apps import by file name), or troubleshoots it. Also
-  when the job is "paint rust onto this model", "reimport the mesh without losing my paint". Do not
-  guess its capabilities from Substance Painter knowledge — read this first.
+  TextureCraft is the ArtCraft team's open-source pure-Rust 3D texture painter — a clean-room Adobe
+  Substance 3D Painter-style workflow: paint PBR channels onto a mesh in layers with masks,
+  generators and smart materials, bake mesh maps (live preview in the app), and export texture sets
+  for any engine (glTF, Unreal, Unity, Godot, OpenPBR). Trigger this skill when the user mentions
+  TextureCraft or a `.tcraft`, `.tcmat` or `.tcmask` file; asks how to bake ambient occlusion,
+  curvature or normal maps; wants textures painted, baked or exported for a game engine; needs
+  another app's baked maps verified; or wants it driven headlessly (`texturecraft-cli`, MCP, control
+  channel). Also when the job is "paint rust onto this model" or "reimport the mesh without losing my
+  paint". Not for node-graph material authoring — that is MaterialCraft, whose `.mcmat`/`.mcraft`
+  materials it paints with. Do not infer capabilities from Substance Painter knowledge.
 ---
 
 Matches TextureCraft 0.7.3.
 
 # TextureCraft
+
+**Start here.** TextureCraft paints PBR channels onto a 3D mesh — layer stacks with masks and generators, smart materials, mesh-map baking, engine-ready texture-set export.
+- Route: headless `texturecraft-cli` (`new` → `run`/`bake`/`export`/`render`) → MCP (`texturecraft-cli mcp`; plain `mcp` drives the open window, `--headless` needs both roots) → control channel (`TextureCraft --control <port>`, token-authenticated, app must be running) → GUI.
+- Version check: `"/Applications/TextureCraft.app/Contents/MacOS/texturecraft-cli" --version` must print `texturecraft-cli 0.7.3 (...)`; if it differs, the installed build wins — re-read `commands`, MCP `tools/list` and serve `methods` before trusting any count here.
+- Biggest limit: no `.spp` reader — `.tcraft` is the only project format, so never promise Substance-project import. The live bake preview and auto-rebake are app/control-channel only, never headless.
 
 ## Overview
 
@@ -50,9 +55,10 @@ procedural + 21 smart materials; 6 environments; 67 brush alphas; 32 blend modes
 
 - **Engine registry: 251 unique command ids** (every `cmd!`/`query!` registration with a string id
   across `crates/engine/src`, tests excluded; `texturecraft-cli commands [--filter] [--json]` prints
-  the live set for the build in front of you). The per-family split is in
-  `references/automation-surfaces.md`. Menu parity: **63/64 live**; the only missing item is File ›
-  More Save Options › Save and Reduce File Size (`ui.saveReduced`, `docs/parity.md`).
+  the live set for the build in front of you). Read `references/automation-surfaces.md` when you need
+  exact method/tool/flag names or the per-family command split. Menu parity: **63/64 live**; the only
+  missing item is File › More Save Options › Save and Reduce File Size (`ui.saveReduced`,
+  `docs/parity.md`).
 - **CLI** `texturecraft-cli` — **10 subcommands** (`apps/texturecraft-cli/src/args.rs`): `info`,
   `commands [--filter] [--json]`, `run <input> <command-id> [params-json] [-o out] [--in-place]`,
   `batch <script.json> [--in-place]`, `bake <input> [-o out] [--resolution] [--maps] [--in-place]`,
@@ -86,10 +92,10 @@ procedural + 21 smart materials; 6 environments; 67 brush alphas; 32 blend modes
   **Three routing modes**: plain `mcp` follows the open window while agents may use it (found via
   `agent-connection.json`, no port/token in client config); `--headless` runs an in-process session
   and **requires both roots**; plain `mcp` needs them too whenever no window is usable (the suite
-  AI-MCP flag relaxes only that plain case); `--bridge <port>` still drives `--control` but is
-  **deprecated and goes away next release**. `--when-closed launch|headless|error` decides what
-  happens while the app is closed. **No MCP tool starts the live preview bake**; use the control
-  channel for `ui.bake.start`.
+  AI-MCP flag relaxes only that plain case); `--bridge <port>` drives a `--control` app but is
+  **deprecated** — use the open-window link or `--headless` with roots instead. `--when-closed
+  launch|headless|error` decides what happens while the app is closed. **No MCP tool starts the live
+  preview bake**; use the control channel for `ui.bake.start`.
 - **Headless JSON-lines server** `texturecraft-cli serve` — **17 methods**
   (`crates/automation/src/rpc.rs`): `ping`, `methods`, `session.inspect`,
   `command.list`, `command.run`, `command.batch`, `project.open`, `project.save`, `mesh.import`,
@@ -142,7 +148,7 @@ procedural + 21 smart materials; 6 environments; 67 brush alphas; 32 blend modes
   match by mesh name, **automatic fitted cages**; 2D cage and skew paint (`bake.cage.paint`/
   `bake.cage.reset`, `bake.skew.*`); mesh maps can be baked or imported as images
   (`textureSet.meshMap.set`). Bent normals bake in tangent space (format 3+).
-- **Auto-rebake is back (app-side only)**: `bake.autoRebake {ts?, map}` records one map per set;
+- **Auto-rebake (app-side only)**: `bake.autoRebake {ts?, map}` records one map per set;
   while the desktop or web app is in Bake mode an out-of-date map re-bakes in the background once
   its inputs settle (`crates/engine/src/bake/auto_rebake.rs`, `docs/control-protocol.md`). The
   headless CLI/MCP never re-bake by themselves — call `bake.run`. **`bake.log`** returns the Baking
@@ -229,13 +235,12 @@ Do not assign these:
   39 no — 33 window-only, 5 OS-only, 1 engine-gap — 4 partial). Window-only actions (layout, mode
   switches, dialogs) need `ui.*` on the control channel; Save and Reduce File Size is not
   implemented at all (`ui.saveReduced`).
-- **The `--bridge` MCP mode is deprecated** and will be removed next release; new integrations
-  should use the open-window link or `--headless` with roots.
+- **The `--bridge` MCP mode is deprecated**; use the open-window link or `--headless` with roots.
 - **Agent sessions are confined.** In the open window an agent may open/save only in the agent
   folders, cannot `ui.set` preferences, cannot invoke library-writing commands or menu items, and
   cannot replace/close a project with unsaved changes (`docs/control-protocol.md` §Agents in the
   open window).
-- **Pen tilt is still not exposed**, and translations have had no native-speaker review
+- **Pen tilt is not exposed**, and translations have had no native-speaker review
   (`ROADMAP.md` Languages: native review pending for every catalog).
 - **Sheen and anisotropy do not export through USD** (UsdPreviewSurface has no such inputs; GLB and
   OpenPBR maps carry them); standard-surface MaterialX inputs remain open (`ROADMAP.md`).
@@ -253,7 +258,7 @@ Use it directly or link it onto `PATH`:
 
 ```sh
 ln -sf "/Applications/TextureCraft.app/Contents/MacOS/texturecraft-cli" "$HOME/.local/bin/texturecraft-cli"
-texturecraft-cli --version    # texturecraft-cli 0.7.3
+texturecraft-cli --version    # texturecraft-cli 0.7.3 (<sha> <date>)
 ```
 
 The release also publishes a standalone `texturecraft-cli-0.7.3-macos-universal.zip` with
@@ -290,8 +295,9 @@ The release also publishes a standalone `texturecraft-cli-0.7.3-macos-universal.
 - Verify without screenshots: `session.inspect` / `session_inspect` return project, mesh, texture
   sets (including `resolution`, channels, `outOfDate`, `bakeEnabled`), layer stack with each
   generator's settings, tool, camera, display, history, memory and `bakePreview`; `bake.settings`
-  returns effective settings per set; `bake.log` returns the last bake's rows; `debug.frames`
-  reports frame timing after a scripted stroke.
+  returns effective settings per set; `bake.log` returns the last bake's rows **from the session that
+  baked** — read it in a `batch` or on the control channel, since a fresh one-shot `run` starts empty;
+  `debug.frames` reports frame timing after a scripted stroke.
 - `TEXTURECRAFT_NO_PREFS=1` isolates a scripted run from the user's saved layout/settings (and the
   startup update check is skipped whenever `--control` is given). `TEXTURECRAFT_CONTROL_TOKEN`
   overrides the generated control token.
@@ -331,19 +337,25 @@ The release also publishes a standalone `texturecraft-cli-0.7.3-macos-universal.
 
 ## Verification protocol
 
-1. `texturecraft-cli commands --filter <text>` (or `--json`) — the live registry for the build in
-   front of you; never trust any static number in this skill over it.
-2. `session.inspect` after each mutation — layer stack, mask targets, fill sources, generator detail,
+1. Installed version: `"/Applications/TextureCraft.app/Contents/MacOS/texturecraft-cli" --version`
+   → expect `texturecraft-cli 0.7.3 (<sha> <date>)`. If it differs, the installed build wins: re-read
+   `commands --json`, MCP `tools/list`, serve `methods` and `--help`, and trust those over this
+   document.
+2. Live registry and counts: `texturecraft-cli commands --json` counts the registry (251 ids;
+   `--filter <text>` finds one) and `--help` lists the 10 subcommands. `texturecraft-cli mcp
+   --headless --read-root R --write-root R` answers `tools/list` with 23 tools; `texturecraft-cli
+   serve --read-root R --write-root R` answers `methods` with 17. Expect 16 control methods
+   (+`agent.folders`) and `docs/parity.md` 63/64 menu items. Never trust a static number over these
+   outputs.
+3. `session.inspect` after each mutation — layer stack, mask targets, fill sources, generator detail,
    tile `bakeEnabled`, baked maps, `outOfDate`, `modified`, painted tile counts and `bakePreview`.
-3. Bake: `bake.settings` for the effective per-set model, `bake.run` for its `{baked, tracer}` result,
-   `bake.log` for per-map/high-poly outcomes; `session.inspect` confirms baked maps per set. In the
-   app, `ui.bake.start` + `ui.inspect` confirms the streamed stage.
-4. Imported maps: the reply's `assigned` and `unmatched` lists are the receipt; a file that matches
+4. Bake: `bake.settings` for the effective per-set model, `bake.run` for its `{baked, tracer}` result,
+   then `bake.log` **in the same session** — a fresh one-shot `run` sees an empty log, so use `batch`
+   steps or the control channel. `session.inspect` confirms each set's `baked` maps. App-only (GUI
+   running, not headless): `ui.bake.start` + `ui.inspect` confirm the streamed stage.
+5. Imported maps: the reply's `assigned` and `unmatched` lists are the receipt; a file that matches
    no set or map, a duplicate slot or tile, and a UV-tiled set missing a tile are listed.
-5. Exports: `textures_export`/`export` returns the written files; check names, packing, per-format
+6. Exports: `textures_export`/`export` returns the written files; check names, packing, per-format
    bit depth, UDIM tiles and companion USD/MaterialX output against the preset.
-6. Re-derive counts: engine registry **251**, MCP `tools/list` **23**, serve `methods`
-   **17**, control methods **16** (+`agent.folders`), CLI `--help` **10 subcommands**, menu parity
-   **63/64** (`docs/parity.md`).
 7. Frame-loop work: `debug.frames` before/after; `strokeEnd` names the frame a scripted stroke
    committed.

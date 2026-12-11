@@ -9,14 +9,24 @@ description: >-
   writes, how to script or automate it, how to prepare or convert media for it, how to verify
   its exports or project files, or how to troubleshoot it — and also when they never
   name the app but describe the job: "cut this footage", "export an H.264 MP4", "bake this grade
-  to a LUT", "hand an EDL/AAF to an editor". Prefer this skill over generic NLE knowledge for
-  anything FilmCraft touches; do not assume Premiere-only capabilities (`.prproj` import,
-  plug-ins, upload destinations) exist here.
+  to a LUT", "hand an EDL/AAF to an editor". Not for motion-graphics or After Effects project
+  work — that is EffectCraft's job. No `.prproj` import, plug-in hosting or upload
+  destinations exist.
 ---
 
 Matches FilmCraft 0.21.1.
 
 # FilmCraft
+
+**Start here.** FilmCraft is an end-to-end NLE — timeline/multicam editing, colour grading, effects,
+titles and captions, audio mix, export — for desktop and web. It is alpha (~56 % ready for real work),
+so a valid-looking file proves nothing. Routes: headless `filmcraft-cli` → stdio MCP (`filmcraft-cli mcp`)
+→ tokened control channel (`filmcraft --control <port>` + `FILMCRAFT_CONTROL_TOKEN`) → GUI; the launcher
+installs only `FilmCraft.app`, so `filmcraft-cli` is a separate download and is not inside the bundle.
+Version: `"/Applications/FilmCraft.app/Contents/MacOS/FilmCraft" --version` should print `filmcraft 0.21.1`
+(or `filmcraft-cli --version` when the CLI is on `PATH`); if it differs, the installed build wins —
+re-check command ids and counts before trusting this skill. Never promise `.prproj` import, plug-in
+hosting or Whisper transcription: none exist.
 
 ## Overview
 
@@ -63,7 +73,7 @@ FilmCraft is an open-source professional non-linear video editor written from sc
 ### Titles, graphics, captions, transcripts (implemented, with build gates)
 
 - Text engine (OpenType shaping, kerning, ligatures, bidi), Type/Shape/Pen tools, graphic clips with text/shape layers, `.fcgt` graphics templates. `.mogrt` is refused by design.
-- Caption tracks in Subtitle / CEA-608 / CEA-708 / Teletext. Import and export **7 formats** — SRT, WebVTT, SCC, MCC, EBU STL, TTML, DFXP — now implemented by **craft-captions** in craft-libs and re-exported; FilmCraft keeps the track mapping, creating-program name and burn-in (`crates/captions/src/lib.rs`, `crates/captions/README.md`). SCC/MCC export warns which characters it dropped; TTML/DFXP write `xml:lang`; the export dialog offers a caption track picker.
+- Caption tracks in Subtitle / CEA-608 / CEA-708 / Teletext. Import and export **7 formats** — SRT, WebVTT, SCC, MCC, EBU STL, TTML, DFXP — implemented by **craft-captions** in craft-libs and re-exported; FilmCraft keeps the track mapping, creating-program name and burn-in (`crates/captions/src/lib.rs`, `crates/captions/README.md`). SCC/MCC export warns which characters it dropped; TTML/DFXP write `xml:lang`; the export dialog offers a caption track picker.
 - Text-based editing: import a transcript with `transcript.set`; **`transcript.generate` needs a `whisper` build**, and official packages do not enable it.
 - Interface localisation: English + **16 catalogues** (bs, cs, de, es, fr, id, it, ja, ko, pl, pt-BR, ru, sv, tr, uk, zh-CN) = **17 languages** (`crates/ui-egui/src/i18n/*.tsv`).
 
@@ -73,9 +83,9 @@ FilmCraft is an open-source professional non-linear video editor written from sc
   `STILL_EXTENSIONS = png jpg jpeg gif webp tif tiff bmp tga dpx exr hdr dng psd`;
   `AUDIO_EXTENSIONS = wav wave bwf aif aiff mp3 mp2 m4a aac flac ogg opus`;
   `VIDEO_EXTENSIONS = mp4 m4v mov mkv webm avi mxf mts m2ts m2t ts mpg mpeg vob mod tod m2v m1v mpv 3gp y4m apv`.
-- Container openers, in order (`crates/codecs/src/lib.rs`): MP4/MOV, Matroska/WebM, MXF, Ogg, MPEG-TS/PS + MPEG-1/2 ES, APV, AVI, Y4M, standalone audio; plus a streaming `reader_openers` registry. The containers themselves (AVI/OpenDML, MPEG-2 systems, MXF, Ogg) now live in **craft-media**; `crates/{isobmff,matroska,bitstream}` are re-export shims.
+- Container openers, in order (`crates/codecs/src/lib.rs`): MP4/MOV, Matroska/WebM, MXF, Ogg, MPEG-TS/PS + MPEG-1/2 ES, APV, AVI, Y4M, standalone audio; plus a streaming `reader_openers` registry. The containers themselves (AVI/OpenDML, MPEG-2 systems, MXF, Ogg) live in **craft-media**; `crates/{isobmff,matroska,bitstream}` are re-export shims.
 - **PSD opens as the flattened composite** via `craft_psd` (grayscale or RGB, 8/16 bits kept at 8, raw or PackBits rows, merged transparency unblended from white); PSB, CMYK, Lab, indexed, bitmap, duotone, 32-bit and ZIP-compressed documents are refused (`crates/media/src/still/psd.rs`). HEIF/HEIC, AI/EPS and ICO still do not open.
-- Video decoded: H.264 (8-bit 4:2:0 software; High 10/4:2:2 only through OS hardware), HEVC Main/Main 10, VP8, VP9, AV1, ProRes, DNxHD/HR, MPEG-2/1, MJPEG, APV, uncompressed QuickTime. The pure-Rust decoders are **craft-video**'s now (`crates/codecs/src/lib.rs` builds its 11 factory table from them).
+- Video decoded: H.264 (8-bit 4:2:0 software; High 10/4:2:2 only through OS hardware), HEVC Main/Main 10, VP8, VP9, AV1, ProRes, DNxHD/HR, MPEG-2/1, MJPEG, APV, uncompressed QuickTime. The pure-Rust decoders come from **craft-video** (`crates/codecs/src/lib.rs` builds its 11 factory table from them).
 - Audio decoded: AAC-LC and HE-AAC (craft-audio, SBR included), AC-3, E-AC-3 (partial — 5.1 core), Opus, Vorbis, MP1/MP2/MP3, FLAC, ALAC, PCM. Standalone **MP3** files decode through `craft_audio::decode`; other standalone compressed audio still uses the Symphonia bootstrap (`crates/codecs/src/audio.rs`). The AAC/AC-3/MPA/Opus/FLAC decoders and the FLAC/MP3 encoders come from **craft-audio** (`Cargo.toml`).
 - Stills incl. EXR (scan-line none/RLE/ZIPS/ZIP/PXR24 via `craft-exr`), DPX (`craft-dpx`), Targa (`craft-tga`), Radiance HDR (`craft-hdr`), TIFF incl. uncompressed/PackBits YCbCr (`craft-tiff`), DNG/CinemaDNG (uncompressed, lossless JPEG via `craft-raw`, and lossy JPEG Compression 34892), PSD. Image sequences: `file.importImageSequence`, CLI `probe --image-sequence`. **Uncompressed and PackBits YCbCr TIFF stills apply their Orientation tag**.
 - Effect presets are importable media: `.prfpset` (Premiere XML, plain or gzip) and FilmCraft JSON preset packs, sniffed by content in `file.import`, imported through `presets.import`, and auto-scanned from `<data dir>/Effect Presets` by `presets.scan` (`crates/engine/src/prfpset.rs`).
@@ -83,14 +93,14 @@ FilmCraft is an open-source professional non-linear video editor written from sc
 
 ### Native project format and durability (implemented)
 
-- `.fcproj` = UTF-8 JSON with `format: "filmcraft.project"` and an explicit `schema_version` — **19** (`assert_eq!(SCHEMA_VERSION, 19)`, `crates/format/src/lib.rs`; envelope and migrations now come from `craft-fcproj-format` in craft-libs). **v18** is camera raw Source Settings, defined upstream and *not implemented here*; **v19** is Script items. Every version migrates on load; newer files are refused (`TooNew`).
+- `.fcproj` = UTF-8 JSON with `format: "filmcraft.project"` and an explicit `schema_version` — **19** (`assert_eq!(SCHEMA_VERSION, 19)`, `crates/format/src/lib.rs`; envelope and migrations come from `craft-fcproj-format` in craft-libs). **v18** is camera raw Source Settings, defined upstream and *not implemented here*; **v19** is Script items. Every version migrates on load; newer files are refused (`TooNew`).
 - **Reads are capped at 256 MiB** (`MAX_PROJECT_BYTES = 256 << 20`, `crates/format/src/lib.rs`) on decode, autosave/recovery snapshots and every project path that reads bytes (`crates/engine/src/{commands,project_tools}.rs`).
 - **Video Display Format** is stored per sequence as `settings.display` (`Timecode`, `Feet + Frames 35mm`, `Feet + Frames 16mm`, `Frames`), `#[serde(default)]` so older files load as Timecode; monitors, ruler and the Timecode effect's `time_format` follow it (`crates/time/src/lib.rs`, `crates/project/src/sequence.rs`).
 - Load-time hardening: embedded LUT text over 8 MiB dropped, media frame sizes validated, `next_id` raised past the largest id in use, pin chains in templates bounded (`crates/project/src/graphic_design.rs`).
 - Media referenced by path (never embedded), with size + first/last-MiB fingerprints for relinking. Reads go through a guarded regular-file reader that refuses FIFOs and devices (`crates/media/src/reader.rs`).
 - **A project file carries both locations of its media**: for every media or proxy path stored relative to the project, it also records the file's absolute path (`project.saved_media_paths`, a `SavedMediaPaths {media?, proxy?}` per media item — `crates/project/src/lib.rs`). Opening tries the relative and the saved path and uses the first that is an existing regular file; a directory at one path does not block the other, and both follow the same local/share rules as any stored path. **Settings ▸ Media ▸ Find media** picks the order: `media.findMedia` = `relativeFirst` (default) or `savedLocationFirst` (`crates/engine/src/doc_path.rs`, `crates/engine/src/settings/schema.rs`, `docs/project-files.md`). The field is optional (`#[serde(default)]`, omitted when empty), adds **no schema version**, and is used up on open, so a loaded project has none; a file saved by v0.21.0 has relative paths only, and a copy that lost its media needs Link Media once. The fallback is desktop-only — the web build returns before using it because its stored paths are host-given file keys.
 - **Atomic saves** for projects, auto-saves, recovery snapshots and preferences; auto-save ring (default every 5 min, 20 versions) plus a crash-recovery journal ~1 s after each edit.
-- Offline media never blocks opening: missing files render a "MEDIA NOT FOUND" slate; repair with `media.findMissing` / `media.relink` / `media.autoRelink` / `media.search` / `media.status`. `media.relink` gained **`confirmScriptSameFootage`** for items with Script marks (`crates/engine/src/relink.rs`). A project **saved by v0.21.1 or later** and copied alone to another folder still opens online through the saved location; a v0.21.0 file copied that way still needs relinking once.
+- Offline media never blocks opening: missing files render a "MEDIA NOT FOUND" slate; repair with `media.findMissing` / `media.relink` / `media.autoRelink` / `media.search` / `media.status`. `media.relink` takes **`confirmScriptSameFootage`** for items with Script marks (`crates/engine/src/relink.rs`). A project **saved by v0.21.1 or later** and copied alone to another folder still opens online through the saved location; a v0.21.0 file copied that way still needs relinking once.
 - Proxies, ingest (copy/transcode/createProxies), Project Manager collect/consolidate; proxy output is tied to the source file and length it was made from.
 
 ### Export (implemented)
@@ -98,7 +108,7 @@ FilmCraft is an open-source professional non-linear video editor written from sc
 - Export formats are the `Format` enum, **22 variants** (`crates/export/src/format.rs`): H.264, HEVC, AV1, ProRes, DNxHR, APV, MJPEG, PNG/TIFF/BMP/JPEG/Targa/DPX/EXR sequences, GIF, WAV, AIFF, AAC (`.m4a` or ADTS `.aac`), MP3, FLAC, MXF OP1a, MXF OP-Atom.
 - Availability is machine-dependent and queryable: `export.formats` reports `available` per format. **AV1 registers no encoder on any platform**; **HEVC has no software encoder** (VideoToolbox on macOS, NVENC on Windows).
 - **45 built-in presets** ("Match Source – Adaptive High Bitrate" default), plus user presets in `<data dir>/export-presets.json` (`crates/export/src/presets.rs`).
-- **Exports now say how they ran**: a finished export's result carries **`encoder`** (`"NVENC"`, `"VideoToolbox"` or `"software"`; absent for audio, stills and GIF) and **`warnings`** naming a hardware-encoder decline and its reason, e.g. `hardware encoding declined (NVENC: two-pass VBR); the software H.264 encoder ran`. The CLI prints those warnings on stderr (`crates/export/src/{lib,job}.rs`, `apps/filmcraft-cli/src/main.rs`).
+- **Exports report how they ran**: a finished export's result carries **`encoder`** (`"NVENC"`, `"VideoToolbox"` or `"software"`; absent for audio, stills and GIF) and **`warnings`** naming a hardware-encoder decline and its reason, e.g. `hardware encoding declined (NVENC: two-pass VBR); the software H.264 encoder ran`. The CLI prints those warnings on stderr (`crates/export/src/{lib,job}.rs`, `apps/filmcraft-cli/src/main.rs`).
 - **MP3 export**: the sequence mix only, from **craft-audio**'s Layer III encoder; CBR snapped to a valid rate — 32–320 kbit/s at 32/44.1/48 kHz, 8–160 kbit/s at 16/22.05/24 kHz — mono or stereo; the effective codec is MP3 whatever `audioCodec` says. **No gapless/Xing tag and no ID3**: a decoder starts with the encoder delay (`craft_audio::mp3::DELAY`, about 22 ms at 48 kHz and more at lower rates), so playback begins with that much silence (`crates/export/src/mp3_out.rs`).
 - **H.264 encode profiles**: `h264Profile: "baseline|main|high|high10"` plus `h264IntraOnly`; High 10 is 10-bit 4:2:0 in MP4/MOV and MXF OP1a. HDR exports keep 10-bit precision; SDR exports render at 8 bits first.
 - **APV 4:4:4 profiles carry full-resolution chroma**; 4:2:2 and 4:0:0 luma-only profiles are the same (`crates/export/src/encoders.rs`).
@@ -110,7 +120,7 @@ FilmCraft is an open-source professional non-linear video editor written from sc
 ### Interchange (implemented; partly unvalidated)
 
 - Import **and** export: CMX 3600 EDL, Final Cut Pro 7 XML (`xmeml` v4/v5), FCPXML 1.9–1.11, OpenTimelineIO JSON, AAF (Edit Protocol), OMF 2.0; ALE export only; markers CSV export only. The **EDL parser/writer, ALE and the XML/OTIO timeline model are craft-libs'** (`craft-timeline` features `xml`, `otio`); FilmCraft keeps the project mapping (`crates/interchange/src/{edl,ale,timeline_model}.rs`).
-- Detection sniffs content before trusting the extension. Every importer merges as one undoable step and returns a report, now bounded (XML nesting, node counts, report entries, start timecodes) (`crates/interchange/src/lib.rs`).
+- Detection sniffs content before trusting the extension. Every importer merges as one undoable step and returns a bounded report (XML nesting, node counts, report entries, start timecodes) (`crates/interchange/src/lib.rs`).
 - AAF/OMF export `bitDepth` accepts `16` or `24` and refuses anything else. EDL/OMF export **name the video tracks they cannot carry**.
 - FCP7 XML, FCPXML and EDL write the **stable interchange name** of a renamed effect (`interchange_name` returns `Lumetri Color` for `lumetri`).
 - **Unvalidated in the wild**: AAF/OMF have never been opened in Media Composer/Pro Tools.
@@ -120,7 +130,7 @@ FilmCraft is an open-source professional non-linear video editor written from sc
 - CLI `filmcraft-cli` with **13 subcommand words**: `exec`, `run`, `commands`, `describe`, `inspect`, `import`, `export`, `render`, `probe`, `bench-decode`, `mcp`, `version`, `help` (`apps/filmcraft-cli/src/main.rs`). `export --list-presets`, `--bridge`, `--project`, `--demo`, `--save`, `--save-as`, `--data-dir`, `--keep-going`, `--compact`; `--format` covers the enum and the extension guess includes `mp3`. **The CLI refuses the desktop Launcher's `--launch-profile` / `--profile-root` (exit 2)** and prints export `warnings`.
 - Control channel: `filmcraft --control <port>` or `FILMCRAFT_CONTROL_PORT` — JSON-lines on 127.0.0.1, **24 methods** (`crates/ui-egui/src/control.rs`): `engine.execute`/`ui.menu.invoke`, `engine.commands`/`ui.menu.list`, `ui.inspect`, `ui.docking`, `ui.elements`, `ui.set`, `ui.panel.show`/`ui.panel.close`, `ui.click`/`ui.move`, `ui.drag`, `ui.scroll`, `ui.key`/`ui.type`, `ui.timeline.hit`/`ui.timeline.locate`, `ui.playback`, `ui.screenshot`, `ui.resize`, `ui.focus`, `app.quit`, `perf.stats`.
 - **Control authentication lives in craft-libs**: the listener stays closed unless `FILMCRAFT_CONTROL_TOKEN` is exactly 64 hex characters, and every request must carry the same top-level `token` (compared in constant time by `craft-control-protocol`; `apps/filmcraft/src/control_server.rs`). Limits: 4 MiB per line, 16 connections, 120 s socket timeout, 60 s wait for a UI reply. **`ui.inspect` reports `control: {port, listening, error}`**, so a failed bind is visible even though that listener serves no requests; the bridge names a foreign server ("not a FilmCraft control server"). The documented example port is **9886**.
-- MCP server on stdio, headless or via `--bridge`: **17 tools** (`#[tool(` entries in `crates/automation/src/server.rs`) + **2 resources** (`filmcraft://document`, `filmcraft://commands`). The stdio bridge is now craft-jsonrpc's bounded line adapter (2 GiB cap each way).
+- MCP server on stdio, headless or via `--bridge`: **17 tools** (`#[tool(` entries in `crates/automation/src/server.rs`) + **2 resources** (`filmcraft://document`, `filmcraft://commands`). The stdio bridge is craft-jsonrpc's bounded line adapter (2 GiB cap each way).
 - Web build: `window.filmcraft` exposes `request`, `execute`, `commands`, `uiInspect`, `screenshot` (`{data, pngBase64}`) plus FilmCraft's `inspect`, `info`, `files`, `readFile`, `importFiles`, `importUrl`, `openProject` (`apps/filmcraft-web/src/api.rs`).
 - **Command registry: 748 ids**, plus **236 UI-only ids** (`uic!`) that the CLI and `command_list` do not expose. Enumerate the real registry with `filmcraft-cli commands --json` or MCP `command_list`, and never invent an id from a source scan: a scan of `cmd!`/`query!`/`spec("…")` misses ids declared through per-module helper functions (`query`/`q`/`cmd`) and id macros (`label_cmd!`, `align_cmd!`, `camera_keys!`).
 - **Named targets are declared**: a command's parameter doc names the keys it reads (`"clips":[id]`, `"clip":id`, `"items":[id]`, `"item":id`), `CommandSpec.named` carries them, and a differential test enforces that a documented key is actually read (`crates/engine/src/commands.rs`, `crates/engine/src/named_targets_tests.rs`). Naming targets leaves the selection alone; a target that does not exist is an error.
@@ -142,7 +152,7 @@ Do not assign these to FilmCraft; they are absent from the code or gated off in 
 - **Export destinations beyond "Media File" do not exist.** The code registers exactly one, `export.destination.mediaFile`.
 - **External video output is a stored preference only.** **Enable External Video Output** (`playback.enableTransmit`) stores a toggle with nothing behind it (`crates/engine/src/settings/schema.rs`).
 - **AI features are minimal**: no Object Mask, Generative Extend, media-intelligence search, caption translation, model-based Enhance Speech or auto colour.
-- **Lined Script is new and partial** — no font family, word-wrap toggle, pre-roll, Show Frames, take filtering, continuous interpolated playback or white canvas; see `docs/script-window-settings.md` for the exact pending list.
+- **Lined Script is partial** — no font family, word-wrap toggle, pre-roll, Show Frames, take filtering, continuous interpolated playback or white canvas; see `docs/script-window-settings.md` for the exact pending list.
 - **UI/UX gaps**: Productions, the Search panel, Effects-panel custom bins, inline caption/transcript segment editing and source transcripts remain. `docs/ui-parity.md` and `docs/gaps.md` have repeatedly lagged the code.
 - **Windows and Linux are far less tested than macOS**; **the web app shell is incomplete**; FreeBSD aarch64 is not in the release.
 - **Performance**: colour grading, keys and export rendering run on the CPU; GPU compositing is partial (Push transitions export on the GPU).
@@ -218,7 +228,7 @@ PY
 
 Do not put the token in arguments, logs, or a checked-in `.mcp.json`. If the listener could not start (port in use, bad token), `ui.inspect` reports `control.error`; a bridge that reaches another program's server says "not a FilmCraft control server". Limits: 4 MiB per line, 16 concurrent connections, 120 s socket timeout, 60 s wait for a UI reply. `ui.click` takes `count` 0–10 and `ui.drag` `steps` 0–1024. `ui.key` needs the chord's modifiers exactly.
 
-**CLI shape** (full reference: `references/cli-and-protocol.md`; formats and interop: `references/formats.md`):
+**Reference reads.** Before writing a CLI, MCP or control-channel invocation or guessing an id, read `references/cli-and-protocol.md` (every flag, control method, MCP tool, command-family list and build step). Before promising that FilmCraft reads or writes a format, read `references/formats.md` (authoritative codec, container, still, caption and interchange tables). CLI shape:
 
 ```sh
 filmcraft-cli commands razor                    # find command ids
@@ -282,14 +292,33 @@ Must not attempt:
 
 ## Verification protocol
 
-FilmCraft is alpha and estimates itself "~56% ready for real work". Assume every step can silently produce a wrong-but-valid file:
+FilmCraft is alpha and estimates itself "~56% ready for real work". Assume a step can silently produce a
+wrong-but-valid file.
 
-1. **Throwaway round trip first.** New project → import one clip → place → export → `ffprobe` the output → reopen the project in a second process and check `inspect` matches.
-2. **Never trust a silent export.** Check the exit status, `encoder`, `warnings`, the `offlineMedia` list and the message naming the written files; for stills check `path`, `lastPath` and `basePath`; for MP3 check the stream exists and the first samples are the encoder delay.
-3. **Read the result as media, not as a file.** Check duration, frame count, frame rate, audio channels and a couple of decoded frames; for a 10-bit H.264 delivery check the pix_fmt/profile actually written.
-4. **Version and back up per session.** Auto-save and the recovery journal are safety nets, not backups. `file.saveAs` / `file.saveCopy` before risky operations.
-5. **Mind the schema.** Schema is 19; a project saved by a newer build is refused by an older one, and a pre-v19 build refuses a file that carries Script items rather than opening it. The v0.21.1 `saved_media_paths` field is optional, so a v0.21.1 file still opens in v0.21.0 and loses only the fallback. Update apps only *between* projects.
-6. **Check the display format before comparing timecodes.** Feet + Frames shows `F+FF` while commands still take ticks, seconds, frames or timecode; read `sequence.inspect`.
-7. **Do not trust parity docs or the README over the code.** `docs/architecture.md` still lists deleted crates and `docs/roadmap.md` still says 24 presets; when a doc and the code disagree, the code wins.
-8. **Record the exact build** you tested (`filmcraft-cli --version`).
-9. **Test relocation before trusting it.** Copy a saved `.fcproj` alone into a folder with no media and open the copy: a v0.21.1 file should report `missingMedia: 0` and resolve to the saved location, while a v0.21.0 file is offline by design. Set `media.findMedia` and reopen when the relative and saved files differ, such as a template folder copied whole.
+1. **Installed version first.** `"/Applications/FilmCraft.app/Contents/MacOS/FilmCraft" --version` must
+   print `filmcraft 0.21.1` (the executable name is `CFBundleExecutable`; on a normal install it is
+   `FilmCraft`). If it prints another version, the installed app wins: run `filmcraft-cli commands --json`
+   once the CLI is installed (`command -v filmcraft-cli`; it is not in the bundle) and recount the control
+   methods and MCP tools before trusting this skill's ids or numbers, then note the build you tested.
+2. **Throwaway round trip.** New project → import one clip → place it → export → `ffprobe` the output →
+   reopen the project in a second process and compare `inspect`. Headless: `filmcraft-cli --project
+   scratch.fcproj --save import clip.mov`, an edit through `exec`/`run`, then `export out.mp4 --preset …`;
+   the same steps in the GUI are GUI-only (File ▸ Import, drag to timeline, File ▸ Export ▸ Media…).
+3. **Never trust a silent export.** Read the exit status, the result's `encoder` (`"NVENC"`,
+   `"VideoToolbox"` or `"software"`), its `warnings`, the `offlineMedia` list and the paths it names; for
+   stills read `path`, `lastPath` and `basePath`; for MP3 expect the encoder delay and no gapless tag. The
+   CLI prints export warnings on stderr. Auto-save and the recovery journal are safety nets, not backups —
+   `file.saveAs` / `file.saveCopy` before risky operations.
+4. **Read the output as media, not as a file.** `ffprobe -show_streams -show_format out.mp4` (external
+   oracle): check duration, frame count, frame rate, audio channels, a couple of decoded frames and the
+   pix_fmt/profile actually written — a 10-bit H.264 delivery must not come back 8-bit.
+5. **Test schema and relocation.** A project is schema **19**; a newer build's file is refused by an older
+   one, and a pre-v19 build refuses Script items rather than opening them. Copy a saved `.fcproj` alone
+   into an empty folder and `filmcraft-cli --project copy.fcproj inspect project`: a file saved by this
+   build reports no missing media and resolves to the saved location, while a v0.21.0 file is offline by
+   design and needs Link Media once. The saved-media-path field is optional and adds no schema version,
+   so a v0.21.1 file still opens in v0.21.0 and loses only the fallback; update the app only between
+   projects. `media.findMedia` decides which location wins when both exist.
+6. **Check the display format before comparing timecodes.** Feet + Frames shows `F+FF` while commands take
+   ticks, seconds, frames or timecode; read `sequence.inspect` first. When a parity doc or the README
+   disagrees with the code (README "26" blend modes, roadmap "24" presets), the code wins.

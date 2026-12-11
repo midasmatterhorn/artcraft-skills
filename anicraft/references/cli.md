@@ -18,17 +18,23 @@ transports are argv, stdin/stdout and files.
 | Subcommand | Arguments / flags | What it does |
 |---|---|---|
 | `info` | `<file\|--sample>` | Prints document JSON: `stage`, `scenes`, `frames`, `movie_frames`, `layers` (with keyframes), `library`, `sounds`, `selection`, `revision`, `dirty`, `history`. |
+| `fla-dump` | `<legacy.fla> [--stream NAME]` | Streams and `CPic*` record tags of a legacy Flash 8–CS4 `.fla` as JSON; diagnostic only. |
 | `render` | `<file\|--sample> --out <png> [--frame N] [--scale S]` | Renders one frame of the **current scene**. Returns `{written, bytes, frame}`. |
 | `render-seq` | `<file\|--sample> --out-dir <dir> [--from A] [--to B] [--scale S]` | Renders the whole movie (every scene in order) to numbered PNGs. |
 | `gif` | `<file\|--sample> --out <gif> [--from A] [--to B] [--scale S] [--overwrite yes]` | Animated GIF; `--overwrite yes` sets `"confirm": true`. |
+| `apng` | `<file\|--sample> --out <png> [--from A] [--to B] [--scale S] [--overwrite yes]` | Animated PNG in full colour with real transparency; returns `{written, bytes, frames, width, height, loop, ms, stored_frames}`. |
+| `webp` | `<file\|--sample> --out <webp> [--from A] [--to B] [--scale S] [--overwrite yes]` | Animated WebP (lossless), same options and result shape as `apng`. |
+| `export` | `<file\|--sample> --format <ID> --out <path> [--options <json>] [--from A] [--to B] [--frame N] [--overwrite [yes]]` | Any built-in format or exporter plug-in; `formats` lists the ids. |
+| `formats` | none | Every export format, built-ins and plug-ins, as JSON. |
 | `commands` | none | The full command registry as a JSON array (id, label, menu, shortcut, params, mutates). |
-| `run` | `<file\|--sample> <script.json> [--save <out.anicraft>]` | Runs a JSON **array** of `{"cmd","params"}` steps in order; stops at the first error and names the step. Accepts a UTF-8 BOM. |
-| `exec` | `<file\|--sample> <id> ['<json>'] [--save <out.anicraft>]` | Runs one command with a JSON object (default `{}`). |
+| `run` | `<file\|--sample> <script.json> [--save <out.anicraft>] [--in-place]` | Runs a JSON **array** of `{"cmd","params"}` steps in order; stops at the first error and names the step. Accepts a UTF-8 BOM. |
+| `exec` | `<file\|--sample> <id> ['<json>'] [--save <out.anicraft>] [--in-place]` | Runs one command with a JSON object (default `{}`). |
 | `new` | `--out <file.anicraft> [--width W] [--height H] [--fps F]` | New empty document; defaults 1280×720 at 24 fps. |
+| `guide` | `--out <folder>` or `search <words>` | Writes the user guide as HTML pages, or searches it (chapter, heading, page, passage). |
 | `bench` | `[--layers N] [--shapes N] [--frames N]` / `--check yes` | Stress-document timing probe; `--check` compares the default scenario with `TIME_BUDGETS` in `crates/cli/src/lib.rs` and needs a release build. |
 | `serve` | `[file\|--sample]` | JSON-lines control channel. |
-| `mcp` | `[file\|--sample]` | MCP server (stdio JSON-RPC). |
-| `version` / `--version` / `-V` | none | `anicraft-cli 0.3.0`. |
+| `mcp` | `[file\|--sample] --automation-read-root <folder> --automation-write-root <folder> [--bridge <port>]` | MCP server (stdio JSON-RPC); both roots are required on this build. |
+| `--version` / `-V` | none | `anicraft-cli 0.3.0`; there is no `version` subcommand. |
 | `help` / `--help` / `-h` | none | The usage block. |
 
 `--plugins <folder>` works on any subcommand (or set `ANICRAFT_PLUGINS`). It first runs
@@ -58,7 +64,7 @@ fails if that binary is absent); do not use it in a headless agent loop.
 Startup prints one line:
 
 ```json
-{"ready":true,"app":"AniCraft","version":"0.3.0"}
+{"app":"AniCraft","ready":true,"version":"0.3.0"}
 ```
 
 Then one request per line:
@@ -79,21 +85,32 @@ EOF also ends it. Blank lines are ignored, and a leading UTF-8 BOM is stripped.
 
 ## MCP server
 
+Both automation roots are required on the installed build; replace the `/work/...` folders with
+real ones (the read root may repeat, the write root is one folder).
+
 ```json
 {
   "mcpServers": {
     "anicraft": {
       "command": "anicraft-cli",
-      "args": ["mcp", "scene.anicraft"]
+      "args": ["mcp", "--automation-read-root", "/work/read", "--automation-write-root", "/work/write", "scene.anicraft"]
     }
   }
 }
 ```
 
-Use `["mcp", "--sample"]` for the sample animation, or `["mcp"]` for an empty document. The
-server speaks MCP's stdio transport: JSON-RPC 2.0, one message per line. Protocol revisions:
-**2025-06-18** (preferred), 2025-03-26, 2024-11-05. serverInfo: `{"name":"anicraft",
-"title":"AniCraft","version":"0.3.0"}`.
+Use `["mcp", "--automation-read-root", "…", "--automation-write-root", "…", "--sample"]` for the
+sample animation, or omit the file for an empty document. An older or differently built
+`anicraft-cli` may not take the roots: run `anicraft-cli mcp --help` first and follow its usage
+line. The server speaks MCP's stdio transport: JSON-RPC 2.0, one message per line. Protocol
+revisions: **2025-06-18** (preferred), 2025-03-26, 2024-11-05; an unknown revision is answered with
+2025-06-18. serverInfo: `{"name":"anicraft","title":"AniCraft","version":"0.3.0"}`.
+
+To act on the open window instead of a file, start AniCraft with `anicraft --control 9878` (or set
+`ANICRAFT_CONTROL_PORT`; close the app to stop it) and add `--bridge 9878` to the MCP args. The
+status bar shows "Remote control on"; the app saves a control token for the assistant, and
+`ANICRAFT_CONTROL_TOKEN` supplies it when that save fails. Without `--control` nothing listens.
+This route is documented by both binaries' help text; it was not exercised from this reference.
 
 ### Tools
 
@@ -140,15 +157,15 @@ anicraft-cli exec --sample plugin.run '{"id":"org.anicraft.star-field","params":
 
 ```sh
 anicraft-cli exec scene.anicraft publish.settings_set '{"format":"html","enabled":true,"output":"web/{name}.html"}'
-anicraft-cli exec scene.anicraft file.publish '{}' --save scene.anicraft
+anicraft-cli exec scene.anicraft file.publish '{}' --save scene.anicraft --in-place
 ```
 
 `publish.settings_get {}` returns the profile and the resolved output for each format.
 `file.publish {formats?, confirm?}` writes enabled formats, returns the report, and needs
-`"confirm": true` to replace files that already exist. Formats: `html`, `gif`, `video`,
-`lottie`, `sprite_sheet`, `png_sequence`, `png`, `svg`, `audio`. Output names are relative to the
-document's folder; `{name}` is the document name; names cannot escape the folder and two formats
-cannot write the same file (`crates/engine/src/publish.rs`; ADR 0060).
+`"confirm": true` to replace files that already exist. Formats: `html`, `gif`, `apng`, `webp`,
+`video`, `lottie`, `sprite_sheet`, `png_sequence`, `png`, `svg`, `audio`. Output names are relative
+to the document's folder; `{name}` is the document name; names cannot escape the folder and two
+formats cannot write the same file (`crates/engine/src/publish.rs`; ADR 0060).
 
 ## Video and audio specifics
 
@@ -174,7 +191,7 @@ cannot write the same file (`crates/engine/src/publish.rs`; ADR 0060).
 
 | Symptom | Meaning |
 |---|---|
-| `error: …: file version N is newer than this AniCraft (supports 3)` | The `.anicraft` was written by a newer app; do not try to downgrade by editing the version. |
+| `error: …: file version N is newer than this AniCraft (supports 4)` | The `.anicraft` was written by a newer app; do not try to downgrade by editing the version. |
 | `error: …: no file name yet: pass {"path": …}` | `file.save` on an untitled session; pass a path. |
 | `error: --frame is 1-based; the first frame is 1` | You passed 0 to a CLI frame flag. |
 | `error: … (pass "confirm": true to proceed)` | The command would lose data or replace a file; ask the user first. |

@@ -1,21 +1,27 @@
 ---
 name: materialcraft
 description: >-
-  MaterialCraft is the ArtCraft team's open-source, pure-Rust node-based procedural material designer:
+  MaterialCraft is the ArtCraft team's open-source pure-Rust node-based procedural material designer:
   build tileable PBR materials from primitives and a 549-package SBS library in a node graph, preview in
-  2D and on a CPU-rendered 3D model, and export maps, MaterialX OpenPBR or a procedural `.mcmat` v3.
-  Native documents are `.sbs` packages and self-contained `.mcraft` archives; `.mcmat` materials are
-  procedural (v3) and let TextureCraft paint and re-cook them. Trigger whenever the user mentions
-  MaterialCraft — or an `.sbs`, `.mcraft` or `.mcmat` material — asks what it can or cannot do, how to
-  script, automate or headlessly drive it (`materialcraft-cli`, MCP, the JSON control channel), wants a
-  material built or exported, MaterialX baked, a material published for TextureCraft, or the app
-  troubleshot — and when the job is "make me a tileable brick material" or "export base
-  color/normal/roughness maps". Read this first.
+  2D and on a CPU-rendered 3D model, and export maps, MaterialX OpenPBR or a procedural `.mcmat`. Native
+  documents are `.sbs` packages and self-contained `.mcraft` archives; `.mcmat` materials are procedural
+  recipes TextureCraft paints and re-cooks. Trigger whenever the user mentions MaterialCraft — or an
+  `.sbs`, `.mcraft` or `.mcmat` material — asks what it does, how to script, automate or headlessly
+  drive it (`materialcraft-cli`, MCP, the JSON control channel), wants a material built or exported,
+  MaterialX baked, a material published, or the app troubleshot — and when the job is "make me a
+  tileable brick material" or "export base color/normal/roughness maps". Not for painting textures onto
+  a mesh (that is TextureCraft). Read this first.
 ---
 
 Matches MaterialCraft 0.5.0.
 
 # MaterialCraft
+
+**Start here.** Node-graph procedural PBR material designer: `.sbs`/`.mcraft` documents, `.mcmat` procedural materials, map and MaterialX OpenPBR export.
+- Route: headless `materialcraft-cli` (12 subcommands) → `materialcraft-cli mcp` (21 tools) → `--control <port>` JSON channel → GUI.
+- Version check: `"/Applications/MaterialCraft.app/Contents/MacOS/materialcraft-cli" --version` must print `materialcraft-cli 0.5.0 (...)`; the bundle CLI is not on `PATH` by default.
+- First move: `materialcraft-cli info <file>` to inspect a package, or `commands --filter <text>` before scripting an id.
+- Biggest limit: no GPU renderer and no in-app mesh-map baker; the 3D view is CPU-only (BVH ray casts, CPU displacement).
 
 ## Overview
 
@@ -43,11 +49,11 @@ cook is cancelled.
 - **137 engine command ids over 43 registry modules** (`crates/engine/src/commands.rs`
   `command_specs()`; 137 unique `cmd!` literals, and the bundled CLI prints the same set):
   `graph.*` 66, `view.*` 20, `file.*` 14, `edit.*` 13, `library.*` 8, `folder.*` 5, `package.*` 3,
-  `explorer.*` 3, `session.*` 3, `material.*` 2. The v0.4.1 set gained 18 ids and lost none —
-  `file.saveAll`, `graph.grid.size`, `library.cache.clear`/`configure`, `material.cook`/`info`,
-  `view.2d.copyImage` and eleven `view.3d.*` camera/light/state/render ids. The full list is in
-  `references/commands.md`; `materialcraft-cli commands --filter <text>` prints params, menu paths,
-  shortcuts and enabled state.
+  `explorer.*` 3, `session.*` 3, `material.*` 2. Also in the set: `file.saveAll`,
+  `graph.grid.size`, `library.cache.clear`/`configure`, `material.cook`/`info`,
+  `view.2d.copyImage` and eleven `view.3d.*` camera/light/state/render ids. Read
+  `references/commands.md` for the full index; `materialcraft-cli commands --filter <text>` prints
+  params, menu paths, shortcuts and enabled state.
 - **CLI `materialcraft-cli` — 12 subcommands** (`apps/materialcraft-cli/src/main.rs` `SUBCOMMANDS`):
   `info`, `publish`, `commands [--filter]`, `nodes [--filter] [--category]`, `run <input>
   <command-id> [params] [-o out]`, `batch <script.json>`, `new <template> <out> [--size --name]`,
@@ -77,12 +83,12 @@ cook is cancelled.
   `command_run`, `command_batch`, `library_list`, `graph_new`, `node_add`, `node_connect`,
   `node_param`, `package_open`, `package_save`, `bitmap_import`, `outputs_export`, `material_export`,
   `view_render`, `view_screenshot`, `ui_screenshot`, `ui_inspect`, `ui_menu_invoke`, `ui_input`, and
-  the new **`agent_folders`**. **Two modes**: plain `mcp` follows the open window while *Preferences
+  **`agent_folders`**. **Two modes**: plain `mcp` follows the open window while *Preferences
   ▸ AI Agents ▸ Let AI agents use this window* is on (the CLI reads the window's
   `agent-connection.json`, so the client config holds no port/token; files are confined to the agent
   folders, default `Documents/ArtCraft/Agents/MaterialCraft`); `mcp --headless --read-root <dir>
   --write-root <dir>` runs without a window, and without roots has no file access. `--bridge <port>`
-  is **deprecated** and disappears next release (`docs/control-protocol.md` “Set up MCP”).
+  is **deprecated** (`docs/control-protocol.md` “Set up MCP”).
 - **The app's control table** adds 10 methods beyond the framework's transport
   (`crates/ui-egui/src/control.rs` `dispatch` + `handle_inner`): `command.run`, `command.list`,
   `session.inspect`, `ui.inspect`, `ui.menu.list`, `ui.menu.invoke`, `ui.set`, `ui.input`,
@@ -143,7 +149,7 @@ cook is cancelled.
   Functions 184, Texture generators 154, Function nodes 84, MCF functions 47, Mesh-based generators
   43, Material filters 38, Spline & Path tools 36, PBR materials 26, 3D view 16, Values 9, Atomic
   nodes 28, Graph items 4, FxMap nodes 3 — the tree's UI grouping differs from the node catalog:
-  Dot, comment, frame and pin sit under Graph items there). The converted `functions.sbs` still holds
+  Dot, comment, frame and pin sit under Graph items there). The converted `functions.sbs` holds
   **171 functions / 2 334 function nodes** (`crates/formats/tests/function_library.rs`). Discover
   with `library.functions`/`library.tree`; insert with `library.function.add` (default
   `sbs://functions.sbs`) or `library.add {entry}`. Function instances are capped at 8 levels /
@@ -202,8 +208,9 @@ cook is cancelled.
   displaced mesh, ray-traced AO, shadowed key light, 3×3 supersampling) and `--displacement` sets
   its depth in scene radii. Headless/MCP renders are capped at 2048 px a side; local CLI renders at
   4096 (`crates/automation/src/{render_options,budgets}.rs`).
-- **3D view** — **13 scenes** (`cube` … `torus`, plus `custom` after `view.3d.loadMesh`; full
-  list in `references/library.md`), 4 environments (`studio`, `sunset`, `overcast`, `night`),
+- **3D view** — **13 scenes** (`cube` … `torus`, plus `custom` after `view.3d.loadMesh`; the scene
+  list and library/format tables are in `references/library.md`), 4 environments (`studio`,
+  `sunset`, `overcast`, `night`),
   **two point lights plus ambient**, 9 shaders (`openPbr`, `blinn`, `lambert`, `meshInfo`,
   `metallicRoughness`, `metallicRoughnessCoated`, `metallicRoughnessSss`, `specularGlossiness`,
   `unlit`), tessellation/parallax height, AO rays, shadows, transparency, alpha view, DirectX
@@ -226,7 +233,7 @@ cook is cancelled.
 
 ## Known limitations and not-implemented
 
-Do not assign these at v0.5.0:
+Do not claim any of these:
 
 - **No GPU renderer** — the 3D view is CPU-only (BVH ray casts, CPU displacement); no GPU
   tessellation, no path tracer, and large/fine views cost tens of milliseconds a frame
@@ -321,11 +328,11 @@ Do not assign these at v0.5.0:
   the no-window alternative. Then `library_list` → `graph_new` → `node_add`/`node_connect`/
   `node_param` → `view_render` → `outputs_export` → `material_export` → `package_save`.
 
-### Getting the CLI (the launcher now ships it inside the app)
+### Getting the CLI (the app bundle ships it)
 
-The launcher installs `MaterialCraft.app`, and that bundle **also contains**
+The launcher installs `MaterialCraft.app`, whose bundle **contains**
 `materialcraft-cli` at `Contents/MacOS/materialcraft-cli`, so a launcher install needs no separate
-download. It is still not on `PATH`. Find it in this order:
+download. It is not on `PATH`. Find it in this order:
 
 1. **On `PATH`** — `command -v materialcraft-cli`. If it answers, `--version` must report 0.5.0; a
    different version means the CLI and the app have drifted.
@@ -395,22 +402,26 @@ the CLI ships inside the app package.
 
 ## Verification protocol
 
-- **Round-trip both containers**: `new` → edit → `cook` → `export` → `render` → save as `.sbs`,
-  reopen in a fresh `info`, then save the same package as `.mcraft` and reopen that. Confirm graph,
-  wire types, folders, resources and outputs survived, and re-cook to the same means. A `.mcraft`
-  must contain `package.sbs` and `resources/` only.
-- **Round-trip a published material**: `publish` → `info` (version 3, expected outputs/inputs) →
-  `cook --size` at two sizes → `export --profile materialx`; confirm `material.mtlx` and its texture
-  files exist and the map list matches the graph's outputs. Rejecting a v1/v2 archive is expected,
-  not corruption.
-- **Never trust a silent export**: check the output directory for expected usages and sizes, open
-  one map, and confirm the chosen `colorSpaces` (sRGB data in a normal map is a silent bug). Export
-  refuses colliding or existing names — fix the pattern or `outputs` list rather than deleting files
-  blindly.
-- **Read warnings**: SBS import, linked packages and library entries report warnings/errors instead
-  of silently repairing; treat a warning list as part of the result.
-- **Alpha discipline**: back up `.sbs`/`.mcraft` files per session, keep the undo limit in mind
-  (default 200 steps), and update the app only between projects.
-- **Record the versions you use**: the app version (`MaterialCraft --version` prints
-  `MaterialCraft <version> (<sha> <date>)`), the CLI version, and the `.mcmat`/SBS versions you
-  shipped.
+1. **Check the installed version first.**
+   `"/Applications/MaterialCraft.app/Contents/MacOS/materialcraft-cli" --version` must print
+   `materialcraft-cli 0.5.0 (...)`. If it differs, the installed app wins: re-run `commands` and
+   `nodes` and re-read the ids, parameter names and counts in this skill before using them.
+2. **Round-trip both containers**: `new` → edit → `cook` → `export` → `render` → save as `.sbs`,
+   reopen in a fresh `info`, then save the same package as `.mcraft` and reopen that. Confirm graph,
+   wire types, folders, resources and outputs survived, and re-cook to the same means. A `.mcraft`
+   must contain `package.sbs` and `resources/` only.
+3. **Round-trip a published material**: `publish` → `info` (version 3, expected outputs/inputs) →
+   `cook --size` at two sizes → `export --profile materialx`; confirm `material.mtlx` and its texture
+   files exist and the map list matches the graph's outputs. Rejecting a v1/v2 archive is expected,
+   not corruption.
+4. **Never trust a silent export**: check the output directory for expected usages and sizes, open
+   one map, and confirm the chosen `colorSpaces` (sRGB data in a normal map is a silent bug). Export
+   refuses colliding or existing names — fix the pattern or `outputs` list rather than deleting files
+   blindly.
+5. **Read warnings**: SBS import, linked packages and library entries report warnings/errors instead
+   of silently repairing; treat a warning list as part of the result.
+6. **Back up per session**: copy `.sbs`/`.mcraft` files before batch edits, keep the undo limit in
+   mind (default 200 steps), and update the app only between projects.
+7. **Record the versions you use**: the app version (`MaterialCraft --version` prints
+   `MaterialCraft <version> (<sha> <date>)`), the CLI version, and the `.mcmat`/SBS versions you
+   shipped.

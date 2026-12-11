@@ -4,9 +4,9 @@ All paths are repo-relative to https://github.com/storytold/designcraft.
 
 The registry is **570 engine ids** and **198 UI rows**; MCP has 26 tools, the control channel 28 arms /
 31 method strings, the CLI 11 subcommands, the native format version 5, and hyphenation covers 11
-languages. New under existing surfaces: save-as-IDML with its loss guard (§1, §7),
-`links.relinkFiles`, `file.new {binding}` plus the `rtlFeatures` interface preference (§10), and
-`ui.set {linkBadge}` (§4).
+languages. Related surfaces: save-as-IDML with its loss guard (§1, §7), `links.relinkFiles`,
+`file.new {binding}` plus the `rtlFeatures` interface preference (§10), and `ui.set {linkBadge}`
+(§4).
 
 ## 1. CLI (`designcraft-cli`)
 
@@ -56,7 +56,7 @@ designcraft-cli --version
   stay refused. A kind left out grants none of its access; combining the roots with `--connect` is
   an error (`apps/designcraft-cli/src/automation_args.rs`, `docs/mcp.md`).
 - `script --save` is Save As after the script succeeds; `--export` routes like `run` but
-  `.designcraft` writes a copy (`file.saveACopy`). Since v0.22.0 a `--save` to a `.idml` name
+  `.designcraft` writes a copy (`file.saveACopy`). A `--save` to a `.idml` name
   writes IDML and **fails** when that would lose editorial notes or endnotes (the CLI passes no
   `allowLoss`). `--export out.idml` is different: it calls `file.exportIdml`, which does not run
   the loss guard, so check `file.idmlLosses` yourself before exporting IDML for handoff.
@@ -112,7 +112,7 @@ command.id {"param": 1}            # one step per line; also command.id={json} o
   parameter tree (`MAX_STEP_PARAM_BYTES`). A script that reads a story and pastes it back stops at
   these limits with an error instead of doubling until memory runs out.
 
-## 3. MCP tools (`designcraft-cli mcp`) — 26, unchanged at v0.22.0
+## 3. MCP tools (`designcraft-cli mcp`) — 26
 
 Source: `crates/mcp` (`tools.rs` — `tool_definitions`, `dispatch`; `server.rs`, `headless.rs`,
 `backend.rs`); `docs/mcp.md`. Every input schema is closed (`additionalProperties: false`) and the
@@ -142,11 +142,11 @@ doesn't take, and a command `params` key the command doesn't name, are invalid-p
   dialogs are reached from MCP.
 - Connected `list_commands` returns engine **and** UI commands (UI entries carry `"ui": true`);
   headless `list_commands` returns engine commands only.
-- Resources: `designcraft://document`, `designcraft://commands` (`resources/list` / `resources/read`
-  since v0.21.1). `app.links` works everywhere; `help.about {tab?}` opens the About window in the
+- Resources: `designcraft://document`, `designcraft://commands` (`resources/list` / `resources/read`).
+  `app.links` works everywhere; `help.about {tab?}` opens the About window in the
   running app.
-- **New schema keys at v0.22.0:** `new_document` takes `binding: leftToRight|rightToLeft`;
-  `ui_set` takes `linkBadge` (View › Extras › Show/Hide Link Badge). The tool names are unchanged.
+- **Schema keys:** `new_document` takes `binding: leftToRight|rightToLeft`;
+  `ui_set` takes `linkBadge` (View › Extras › Show/Hide Link Badge).
 - **Tables without a selection:** a table command whose params list `story?`/`table?` can be
   driven by `table` (the id `table.insert`/`table.get` return) and optionally `story`, even with
   nothing in a table selected; a range is optional and the whole table is the default. A missing
@@ -159,9 +159,8 @@ Source: `apps/designcraft/src/control_server.rs` (`MAX_LINE` = 4 MiB, `MAX_CONNE
 `crates/ui-egui/src/control.rs` (`handle_request`); `docs/control-protocol.md`. Start with
 `designcraft --control PORT` or `DESIGNCRAFT_CONTROL_PORT`. JSON lines on `127.0.0.1`; one
 request/one reply per line (the reply echoes the request's `id`). **28 unique dispatch arms and 31
-accepted method strings** (30 dotted names plus the legacy `command` alias) — unchanged at v0.22.0;
-the only surface change is the `linkBadge` key in `ui.set`. Earlier notes said 26 or 27 arms; those
-were undercounts of the same file.
+accepted method strings** (30 dotted names plus the legacy `command` alias); `ui.set` also takes the
+`linkBadge` key.
 
 Rules that matter: only requests are read; a line that is not a JSON object with a string `method`
 gets one error reply and the connection is closed, so anything after it on that connection never
@@ -350,7 +349,7 @@ left edge) and validated: finite, ascending, first 0, last margin width, ≤ 216
   a session-only Don't Ask Again; a headless caller must opt in with `allowLoss`
   (`crates/ui-egui/src/menus/run.rs` `guard_idml_loss`).
 
-## 8. Earlier engine/UI surfaces (v0.13–v0.21) still current
+## 8. Other engine/UI surfaces still current
 
 ### EPUB Split Document
 
@@ -479,13 +478,13 @@ automation boundaries validate keys against it (`crates/engine/src/cmd/params.rs
 
 ## 11. Live discovery and pitfalls
 
-- `designcraft-cli commands` lists the **570 engine commands** at this version and does not list the
+- `designcraft-cli commands` lists the **570 engine commands** and does not list the
   **198** UI commands. In a running app, `engine.commands` (control) / `list_commands` (MCP
   connected) returns both, with UI entries marked `"ui": true`. `describe` works for engine
   commands.
 - Counts are code-derived: 570 unique `cmd!` registrations across the `specs()` lists (571 sites
-  including the `#[cfg(test)]` `test.nestedFailure`), plus 198 `UI_COMMANDS`. MCP stays 26; the
-  control surface stays 28 arms / 31 method strings.
+  including the `#[cfg(test)]` `test.nestedFailure`), plus 198 `UI_COMMANDS`. MCP has 26 tools; the
+  control surface has 28 arms / 31 method strings.
 - UI-only commands (`view.*`, `window.*`, `help.*`, `edit.dynamicSpelling`, `app.*` except
   `app.links`) work only in the desktop app; headless MCP errors. This includes
   `window.importShortcuts`, `view.lockGuides`, `view.linkBadge`,
@@ -517,7 +516,7 @@ automation boundaries validate keys against it (`crates/engine/src/cmd/params.rs
 | Text | Croatian hyphenation (11 languages); `anchored.insert` takes text frames and refuses cycles; one-pass numbering | `crates/compose/src/hyphen.rs`, `crates/engine/src/cmd/anchored.rs`, `crates/doc/src/numbering.rs` |
 | Validation | Hyperlink page destinations outside 1..page_count refused; a stroke that has a colour but 0 pt gets a weight | `crates/engine/src/cmd/interactive.rs`, `crates/engine/src/cmd/object.rs` |
 | PDF | Link rectangles in anchored frames; greyscale swatch images compress; non-X-1a presets keep live transparency | `crates/pdf/src/links.rs`, `crates/pdf/src/export/graphics.rs`, `crates/ui-egui/src/state.rs` |
-| MCP | `new_document.binding`, `ui_set.linkBadge`; still 26 tools | `crates/mcp/src/tools.rs` |
-| Control | `ui.set {linkBadge}`; 28 arms / 31 strings unchanged; HTTP request lines still rejected | `crates/ui-egui/src/control.rs`, `apps/designcraft/src/control_server.rs` |
-| CLI | `--launch-profile`/`--profile-root` refused with exit 2; still 11 subcommands | `apps/designcraft-cli/src/main.rs` |
+| MCP | `new_document.binding`, `ui_set.linkBadge`; 26 tools | `crates/mcp/src/tools.rs` |
+| Control | `ui.set {linkBadge}`; 28 arms / 31 method strings; HTTP request lines rejected before the body runs | `crates/ui-egui/src/control.rs`, `apps/designcraft/src/control_server.rs` |
+| CLI | `--launch-profile`/`--profile-root` refused with exit 2; 11 subcommands | `apps/designcraft-cli/src/main.rs` |
 | UI | `view.linkBadge`, `view.storyEditorParagraphMarks`; Story Editor ¶ marks | `crates/ui-egui/src/menus/ui_commands.rs`, `crates/ui-egui/src/story_editor.rs` |

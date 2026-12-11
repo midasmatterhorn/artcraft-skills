@@ -212,7 +212,7 @@ Behaviour worth relying on:
   `notifications/cancelled` stops the encode. Without `wait`, the result is `{job, path, poll: "jobs.list",
   cancel: "jobs.cancel"}`. `jobs.list` carries `progress`, `etaSeconds`, `finished`, `result`.
 - The stdio transport is craft-jsonrpc's bounded line adapter with a 2 GiB cap each way (a 268-megapixel
-  RGBA PNG in base64 can exceed 1 GiB), replacing the old 1 MiB duplex pipe.
+  RGBA PNG in base64 can exceed 1 GiB).
 - Bridge screenshots are written to a freshly created owner-only temporary directory, and a headless
   `ui.screenshot` without `path` uses the engine's `private_temp_dir`.
 - Headless MCP is **not** confined to a folder; any option other than the four above is rejected (exit 2).

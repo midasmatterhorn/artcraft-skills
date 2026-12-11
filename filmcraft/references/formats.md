@@ -50,7 +50,7 @@ Animated WebP joins animated GIF and APNG as a movie clip (`crates/media/src/ani
 | VP8 / VP9 | yes (VP9 profiles 0–3, 8/10/12-bit) | none | `craft-video` (`vp8-decode`, `vp9-decode`) |
 | Apple ProRes | yes (Proxy…4444 XQ, alpha) | yes (422/LT/HQ/4444/4444 with alpha/4444 XQ) | `craft-video` (`prores`); `crates/export/src/presets.rs` |
 | Avid DNxHD/HR | yes (ST 2019-1, all CIDs) | yes (DNxHR LB/SQ/HQ/HQX in MOV/MXF) | `craft-video` (`dnx`) |
-| APV (RFC 9924) | yes | yes (422-10/422-12/444-10/444-12/4444-10/4444-12/400-10); **4:4:4 now full-resolution chroma** | `craft-video` (`apv`); `crates/export/src/encoders.rs` |
+| APV (RFC 9924) | yes | yes (422-10/422-12/444-10/444-12/4444-10/4444-12/400-10); **4:4:4 full-resolution chroma** | `craft-video` (`apv`); `crates/export/src/encoders.rs` |
 | MJPEG | yes | yes | `craft-jpeg`; `crates/codecs`, `crates/export/src/mjpeg.rs` |
 | MPEG-1 / MPEG-2 video | yes | none | `craft-video` (`mpeg2`); `crates/codecs/src/mpeg.rs` |
 | Uncompressed RGB/YUV | yes (AVI) / Y4M | none (Y4M is read-only) | `craft-media` (`avi`), `craft-y4m` |
@@ -82,7 +82,7 @@ without overwriting, and keeps the document's own path separators (`crates/engin
 
 ## Still images and sequences
 
-Read: PNG, JPEG, GIF, WebP, TIFF (incl. uncompressed / PackBits YCbCr, **now Orientation-tagged**),
+Read: PNG, JPEG, GIF, WebP, TIFF (incl. uncompressed / PackBits YCbCr, **Orientation-tagged**),
 BMP, TGA (incl. RLE/colour maps), DPX (luma/RGB/RGBA, 8–16-bit, packed 10/12-bit, Y'CbCr), OpenEXR
 (scan-line: none/RLE/ZIPS/ZIP/PXR24, half/float/uint), Radiance HDR, DNG, **PSD**. Animated GIF, APNG
 and animated WebP import as clips with transparency (`crates/media/src/animated.rs`).
@@ -190,7 +190,7 @@ rather than overwritten.
 | Markers CSV | `.csv` | – | yes | `crates/engine/src/marker_export.rs` (100 000-marker / 16 MiB caps) |
 
 Format detection sniffs content before trusting the extension. Imports merge as one undoable step and
-return a report of everything that could not be represented, now bounded (XML nesting 64, report
+return a bounded report of everything that could not be represented (XML nesting 64, report
 entries 2 000, start timecodes capped) (`crates/interchange/src/lib.rs`). AAF/OMF have never been
 validated in Media Composer / Pro Tools (`docs/gaps.md` G15). AAF/OMF export takes `bitDepth` 16 or 24
 (`"24"` accepted as a string) and **refuses anything else**; EDL and OMF export reports **name the video

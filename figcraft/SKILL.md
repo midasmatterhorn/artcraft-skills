@@ -1,24 +1,31 @@
 ---
 name: figcraft
 description: >-
-  FigCraft is an open-source, offline interface-design, prototyping and whiteboard app
+  FigCraft is an open-source offline interface-design, prototyping and whiteboard app
   (a clean-room Figma Design reimplementation): frames, auto layout, components, styles, variables,
-  vector networks, prototyping, keyframe motion, video fills, boards, a design audit,
-  plus a built-in AI agent, MCP and a control channel. Trigger it whenever the user mentions
-  FigCraft or a `.figcraft` file, asks what it can or cannot do, which formats it opens or writes,
-  how to script, automate, batch or drive it headlessly (figcraft-cli, MCP, the control/agents
-  channel, the launcher's switch), wants assets prepared, output verified, a build
-  compared with its frame, or a design audited for AI-slop tells — and when the job is
-  unnamed: "make a mockup", "design a screen", "build a design system", "export frames to
-  PNG/PDF/SVG/HTML", "open this .fig/.xd file", "audit this design". Do not guess from Figma
-  knowledge — it is not Figma and runs no Figma plugins.
+  vector networks, keyframe motion, video fills, boards, a design audit, plus a built-in AI agent
+  and MCP/control surfaces. Trigger it when the user mentions FigCraft or a `.figcraft` file, asks
+  what it can or cannot do, which formats it opens or writes, how to script, automate, batch or
+  drive it headlessly (figcraft-cli, MCP, the control/agents channel), wants assets prepared, output
+  verified, a build compared with its frame, or a design audited for AI-slop tells — and when the
+  job is unnamed: "make a mockup", "design a screen", "build a design system", "export frames to
+  PNG/PDF/SVG/HTML", "open this .fig/.xd file", "audit this design". Not for page layout, print or
+  PDF/X (that is DesignCraft), and not Figma — it runs no Figma plugins.
 ---
 
 Matches FigCraft 0.20.0.
 
-Operational detail for larger jobs is in `references/automation-surfaces.md`.
-
 # FigCraft
+
+**Start here.** Offline, Figma-shaped UI/UX design, prototyping and whiteboard app; documents are
+`.figcraft` zips. Alpha: verify every artefact (see Verification protocol).
+- **Route:** headless `figcraft-cli` (`info`, `diff`, `export`, `convert`, `render`, `run`) → MCP
+  (`figcraft-cli mcp`, 25 tools) → `--control`/agents channel on an open window → GUI.
+- **Version check:** `"/Applications/FigCraft.app/Contents/MacOS/figcraft-cli" --version` prints
+  `figcraft-cli 0.20.0`; on a mismatch the installed build wins — re-read ids and counts below.
+- **Never promise:** real-Figma fidelity (`.fig`/`.jam` best-effort, unproven on real documents),
+  Figma plugins, or generative media.
+Read `references/automation-surfaces.md` for the method/tool tables, confinement and recipes.
 
 ## Overview
 
@@ -80,7 +87,7 @@ by the UI, CLI, control channel, agents channel, MCP server, in-app agent and pl
   stores the file's rules; `inspect.contrast` gives the WCAG ratio of a fill against what is
   behind it (`crates/engine/src/design/`, `crates/engine/src/design/contrast.rs`,
   `crates/doc/src/design_review.rs`).
-- **Motion** (new): a per-page timeline (duration, fps, loop) with keyframe tracks for position,
+- **Motion**: a per-page timeline (duration, fps, loop) with keyframe tracks for position,
   scale, rotation, width, height, opacity, corner radius, fill/stroke/weight, shadows and layer
   blur; clips (slide/fade/scale/rotate/resize, in/out/custom) with delay, duration, repeat and
   yoyo; 12 easing presets plus bezier and spring; playback over the canvas preview only. Every edit
@@ -104,7 +111,7 @@ by the UI, CLI, control channel, agents channel, MCP server, in-app agent and pl
 - **In-file review**: comment threads, named versions, branches with review/merge, and a message
   bell in the tab bar (`crates/doc/src/comments.rs`, `crates/engine/src/sharing/branches.rs`,
   `crates/ui-egui/src/notices.rs`).
-- **In-app AI agent** (new): an Agent tab in the left rail runs an external model — a signed-in
+- **In-app AI agent**: an Agent tab in the left rail runs an external model — a signed-in
   Claude Code / Codex / OpenCode CLI, or an API key for Anthropic, OpenAI, OpenCode Go/Zen,
   OpenRouter, DeepSeek, Ollama or LM Studio — over the same MCP tools, with Ask/Auto permission
   modes, skills, selection/@ context, screenshots, variants and chat history
@@ -119,7 +126,7 @@ by the UI, CLI, control channel, agents channel, MCP server, in-app agent and pl
   report lists what changed (`crates/format/src/fig.rs`). `.fig`/`.jam` are offered under macOS
   Open With (`packaging/macos/Info.plist.in`).
 - **`.sketch`** (Sketch 48+) and **`.penpot`** (Penpot 2.x ZIP), best effort; **`.xd`** (Adobe XD)
-  is new and best effort (artboards, groups, shapes, paths, fills, strokes, shadows, blurs, clip
+  is best effort (artboards, groups, shapes, paths, fills, strokes, shadows, blurs, clip
   paths, images, styled text; components and prototype links are not read yet)
   (`crates/format/src/{sketch,penpot,xd}.rs`, `docs/file-format-parity.md`).
 - `.svg` — imported as an editable frame whose drawing scales with its frame
@@ -157,12 +164,12 @@ by the UI, CLI, control channel, agents channel, MCP server, in-app agent and pl
   `docs/file-format-parity.md`).
 
 **Automation surfaces**
-- **`figcraft-cli`** — headless engine with **11 subcommands**: `info`, **`diff`** (new), `export`,
+- **`figcraft-cli`** — headless engine with **11 subcommands**: `info`, `diff`, `export`,
   `convert`, `render`, `run`, `commands`, `mcp`, `plugin publish`, `connect publish`, `perf`
   (`apps/figcraft-cli/src/{args,diff}.rs`, `docs/cli.md`). It is **inside the app bundle**, beside
-  the app binary. New flags: `export --layout flat|flutter|ios|android`,
+  the app binary. Flags: `export --layout flat|flutter|ios|android`,
   `mcp --when-closed launch|headless|error`; `mcp --attach` is **deprecated**.
-  `figcraft-cli commands --json` is the live command catalog (716 entries at this version).
+  `figcraft-cli commands --json` is the live command catalog (716 entries for this build).
 - **`diff`** compares two files by kind (layers, fills, strokes, effects, interactions, variables,
   styles, collections, images, comments) and exits 1 when a count differs — the cheapest
   round-trip check (`apps/figcraft-cli/src/diff.rs`).
@@ -173,7 +180,7 @@ by the UI, CLI, control channel, agents channel, MCP server, in-app agent and pl
   (`crates/ui-egui/src/control.rs`, `apps/figcraft/src/control_server.rs`,
   `docs/control-protocol.md`). `--control` authenticates with a per-launch random token in
   `<settings folder>/control/<port>.token` (or `FIGCRAFT_CONTROL_TOKEN`, at least 32 characters).
-- **Agents channel** (new) — the suite's `craft_automation::agents::AgentLink`: a second loopback
+- **Agents channel** — the suite's `craft_automation::agents::AgentLink`: a second loopback
   channel served while the ArtCraft Launcher's agents switch names FigCraft, with a persistent
   owner-only token (`<settings folder>/agent-control.token`) named with the port in
   `agent-connection.json`, and a **challenge handshake** (`auth.challenge`/`auth`) or
@@ -182,16 +189,16 @@ by the UI, CLI, control channel, agents channel, MCP server, in-app agent and pl
   A window started with `--control` has no agents channel.
 - **MCP server** — `figcraft-cli mcp` (**routes to the open app while the launcher's agents switch
   allows it**, else headless), `mcp --headless`, or the deprecated `mcp --attach <port>`;
-  **25 tools** (the previous 24 plus `agent_folders`), **3 resources + 2 templates**, **8 prompts**
+  **25 tools**, **3 resources + 2 templates**, **8 prompts**
   (`crates/mcp/src/{tools,resources,prompts}.rs`, `docs/mcp.md`). `list_commands` takes
-  `brief: true` for a compact catalog; `export` is now correctly marked non-read-only.
+  `brief: true` for a compact catalog; `export` is marked non-read-only.
 - **In-app agent** — the Agent tab uses `figcraft_mcp::tool_definitions` through a UI-thread
   bridge; subscription CLIs get an ephemeral loopback MCP endpoint (`crates/agent/src/mcp_http.rs`,
   `docs/harness.md`).
 - **Web page API** — `window.figcraft` with `?control` or a `data-control` canvas: `request`,
   `execute`, `commands`, `docInspect`, `uiInspect`, `screenshot`, `inspect`, `openFile`,
   `captureDownloads`, `files`, `readFile` (`apps/figcraft-web/src/api.rs`).
-- **Live sessions from a script** — **23 `collab.*` commands**, including new
+- **Live sessions from a script** — **23 `collab.*` commands**, including
   `collab.serverFiles`; off-loopback hosts serve pinned TLS with a per-session Ed25519 certificate
   (`crates/collab-net/src/cert.rs`, `docs/collab-protocol.md`).
 - **Plugins** — sandboxed WebAssembly (wasmi, metered; no filesystem, sockets, clock or randomness in the sandbox); **API version 9** adds
@@ -235,10 +242,10 @@ only**. Treat these as hard constraints.
   effort" and nothing has been checked against representative real documents (`docs/gaps.md` 1, 3).
 - **No Figma plugin compatibility.** FigCraft runs its own WASM plugins (API 9), not JavaScript
   Figma plugins; there is no public catalogue and no accounts (`docs/plugins.md`, `docs/gaps.md` 6).
-- **No generative media features** (image generation, AI fills). The new in-app Agent tab is an assistant that drives the same
-  commands (and needs an external model); it is not an image generator, and it is absent in the
-  browser. `design.audit` remains a deterministic rule engine, not a taste oracle
-  (`docs/harness.md`, `docs/gaps.md` 11).
+- **No generative media features** (image generation, AI fills). The in-app Agent tab is an
+  assistant that drives the same commands (and needs an external model); it is not an image
+  generator, and it is absent in the browser. `design.audit` remains a deterministic rule engine,
+  not a taste oracle (`docs/harness.md`, `docs/gaps.md` 11).
 - **No spell check** (`docs/gaps.md` 11).
 - **Missing formats:** PDF import, WebM and HEVC/VP9 video, audio, `.jam` export, `.deck` export.
   Camera raw, HEIC/AVIF and video are desktop-only (`docs/file-format-parity.md`).
@@ -250,7 +257,7 @@ only**. Treat these as hard constraints.
   frame-rate readout (`docs/target-app-parity.md` › 10).
 - **Boards are still partial:** mind-map `+` handles and drag-to-detach gestures are missing,
   board music/audio/huddles and washi tape are missing, board image cropping and `.jam` export are
-  missing; board widgets are now supported (`docs/boards-parity.md`, `docs/gaps.md` 24).
+  missing; board widgets are supported (`docs/boards-parity.md`, `docs/gaps.md` 24).
 - **Design review is bounded:** `design.audit`/`fix` stop at a node `limit` (default 50,000) and
   report `truncated`; `design.assert` fails when it could not check a requested rule; findings
   marked `fixable: false` need judgment (`crates/engine/src/design/`).
@@ -264,7 +271,7 @@ only**. Treat these as hard constraints.
   browser but not on macOS, Linux or FreeBSD (`docs/prototyping-parity.md`).
 - **Developer Mode tail:** third-party integrations are absent; the VS Code extension is out of
   scope because MCP/control already serve editors; Uno components/variants/code connect and Uno
-  variable export landed, but layer code reading the variables' theme resources and Uno wrapping
+  variable export exists, but layer code reading the variables' theme resources and Uno wrapping
   layouts are still missing (`docs/dev-mode-parity.md`, `docs/gaps.md` 16).
 - **CPU canvas, sRGB screen:** Display P3 documents show sRGB-clipped with a gamut warning and
   soft-proof striping (`docs/hardware-parity.md`).
@@ -277,9 +284,9 @@ only**. Treat these as hard constraints.
 - **Localization status is unmeasured:** **27 catalogs** in
   `crates/ui-egui/locales/`; quality is not measured (`docs/localization-parity.md`).
 - **Menu-breadth numbers drift:** `docs/parity-checklist.md` (generated 2026-12-04) says **217 /
-  217** and **715 commands**; the version registers **716** and `docs/target-app-parity.md` › Headline
+  217** and **715 commands**; the build registers **716** and `docs/target-app-parity.md` › Headline
   still says 212 / 212. Re-run `cargo xtask parity` for a live total.
-- **Hand-editing `.figcraft` is a last resort, more so now:** reading is lenient, a newer format
+- **Hand-editing `.figcraft` is a last resort:** reading is lenient, a newer format
   version is refused, `document.json` can hold compact mirror/vector records, and versions may be
   stored compressed. Prefer commands (`crates/format/src/compact/`, `crates/format/src/version_store.rs`).
 - **Agents channel limits:** it exists only while the launcher's switch names FigCraft, never in a
@@ -306,13 +313,14 @@ first request. `--automation-read-root` / `--automation-write-root` (repeatable)
 the channel and windows may read or write; `--automation-allow-server <ws://|wss://…>` (repeatable,
 requires a root) lets a confined window join, publish to and reconnect on that server. Any unknown
 option — including a mistyped root flag — stops the app at startup (`apps/figcraft/src/args.rs`).
-`--fresh` starts without last session's windows and tabs. An invite link (`figcraft://join?…`) or a
-`file://` URL on the command line opens or joins it.
+`--fresh` starts without last session's windows and tabs. A local path or an invite link
+(`figcraft://join?…`) on the command line opens or joins it.
 
 ### Getting the CLI (the app bundle ships it)
 
-The launcher installs `FigCraft.app`, and since v0.20.0 the bundle **also ships the CLI** in its
-`MacOS` folder (241 MB; `packaging/macos/package.sh`). Use it directly:
+The launcher installs `FigCraft.app`, and the bundle **also ships the CLI** in its
+`MacOS` folder (241 MB; `packaging/macos/package.sh`); a pre-0.20 bundle does not, and then the
+release zip below is the route. Use it directly:
 
 ```sh
 CLI="/Applications/FigCraft.app/Contents/MacOS/figcraft-cli"
@@ -325,7 +333,7 @@ Find it, in this order:
    is the version matched to the app; prefer it.
 2. **On `PATH`** — `command -v figcraft-cli`. A different version means the CLI and app have
    drifted; re-read the version pin at the top of this skill before trusting ids.
-3. **From the release** — the universal zip is still published as
+3. **From the release** — the universal zip is also published as
    `figcraft-cli-0.20.0-macos-universal.zip`, **102.0 MB** (106,934,503 bytes), SHA-256
    `18afa7cce8e246f7c4e243cb190f4238d6cf29cb74e49a9e9dde4afad6e589bd` (`SHA256SUMS.txt`), at
    `https://github.com/storytold/figcraft/releases/download/v0.20.0/figcraft-cli-0.20.0-macos-universal.zip`.
@@ -344,7 +352,7 @@ figcraft-cli export app.figcraft -o exports/ --scale 2  # one file per top-level
 figcraft-cli export app.figcraft -o icons/ --layout ios # .imageset folders for an app project
 figcraft-cli export app.figcraft -o hero.svg --node "Hero"
 figcraft-cli export app.figcraft -o out.fig --strict    # fail instead of omitting content
-figcraft-cli convert in.xd out.figcraft [--strict]      # .xd is new; both ways
+figcraft-cli convert in.xd out.figcraft [--strict]      # .xd, both ways
 figcraft-cli render app.figcraft -o page.png --scale 2  # png, jpg or webp out
 figcraft-cli run build.json --in base.figcraft --out result.figcraft
 figcraft-cli commands --json [--filter autoLayout]      # live catalog
@@ -487,28 +495,34 @@ What an agent must **not** do:
 
 ## Verification protocol
 
-FigCraft is alpha (v0.20.0); treat every automated run as untrusted until checked:
+FigCraft is alpha; treat every automated run as untrusted until checked.
 
-1. **Throwaway round trip per session.** From a template or a copy: create → edit → `save_file`/
+1. **Match the build to this skill.** Run
+   `"/Applications/FigCraft.app/Contents/MacOS/figcraft-cli" --version`; it must print
+   `figcraft-cli 0.20.0` (the app binary's `--version` adds its commit id). A `PATH` install may
+   differ (`command -v figcraft-cli`). On a mismatch the installed build wins: re-read the live
+   catalog (`figcraft-cli commands --json | jq length`), the `figcraft-cli mcp` tool list and the
+   control-method set before trusting the counts here (716 commands, 25 tools, 19 methods), and take
+   ids from the catalog instead of this page.
+2. **Throwaway round trip per session.** From a template or a copy: create → edit → `save_file`/
    `--out` to `.figcraft` → reopen → export PNG/PDF. Run `figcraft-cli diff before.figcraft
    after.figcraft`; equal counts do not prove identical content, but a changed count names what a
    save or convert dropped.
-2. **Never trust a silent export.** Watch stderr: exports and imports print `note:` lines for what
+3. **Never trust a silent export.** Watch stderr: exports and imports print `note:` lines for what
    was dropped, `.fig`/REST/SVG/Sketch/Penpot/XD imports return `warnings`, and a failed SVG/PDF
    depth check leaves the destination intact. Use `--strict` on `.fig`, `.penpot` and XML when an
    omission is unacceptable; check the exit code.
-3. **Run the design gate.** `design.audit` (and `design.fix`) before calling a screen done, then
+4. **Run the design gate.** `design.audit` (and `design.fix`) before calling a screen done, then
    `design.assert` with `failOn`/`minScore` if the job is a CI check; confirm the audit was not
-   `truncated` and read `unchecked`.
-4. **Version and back up project files.** Have the user commit or copy their document before a batch
-   of automated edits; version history, branches, auto-save and 10-second recovery copies are safety
-   nets, not backups.
-5. **Update between projects.** A `.figcraft` from a newer format version is refused by an older one,
-   and a board relies on the `kind` field older builds do not know — verify kind and boards after a
-   downgrade before trusting a batch run.
-6. **Scope credentials and sharing.** Live sessions and servers are previews with code/link access
-   and no accounts; off-loopback hosting pins a per-session certificate, but a join-code share stays
-   plain `ws://`. Don't put confidential work on a server you don't run. Agent API keys live in
-   `agents.json` (0600) and chat history in the settings folder's `agent-chats` directory.
-7. **Media is stored, not linked.** Camera raw is developed once (JPEG q95); HEIC/HEIF/AVIF keep the
-   original encoded file; video keeps the file and paints its first frame. Keep originals outside
+   `truncated` and read `unchecked`. `design.rules` lists the 26 rules and 3 presets.
+5. **Check format and media versions.** A `.figcraft` from a newer format version is refused by an
+   older app, and a board relies on the `kind` field older builds do not know — verify kind after a
+   downgrade before trusting a batch run. Media is stored, not linked: camera raw is developed once
+   (JPEG q95), HEIC/HEIF/AVIF keep the original encoded file, and video keeps the file and paints its
+   first frame. Keep originals outside the document and back them up.
+6. **Back up and scope access.** Have the user commit or copy the document before a batch of
+   automated edits; version history, branches, auto-save and 10-second recovery copies are safety
+   nets, not backups. Live sessions and servers are previews with code/link access and no accounts;
+   off-loopback hosting pins a per-session certificate, but a join-code share stays plain `ws://` —
+   don't put confidential work on a server you don't run. Agent API keys live in `agents.json` (0600)
+   and chat history in the settings folder's `agent-chats` directory; never print either.

@@ -13,48 +13,57 @@ untranslated even when the interface language changes.
 Use ids exactly as printed. The examples below show only the keys a command needs; the `params`
 string in the registry is the authoritative list, including optional keys.
 
-## Namespaces (33, 240 commands)
+## Namespaces (42, 406 commands)
 
 | Namespace | Count | Representative ids |
 |---|---:|---|
-| `file` | 24 | `file.new`, `file.open`, `file.save`, `file.export_png`, `file.import`, `file.publish` |
-| `edit` | 10 | `edit.undo`, `edit.redo`, `edit.select_all`, `edit.cut`, `edit.copy`, `edit.paste` |
-| `doc` | 2 | `doc.set_stage`, `doc.info` |
-| `publish` | 2 | `publish.settings_get`, `publish.settings_set` |
-| `prefs` | 3 | `prefs.recent_pin`, `prefs.recent_remove`, `prefs.recent_clear` |
-| `timeline` | 21 | `timeline.insert_frame`, `timeline.insert_keyframe`, `timeline.create_tween`, `timeline.create_shape_tween` |
-| `layer` | 16 | `layer.new`, `layer.new_folder`, `layer.set_type`, `layer.toggle_mask`, `layer.set_volume` |
-| `camera` | 4 | `camera.add`, `camera.remove`, `camera.set`, `camera.info` |
-| `bone` | 7 | `bone.add`, `bone.remove`, `bone.set_limits`, `bone.pin` |
-| `motion` | 13 | `motion.set_key`, `motion.remove_key`, `motion.set_ease`, `motion.info` |
-| `tween` | 5 | `tween.add_hint`, `tween.move_hint`, `tween.remove_hint`, `tween.clear_hints` |
-| `scene` | 9 | `scene.new`, `scene.duplicate`, `scene.rename`, `scene.delete` |
-| `frames` | 9 | `frames.artwork`, `frames.edit_multiple`, `frames.transform`, `frames.align` |
-| `draw` | 14 | `draw.rect`, `draw.ellipse`, `draw.star`, `draw.path`, `draw.brush`, `draw.erase` |
-| `element` | 15 | `element.select`, `element.pick`, `element.translate`, `element.set_transform`, `element.set_color_effect` |
-| `symbol` | 4 | `symbol.set_kind`, `symbol.set_scale_grid`, `symbol.edit`, `symbol.exit` |
-| `arrange` | 4 | `arrange.bring_to_front`, `arrange.bring_forward`, `arrange.send_backward`, `arrange.send_to_back` |
-| `modify` | 8 | `modify.convert_to_symbol`, `modify.break_apart`, `modify.rotate_cw`, `modify.rotate_ccw` |
-| `library` | 10 | `library.place`, `library.items`, `library.new_folder`, `library.rename` |
-| `align` | 8 | `align.left`, `align.hcenter`, `align.right`, `align.top` |
-| `path` | 5 | `path.move_points`, `path.add_point`, `path.delete_points`, `path.convert_point` |
-| `raw` | 11 | `raw.move_point`, `raw.select_rect`, `raw.merge`, `raw.hit` |
-| `find` | 3 | `find.search`, `find.replace`, `find.goto` |
-| `explorer` | 1 | `explorer.tree` |
-| `paint` | 4 | `paint.bucket`, `paint.ink`, `paint.pick`, `paint.apply_style` |
-| `text` | 3 | `text.create`, `text.edit`, `text.fonts` |
-| `stroke` | 5 | `stroke.set_profile`, `stroke.set_width_point`, `stroke.delete_width_point`, `stroke.width_at` |
-| `plugin` | 5 | `plugin.install`, `plugin.list`, `plugin.run`, `plugin.remove`, `plugin.reload` |
-| `sound` | 5 | `sound.place`, `sound.set`, `sound.remove`, `sound.delete` |
-| `control` | 1 | `control.test_movie` |
 | `actions` | 3 | `actions.set`, `actions.clear`, `actions.list` |
+| `align` | 13 | `align.left`, `align.hcenter`, `align.right`, `align.top`, `align.vcenter`, `align.bottom` |
+| `arrange` | 4 | `arrange.bring_to_front`, `arrange.bring_forward`, `arrange.send_backward`, `arrange.send_to_back` |
+| `bone` | 14 | `bone.add`, `bone.add_in_shape`, `bone.bind`, `bone.paint_weights`, `bone.set_limits` |
+| `brush` | 6 | `brush.preset_list`, `brush.preset_save`, `brush.preset_import` |
+| `camera` | 4 | `camera.add`, `camera.remove`, `camera.set`, `camera.info` |
+| `control` | 1 | `control.test_movie` |
+| `data` | 11 | `data.import_table`, `data.set_table`, `data.list`, `data.bind` |
+| `desktop` | 3 | `desktop.integrate`, `desktop.remove`, `desktop.status` |
+| `doc` | 2 | `doc.set_stage`, `doc.info` |
+| `draw` | 15 | `draw.rect`, `draw.ellipse`, `draw.star`, `draw.path`, `draw.brush`, `draw.erase` |
+| `ease` | 14 | `ease.info`, `ease.set`, `ease.add_point`, `ease.save` |
+| `edit` | 10 | `edit.undo`, `edit.redo`, `edit.select_all`, `edit.cut`, `edit.copy`, `edit.paste` |
+| `element` | 15 | `element.select`, `element.pick`, `element.translate`, `element.set_transform`, `element.set_color_effect` |
+| `explorer` | 1 | `explorer.tree` |
+| `file` | 35 | `file.new`, `file.open`, `file.save`, `file.export_png`, `file.import`, `file.publish` |
+| `filter` | 13 | `filter.move`, `filter.enable`, `filter.remove`, `filter.preset_list` |
+| `find` | 3 | `find.search`, `find.replace`, `find.goto` |
+| `frames` | 9 | `frames.artwork`, `frames.edit_multiple`, `frames.transform`, `frames.align` |
 | `instance` | 1 | `instance.set_name` |
+| `layer` | 31 | `layer.new`, `layer.new_folder`, `layer.set_type`, `layer.toggle_mask`, `layer.set_depth` |
+| `library` | 10 | `library.place`, `library.items`, `library.new_folder`, `library.rename` |
+| `macro` | 8 | `macro.run`, `macro.list`, `macro.save` |
+| `modify` | 27 | `modify.convert_to_symbol`, `modify.group`, `modify.ungroup`, `modify.break_apart`, `modify.rotate_cw` |
+| `motion` | 16 | `motion.set_key`, `motion.remove_key`, `motion.set_ease`, `motion.info`, `motion.set_path` |
+| `paint` | 8 | `paint.bucket`, `paint.ink`, `paint.pick`, `paint.apply_style` |
+| `path` | 6 | `path.move_points`, `path.add_point`, `path.delete_points`, `path.convert_point` |
+| `plugin` | 5 | `plugin.install`, `plugin.list`, `plugin.run`, `plugin.remove`, `plugin.reload` |
+| `prefs` | 3 | `prefs.recent_pin`, `prefs.recent_remove`, `prefs.recent_clear` |
+| `publish` | 2 | `publish.settings_get`, `publish.settings_set` |
+| `raw` | 11 | `raw.move_point`, `raw.select_rect`, `raw.merge`, `raw.hit` |
+| `scene` | 9 | `scene.new`, `scene.duplicate`, `scene.rename`, `scene.delete` |
 | `script` | 5 | `script.set`, `script.clear`, `script.list`, `script.check`, `script.set_class` |
+| `sound` | 8 | `sound.place`, `sound.set`, `sound.remove`, `sound.delete` |
+| `stroke` | 5 | `stroke.set_profile`, `stroke.set_width_point`, `stroke.delete_width_point`, `stroke.width_at` |
+| `swatch` | 11 | `swatch.list`, `swatch.add`, `swatch.export` |
+| `symbol` | 4 | `symbol.set_kind`, `symbol.set_scale_grid`, `symbol.edit`, `symbol.exit` |
+| `text` | 10 | `text.create`, `text.edit`, `text.field`, `text.style`, `text.attach_path`, `text.fonts` |
+| `timeline` | 24 | `timeline.insert_frame`, `timeline.insert_keyframe`, `timeline.create_tween`, `timeline.create_shape_tween` |
+| `tween` | 5 | `tween.add_hint`, `tween.move_hint`, `tween.remove_hint`, `tween.clear_hints` |
+| `view` | 15 | `view.rulers`, `view.grid_show`, `view.guides_set`, `view.hide_edges` |
+| `warp` | 6 | `warp.add`, `warp.pin_add`, `warp.pin_move`, `warp.remove` |
 
 Counts are the registry for the build in front of you; a later release may add ids. Re-run
 `anicraft-cli commands` rather than assuming one.
 
-## Default shortcuts (52 registry commands)
+## Default shortcuts (65 registry commands)
 
 macOS displays these with ⌘ and the Apple modifier order; the registry spelling is `Ctrl+…`
 (`src/platform.rs`). Every one is rebindable in the in-app shortcut editor (`F1`).
@@ -87,6 +96,13 @@ macOS displays these with ⌘ and the Apple modifier order; the registry spellin
 | `Ctrl+Alt+4` | `align.top` | `Ctrl+Alt+5` | `align.vcenter` |
 | `Ctrl+Alt+6` | `align.bottom` | `Ctrl+E` | `symbol.edit` |
 | `Ctrl+F` | `find.search` | `Ctrl+Enter` | `control.test_movie` |
+| `Ctrl+J` | `doc.set_stage` | `Ctrl+G` | `modify.group` |
+| `Ctrl+Shift+G` | `modify.ungroup` | `Ctrl+Shift+D` | `modify.distribute_to_layers` |
+| `Ctrl+Alt+Shift+R` | `view.rulers` | `Ctrl+Shift+E` | `view.hide_edges` |
+| `Ctrl+'` | `view.grid_show` | `Ctrl+Shift+'` | `view.grid_snap` |
+| `Ctrl+Alt+G` | `view.grid_set` | `Ctrl+;` | `view.guides_show` |
+| `Ctrl+Alt+;` | `view.guides_lock` | `Ctrl+Shift+;` | `view.guides_snap` |
+| `Ctrl+Alt+Shift+G` | `view.guides_set` | | |
 
 Tool keys (also rebindable; `src/app.rs` `Tool::shortcut`): `V` selection, `A` subselection,
 `Q` free transform, `U` width, `M` bone, `P` pen, `T` text, `Shift+Y` pencil, `B` brush,
@@ -190,22 +206,25 @@ Move selected artwork with `element.translate {dx,dy}` or `element.set_transform
 
 | Direction | Formats | Command / path |
 |---|---|---|
-| Open | `.anicraft` (v1/v2/v3) | `file.open`; `crates/engine/src/format.rs` |
+| Open | `.anicraft` (v1–v4) | `file.open`; `crates/engine/src/format.rs` |
 | Open (import) | `.fla`, `.xfl` folder | `file.open`; `crates/engine/src/cmds_file.rs`, `crates/xfl/` |
 | Import to stage | `.svg`, `.png`, `.jpg`, `.jpeg` | `file.import`; `crates/svg/`, `crates/engine/src/cmds_file.rs` |
 | Import to stage | `.wav`, `.ogg`, `.mp3` | `file.import`; `crates/engine/src/cmds_sound.rs` |
 | Import to library | WAV/Ogg/MP3, PNG/JPEG | `file.import_to_library` |
-| Save | `.anicraft` JSON v3 | `file.save`, `file.save_as` |
+| Save | `.anicraft` JSON envelope v3 for a new document (v1–v4 open) | `file.save`, `file.save_as` |
 | Export | `.png` | `file.export_png` |
 | Export | PNG sequence into a folder | `file.export_png_sequence` |
 | Export | `.svg` (one frame) | `file.export_svg` |
 | Export | `.gif` | `file.export_gif` |
+| Export | animated `.png` (APNG) | `file.export_apng` |
+| Export | animated `.webp` | `file.export_webp` |
+| Export | SVG sequence into a folder | `file.export_svg_sequence` |
 | Export | sprite sheet `.png` + `.json` map | `file.export_sprite_sheet` |
 | Export | Lottie JSON | `file.export_lottie` |
 | Export | self-contained `.html` canvas | `file.export_html` |
 | Export | `.mp4`, `.webm` (code also `.m4v`, `.mov`) | `file.export_video` (external ffmpeg) |
 | Export | `.wav` | `file.export_audio` |
-| Publish | 9 formats from document settings | `file.publish` |
+| Publish | 11 formats from document settings | `file.publish` |
 
 Video export bundles no codec: it pipes frames to ffmpeg chosen by the `ffmpeg` param,
 `ANICRAFT_FFMPEG` or `PATH`. In the browser build it refuses; use GIF, PNG sequence or HTML

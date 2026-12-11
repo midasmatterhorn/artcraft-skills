@@ -1,20 +1,30 @@
 ---
 name: effectcraft
 description: >-
-  EffectCraft is an open-source, pure-Rust motion-graphics, compositing and VFX app for macOS, Windows, Linux and
-  the web — an After Effects-shaped studio with compositions, layers, keyframes, 308 effects,
-  expressions, 3D, tracking, roto, After Effects interchange (.aep/.aepx in, .aep out — a verified subset),
-  layered .psd/.pcraft import, a render queue, Lottie, repro scripts and plug-ins, driven by a CLI, an MCP server,
-  a JSON control channel and JavaScript scripting. Trigger this skill whenever the user mentions EffectCraft,
-  .ecproj/.ecpreset, effectcraft-cli, its MCP tools or control channel; asks what it can or cannot do, or how to
-  script, batch, render, verify, repair or troubleshoot it; or describes the job without naming the app ("make a
-  title card", "animate this logo", "key this green screen", "open this .aep"). .aep interchange is a documented
-  subset, not parity: never promise an After Effects-identical render.
+  EffectCraft is an open-source, pure-Rust motion-graphics, compositing and VFX app (macOS, Windows, Linux, web):
+  compositions, layers, keyframes, 308 effects, expressions, 3D, tracking, roto, After Effects interchange
+  (.aep/.aepx in, .aep out — a verified subset), layered .psd/.pcraft import, a render queue, Lottie, repro
+  scripts, plug-ins, driven by a CLI, an MCP server, a JSON control channel and JavaScript scripting. Trigger
+  this skill whenever the user mentions EffectCraft, .ecproj/.ecpreset, effectcraft-cli, its MCP tools or
+  control channel; asks what it can or cannot do, or how to script, batch, render, verify, repair or troubleshoot
+  it; or describes the job without naming the app ("make a title card", "animate this logo", "key this green
+  screen", "open this .aep"). Not for cutting or editing footage — that is FilmCraft's skill. .aep interchange
+  is a documented subset, not parity: never promise an After Effects-identical render.
 ---
 
 Matches EffectCraft 0.26.0.
 
 # EffectCraft
+
+**Start here.** EffectCraft composites, animates and renders motion graphics — comps, layers, keyframes,
+308 effects, expressions, 3D, tracking, roto, Lottie, and an After Effects interchange that is a
+documented subset. Route ladder: headless `effectcraft-cli` (`exec`/`run`, then `mcp`) → control
+channel (`effectcraft --control PORT`) → GUI. The `.app` bundles no CLI, so check
+`command -v effectcraft-cli` first and install the 0.26.0 release zip when it is missing — never
+substitute another build. Confirm the version before trusting ids or counts: `effectcraft-cli --version`
+(or `info`, which prints it with the mode and counts), or `CFBundleShortVersionString` for the app; on a
+mismatch the installed build wins — re-check ids and counts. Biggest limits: the app is alpha, and `.aep` import/export carries only what the reader/writer decoded
+and reports the rest — never promise an After Effects-identical render.
 
 ## Overview
 
@@ -44,15 +54,15 @@ EffectCraft is a free, open-source reimplementation of Adobe After Effects 2026 
 ### Composition, animation, expressions
 
 - **Compositions** use exact integer `Tick` time at 254,016,000,000 ticks/s; `comp.new` defaults to 1920×1080, 29.97 fps, 10 s, and accepts `renderer: classic3D|advanced3D` (`crates/engine/src/cmd/comp.rs`). Layer kinds cover footage, precomp, solid, text, shape, null, camera, light, 3D model and parametric primitive; adjustment layers are solids with the adjustment switch.
-- **Parenting, track mattes, all 38 blend modes and motion blur** are in the document model (`crates/color/src/blend.rs`; blend modes unchanged at v0.26.0).
+- **Parenting, track mattes, all 38 blend modes and motion blur** are in the document model (`crates/color/src/blend.rs`).
 - **Keyframes**: linear/Bezier/hold, per-side speed and influence (Easy Ease), auto/continuous Bezier, roving keys, Keyframe Velocity/Interpolation, and a Graph Editor with value and speed graphs. Time remap/stretch/reverse/freeze are `layer.*` commands; a stretch is held to ±1 % … ±9900 % (`crates/project/src/limits.rs`).
 - **Expressions** run on `boa` with the AE object model (`thisComp`, `thisLayer`, `thisProperty`, `valueAtTime`, `velocityAtTime`, `wiggle`, `temporalWiggle`, `smooth`, `loopIn/Out`, `sampleImage`, `sourceRectAtTime`, `nearestKey`, `propertyGroup`, text style API) and AE legacy array maths (`crates/expr/src/lib.rs`).
 - **Layer operations**: `layer.unprecompose`, `layer.quickSetAnchor {point, layers?}` (nine content points, compensates Position and its keys; 3D, locked and expression-driven layers are skipped), precompose, time remap/stretch and the rest of `layer.*` (`crates/engine/src/cmd/layer.rs`).
 
 ### Effects, text, shapes, masks
 
-- **308 registered effects, 2992 parameters, 280 GPU-capable, all 32-bit float, 21 categories, 0 marked partial** — unchanged at v0.26.0 (`docs/effects.md`, generated from the registry and enforced by the `effects_doc_is_current` test in `crates/effects/src/catalog.rs`; `PARTIAL` is an empty slice). Effects are addressed by id (`ec.<category>.<name>`) or display name; the 72 renames of v0.25.1 kept their ids and every old name still resolves (`crates/effects/src/display_names.rs`, `crates/effects/src/lib.rs`).
-- **76 built-in presets**: 8 text animators, 23 backgrounds, 23 transitions and 22 behaviors (unchanged; `crates/engine/presets/*.json`, applied with `anim.applyBuiltinPreset`), plus `.ecpreset` save/apply.
+- **308 registered effects, 2992 parameters, 280 GPU-capable, all 32-bit float, 21 categories, 0 marked partial** (`docs/effects.md`, generated from the registry and enforced by the `effects_doc_is_current` test in `crates/effects/src/catalog.rs`; `PARTIAL` is an empty slice). Effects are addressed by id (`ec.<category>.<name>`) or display name; the 72 renamed effects kept their ids and every earlier name resolves (`crates/effects/src/display_names.rs`, `crates/effects/src/lib.rs`).
+- **76 built-in presets**: 8 text animators, 23 backgrounds, 23 transitions and 22 behaviors (`crates/engine/presets/*.json`, applied with `anim.applyBuiltinPreset`), plus `.ecpreset` save/apply.
 - **Text, shapes and masks**: point/paragraph text with style runs, variable fonts, text animators; a text layer's name follows its first line until the user renames it (`crates/project/src/layer.rs`); shape operators (trim, repeater, round corners, offset, zig zag, twist, wiggle, merge, gradient stroke); masks with **7 modes**, feather, expansion, vertex editing, Mask Interpolation and `mask.setRoundness`.
 - **Cryptomatte**: `effect.pickCryptomatte` replaces/edits the effect's Selection with the ID under a point, in one undo step; `effect.cryptomatteAt` only reports.
 
@@ -85,7 +95,7 @@ EffectCraft is a free, open-source reimplementation of Adobe After Effects 2026 
 
 ### Export formats
 
-The Render Queue writes **14 formats** (`crates/project/src/render_queue.rs`, `OutputFormat::ALL`; unchanged at v0.26.0):
+The Render Queue writes **14 formats** (`crates/project/src/render_queue.rs`, `OutputFormat::ALL`):
 
 | Family | Formats |
 |---|---|
@@ -103,26 +113,26 @@ Render Settings/Output Modules cover quality, resolution, time span (**Work Area
 
 ### Automation and platform
 
-| Surface | Count | Change | Source |
+| Surface | Count | Note | Source |
 |---|---|---:|---|
-| Registry command ids | **706** | unchanged (identical set) | `crates/engine/src/cmd.rs` `command_specs()` (83 `specs()` modules) plus 5 ids built outside the macros |
-| UI-only command ids | 111 | unchanged | `crates/ui-egui/src/menus/commands.rs` |
-| MCP tools | 36 (27 headless + 9 bridge-only) | unchanged | `crates/automation/src/tools.rs` |
-| Control-channel methods | 24 (21 dispatch arms) | unchanged; timeout semantics changed | `crates/ui-egui/src/control.rs` |
-| CLI subcommands | 13 | unchanged; launcher flags now refused | `apps/effectcraft-cli/src/main.rs` |
-| Render Queue formats | 14 | unchanged | `crates/project/src/render_queue.rs` |
-| EXR compression / bit depth | 10 / 2 | unchanged | same |
-| Effects / parameters | 308 / 2992 | unchanged | `docs/effects.md` (generated, test-enforced) |
-| GPU / categories / partial | 280 / 21 / 0 | unchanged | same; `crates/effects/src/catalog.rs` |
-| Blend modes | 38 | unchanged | `crates/color/src/blend.rs` |
-| Layer styles | 9 (+ Blending Options) | unchanged | `crates/project/src/styles.rs` |
-| Mask modes | 7 | unchanged | `crates/project/src/props.rs` |
-| Menu languages / panel catalogs | 13 / 11 | unchanged | `crates/ui-egui/src/i18n.rs`, `crates/ui-egui/src/i18n/ui.rs` |
-| Built-in presets | 76 (8/23/23/22) | unchanged | `crates/engine/presets/*.json` |
-| Panel kinds / workspaces | 34 (+2 parameterised) / 15 | unchanged | `crates/ui-egui/src/dock.rs` |
-| WebAssembly plug-in ABI | 1 and 2 | unchanged | `crates/effects/src/plugin.rs` |
+| Registry command ids | **706** | one id per engine command | `crates/engine/src/cmd.rs` `command_specs()` (83 `specs()` modules) plus 5 ids built outside the macros |
+| UI-only command ids | 111 | dispatch only in the live app | `crates/ui-egui/src/menus/commands.rs` |
+| MCP tools | 36 (27 headless + 9 bridge-only) | stdio JSON-RPC 2.0 | `crates/automation/src/tools.rs` |
+| Control-channel methods | 24 (21 dispatch arms) | no auth; a request not begun by 60 s is dropped | `crates/ui-egui/src/control.rs` |
+| CLI subcommands | 13 | Launcher profile flags refused | `apps/effectcraft-cli/src/main.rs` |
+| Render Queue formats | 14 | video, stills and audio | `crates/project/src/render_queue.rs` |
+| EXR compression / bit depth | 10 / 2 | scan-line EXR | same |
+| Effects / parameters | 308 / 2992 | all 32-bit float | `docs/effects.md` (generated, test-enforced) |
+| GPU / categories / partial | 280 / 21 / 0 | — | same; `crates/effects/src/catalog.rs` |
+| Blend modes | 38 | — | `crates/color/src/blend.rs` |
+| Layer styles | 9 (+ Blending Options) | — | `crates/project/src/styles.rs` |
+| Mask modes | 7 | — | `crates/project/src/props.rs` |
+| Menu languages / panel catalogs | 13 / 11 | no de, ru in panel catalogs | `crates/ui-egui/src/i18n.rs`, `crates/ui-egui/src/i18n/ui.rs` |
+| Built-in presets | 76 (8/23/23/22) | text, backgrounds, transitions, behaviors | `crates/engine/presets/*.json` |
+| Panel kinds / workspaces | 34 (+2 parameterised) / 15 | — | `crates/ui-egui/src/dock.rs` |
+| WebAssembly plug-in ABI | 1 and 2 | ABI 1 modules load too | `crates/effects/src/plugin.rs` |
 
-- **CLI** `effectcraft-cli`: 13 subcommands — `info commands exec run props get set render-frame render bench script replay mcp` — with `--json`, `--project`, `--demo`, `--empty`, `--save`, `--save-as`, `--bridge`, `--gpu`, per-codec render flags, `--queue` and `--progress`; `run --args-file F` reads one argument per line, `run --commands FILE|-` reads JSON steps, `render` also takes `--exr-compression`/`--exr-depth`, and `render`/`render-frame` take `--template T.ectemplate --values V.json`. `replay SCRIPT.jsonl` runs a repro script headless and exits 1 on the first failure. `render --json` now includes `timing` and `timingSummary`.
+- **CLI** `effectcraft-cli`: 13 subcommands — `info commands exec run props get set render-frame render bench script replay mcp` — with `--json`, `--project`, `--demo`, `--empty`, `--save`, `--save-as`, `--bridge`, `--gpu`, per-codec render flags, `--queue` and `--progress`; `run --args-file F` reads one argument per line, `run --commands FILE|-` reads JSON steps, `render` also takes `--exr-compression`/`--exr-depth`, and `render`/`render-frame` take `--template T.ectemplate --values V.json`. `replay SCRIPT.jsonl` runs a repro script headless and exits 1 on the first failure. `render --json` includes `timing` and `timingSummary`.
 - **MCP** over stdio: **36 tools** — 27 headless and 9 bridge-only (`screenshot`, `ui_inspect`, `ui_elements`, `ui_click`, `ui_drag`, `ui_key`, `ui_type`, `ui_set`, `control`) — plus resources `effectcraft://document` and `effectcraft://commands` (`crates/automation/src/server.rs`).
 - **Control channel**: `effectcraft --control <port>` (or `EFFECTCRAFT_CONTROL_PORT`) speaks newline JSON on `127.0.0.1`: **24 methods** — `engine.execute`, `ui.menu.invoke`, `engine.commands`, `ui.menu.list`, `render.frame`, `ui.inspect/elements/set/screenshot/click/move/drag/scroll/key/type`, `ui.panel.show/close`, `ui.playback`, `ui.resize`, `ui.focus`, `ui.viewer.locate/hit`, `ui.timeline.locate`, `app.quit`. While a `renderQueue.render` waits, only the documented subset answers (`docs/control-protocol.md` §Waiting for a render). A request not begun by its 60 s timeout is discarded; requests are worked in ≤1/10 s slices between frames.
 - **Two command tiers**: engine ids run headless (CLI/MCP/`engine.execute`); UI-only ids dispatch only in the live app. No command is a disabled stub (`stubs::specs()` is empty).
@@ -130,7 +140,7 @@ Render Settings/Output Modules cover quality, resolution, time span (**Work Area
 - **Scripts/ScriptUI**: `.jsx`/`.js` with the AE object model and dockable ScriptUI panels; `script.run`, `file.runScript`, CLI `script FILE.jsx`.
 - **Web build** (`apps/effectcraft-web`) runs the same engine/UI as WASM with OPFS/IndexedDB storage and `window.effectcraft`; it is not the installed macOS app. External helpers are desktop-only.
 - **GPU**: a wgpu compute compositor for Metal/Vulkan/Direct3D 12/WebGPU; CPU is the reference; headless CLI/MCP render on the CPU and say so unless started with `--gpu`. GPU frames in flight are sized from measured memory, and the upload cache has its own budget (`docs/preferences.md`; `EFFECTCRAFT_GPU_MEMCAP_MB`, `EFFECTCRAFT_GPU_UPLOAD_MB`, `EFFECTCRAFT_GPU_INFLIGHT`).
-- **Localization** (unchanged at v0.26.0): menu catalogs in **13** languages (cs, de, es, fr, pl, pt-br, sv, ru, uk, ka, ja, zh-hans, zh-hant); panel/tooltip catalogs in **11** (no de, ru). Korean and Italian remain absent (`crates/ui-egui/src/i18n.rs` `CATALOG_CODES`).
+- **Localization**: menu catalogs in **13** languages (cs, de, es, fr, pl, pt-br, sv, ru, uk, ka, ja, zh-hans, zh-hant); panel/tooltip catalogs in **11** (no de, ru). Korean and Italian are absent (`crates/ui-egui/src/i18n.rs` `CATALOG_CODES`).
 
 ## Known limitations and not-implemented
 
@@ -139,16 +149,16 @@ Render Settings/Output Modules cover quality, resolution, time span (**Work Area
 - **PhotoCraft layered import is saved pixels, not a native document.** Text, shape and smart-object layers arrive as pixels without their editing controls; native effects, vector and group masks and embedded colour profiles are unsupported; the Footage route can read PhotoCraft's saved preview (smaller than the canvas) until the shared reader exposes full-resolution composites. A layer canvas over 12 582 912 px is refused with an instruction to import Footage; a document over 512 MiB is refused outright (`docs/photocraft-import.md`, `crates/engine/src/interchange/pcraft_import.rs`, `crates/media/src/lib.rs`).
 - **Hardware video encoding does not exist yet.** `docs/video-helper-protocol.md` is marked **proposed**: `crates/helper-host/src/video/` implements and tests the host side against a stand-in, there is no `effectcraft-helper-video`, and export never calls it. No output module offers Hardware Encoding, and no hardware decode/encode is built in (no VideoToolbox, NVENC, Quick Sync, VA-API).
 - **Fidelity against After Effects is mostly unmeasured.** Live comparisons (scalar ease plus Tint, Tritone, Black & White, Exposure, Levels (Individual Controls), Curves, Luma Key, Extract, 4-Color Gradient and Fill) match After Effects 2026 renders within 1–3/255; Brightness & Contrast up to 6.2/255. Everything else is self-graded — never promise AE-identical renders (`docs/fidelity/README.md`).
-- **Alpha stability.** `docs/gaps.md` still lists open defects; re-check the tracker rather than quoting this skill. Crash reporting is a separate helper process that only reports an unexpected desktop exit (`apps/effectcraft/src/crash_report.rs`); it is not an agent surface.
-- **Software encoding only**: no hardware decode or encode is built in (no VideoToolbox, NVENC, Quick Sync or VA-API). `docs/hardware-parity.md` records that the software encoders lack B-frames, but the encoder code now lives in the pinned shared media crate, so re-check codec-detail claims on your build.
+- **Alpha stability.** `docs/gaps.md` lists open defects; re-check the tracker rather than quoting this skill. Crash reporting is a separate helper process that only reports an unexpected desktop exit (`apps/effectcraft/src/crash_report.rs`); it is not an agent surface.
+- **Software encoding only**: no hardware decode or encode is built in (no VideoToolbox, NVENC, Quick Sync or VA-API). `docs/hardware-parity.md` records that the software encoders lack B-frames, but the encoder code lives in the pinned shared media crate, so re-check codec-detail claims on your build.
 - **Output/import gaps**: no 16-bpc uncompressed, MXF, DNxHR, DPX or Photoshop *sequence* output, and no AVI output (AVI import only); no ProRes RAW, USD/USDZ, Substance `.sbsar`, camera raw, HEIF/AVIF, BRAW/R3D/ARRIRAW.
 - **FBX/DPX/PDF caveats**: FBX is 7.x only, with no animation, skinning, cameras or lights; DPX/Cineon log values are shown as stored; PDF/AI/EPS import lacks JPX/JBIG2 and Illustrator procset EPS. A `.vectorcraft` without a carried PDF is refused with an instruction to save it with Create PDF-Compatible File.
 - **Scripting gaps**: no `.jsxbin`; no separate Legacy ExtendScript engine mode (the `boa` engine implements the documented object model); `BridgeTalk` names the host but cannot message other applications; Startup scripts each get their own global scope, so definitions do not carry between them.
 - **No CLI inside the macOS `.app`** — the universal `effectcraft-cli` comes from its separate release zip (see *Getting the CLI* under How to operate); building it (`cargo build --release -p effectcraft-cli`) is a developer path only. **The control channel has no authentication**, binds `127.0.0.1`, serves at most 16 connections, times out at 60 s, runs work in tenth-of-a-second slices and rejects lines over 4 MiB (`apps/effectcraft/src/control_server.rs`).
 - **A `nightly-v1` build channel exists for the Launcher** — separate icon, profile root and `-nightly.<date>.<n>.<n>.g<sha>` version suffix; a stable build refuses the Nightly profile and `effectcraft-cli` refuses `--launch-profile`/`--profile-root`. This skill covers the stable app.
-- **Extensions are an install surface, not a sandbox boundary for agents.** Native helpers run native code and start only when asked (`effect.helpers.scan`) or when `EFFECTCRAFT_HELPERS=1`; agents confined with `--automation-read-root`/`--automation-write-root` cannot run `effect.helpers.scan` or `effect.helpers.load`, cannot pass `$N`-referenced params through a confined batch, and a render refuses outward links. A WebAssembly module written for ABI 1 still loads, but a module that needs neighbouring frames must declare `ec_api_version` 2 and export `ec_render2`.
+- **Extensions are an install surface, not a sandbox boundary for agents.** Native helpers run native code and start only when asked (`effect.helpers.scan`) or when `EFFECTCRAFT_HELPERS=1`; agents confined with `--automation-read-root`/`--automation-write-root` cannot run `effect.helpers.scan` or `effect.helpers.load`, cannot pass `$N`-referenced params through a confined batch, and a render refuses outward links. A WebAssembly module written for ABI 1 loads, but a module that needs neighbouring frames must declare `ec_api_version` 2 and export `ec_render2`.
 - **Repro scripts are not private.** A repro holds command ids and parameters only — never project or media contents — but parameters can include file paths, layer names and text typed into text layers (`crates/engine/src/replay.rs`, `docs/agents.md`). Read one before sharing it.
-- **Docs drift — trust code/runtime.** Five docs still say **306 effects** (`docs/architecture.md`, `docs/roadmap.md`, `docs/gaps.md`, `docs/hardware-parity.md`, `docs/target-app-parity.md`); `docs/target-app-parity.md` says "411 registered engine commands"; `README.md` still claims proprietary project formats are unsupported although `.aep` interchange landed in v0.22.0; `docs/gaps.md` still rates "Opening existing After Effects work ≈ 0%" and says `.aep` cannot be read; and `app.capabilities`' `PARITY` string (`crates/engine/src/cmd/query.rs`) still says "307 registered" effects.
+- **Docs drift — trust code/runtime.** Five docs say **306 effects** (`docs/architecture.md`, `docs/roadmap.md`, `docs/gaps.md`, `docs/hardware-parity.md`, `docs/target-app-parity.md`); `docs/target-app-parity.md` says "411 registered engine commands"; `README.md` claims proprietary project formats are unsupported although `.aep` interchange exists; `docs/gaps.md` rates "Opening existing After Effects work ≈ 0%" and says `.aep` cannot be read; and `app.capabilities`' `PARITY` string (`crates/engine/src/cmd/query.rs`) says "307 registered" effects.
 
 ## How to operate
 
@@ -331,20 +341,37 @@ Each headless CLI invocation is a new session: edits survive only if saved; grou
 
 - Save early; `open_project`/`file.newProject` replaces a dirty project without a prompt. Without `--autosave`, MCP work is memory-only.
 - Concurrent `--save` CLI runs are serialised by a lock file beside the project, so the last writer wins in order rather than losing an edit — but a lock file is not a merge: do not edit one project from two agents.
-- After a broken bridge connection, mutating calls have an **unknown outcome**; a `timeout` reply is now reported as unknown too — inspect before retrying.
+- After a broken bridge connection, mutating calls have an **unknown outcome**; a `timeout` reply is reported as unknown too — inspect before retrying.
 - Scripts may read files only in their own or the project's folder; confine agent file access with `--automation-read-root` / `--automation-write-root`.
 
 ## Verification protocol
 
-Alpha-software discipline; run this for every delegated task.
+Alpha software: verify artifacts, not claims. Run this for every delegated task.
 
-1. **Copy first.** Work on a scratch `.ecproj` (`--save-as` / Save a Copy), never the only copy; update the app only between projects.
-2. **Round-trip in a fresh process.** New → comp/layers/keyframes/effects → save → reopen via `info --project` → render a frame and a short movie.
-3. **Check both artifacts.** A `render-frame` PNG at a known time and the final MP4/MOV/sequence; confirm dimensions, duration, audio and alpha against the version this skill matches.
-4. **Check the time span.** Queued items default to **Work Area**; CLI `render` defaults to the whole comp unless `--work-area`.
-5. **Check format constraints.** H.264/HEVC even dimensions; ProRes 4444 for alpha; WebM VP9 for VP9 alpha; WAV/AIFF are 16-bit PCM; EXR defaults to ZIP at 32-bit float, and any lossy compression method must be named deliberately.
-6. **After Effects interchange:** `file.importAep` with `dryRun: true` first, then a real import, render one frame of each imported comp, and finally `file.exportAep {dryRun: true}` to see what the writer would drop. A clean report is not a render match.
-7. **PhotoCraft:** import the same `.pcraft` as Footage and as Composition, render one frame of each, and compare — differences are expected where effects, masks or profiles were reported. Confirm the `.pcraft` is still reachable if the composition imported.
-8. **Interchange and Lottie:** inspect warnings/missing/prerendered, re-import the result.
-9. **Keep the repro.** If a step fails, export `journal.export` (or use the crash file) and replay it before changing anything; that script is the reproducible statement of the bug.
-10. **Report, don't hide.** Give the exact command, version, file and observed result. Fidelity differences against After Effects are expected and are the most useful report.
+1. **Installed version first.** `effectcraft-cli --version` must print `0.26.0` — the pin — and `info`
+   repeats it beside the mode and counts. No `effectcraft-cli` means it is not installed (the `.app`
+   ships none): install the matching release zip, never substitute another build. If the CLI prints a
+   different version, the installed app wins: run `effectcraft-cli commands --json` and re-check
+   every id, tool and method against the tables above before acting, because this file's counts
+   belong to the pinned build. The app's own version is in `Info.plist`
+   (`CFBundleShortVersionString`); reading it does not launch the GUI.
+2. **Copy, then round-trip in a fresh process.** Work on a scratch `.ecproj` (`--save-as` or Save a
+   Copy), never the only copy; new → comp/layers/keyframes/effects → save → reopen via
+   `info --project` → render a `render-frame` PNG and a short movie.
+3. **Check both artifacts.** The still at a known time and the final MP4/MOV/sequence: confirm
+   dimensions, duration, audio and alpha; `render` exits 1 if any queued item failed, and `--json`
+   carries `timing`/`timingSummary`.
+4. **Check the span and format constraints.** Queued items default to **Work Area**, CLI `render` to
+   the whole comp unless `--work-area`; H.264/HEVC even dimensions; ProRes 4444 for alpha; WebM VP9
+   for VP9 alpha; WAV/AIFF 16-bit PCM; EXR defaults to ZIP at 32-bit float, and a lossy method must
+   be named deliberately.
+5. **After Effects interchange.** `file.importAep` with `dryRun: true` first, then a real import,
+   render one frame of each imported comp, and finally `file.exportAep {dryRun: true}` to see what
+   the writer would drop. A clean report is not a render match.
+6. **PhotoCraft.** Import the same `.pcraft` as Footage and as Composition, render one frame of each
+   and compare — differences are expected where effects, masks or profiles were reported. Confirm
+   the `.pcraft` is still reachable if the composition imported.
+7. **Interchange and Lottie.** Inspect warnings/missing/prerendered, then re-import the result.
+8. **Keep the repro and report.** If a step fails, export `journal.export` (or the crash file) and
+   replay it before changing anything; report the exact command, version, file and observed result.
+   Fidelity differences against After Effects are expected and are the most useful report.
