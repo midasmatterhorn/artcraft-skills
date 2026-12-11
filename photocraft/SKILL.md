@@ -13,7 +13,7 @@ description: >-
   headless CLI/MCP over driving the GUI blind.
 ---
 
-Matches PhotoCraft 0.24.5.
+Matches PhotoCraft 0.24.6.
 
 # PhotoCraft
 
@@ -37,7 +37,7 @@ PhotoCraft is "Image editing; an open-source, clean-room reimplementation of Ado
 - **Type**: point/area/paragraph text, Character/Paragraph controls, manual+optical kerning with PSD round trip, variable-font axes, OpenType Numerals and Stylistic Sets 1–20, `type.warpText`, `type.resolveMissingFonts`, new **Reset Character** (`type.resetCharacter`, `crates/engine-core/src/cmd/type_extra_cmds.rs:1271`), headless editing via `type.editText`/`hitTest`/`caret`/`navigate`.
 - **Vectors**: Pen/Freeform/Curvature, anchor add/delete/convert, Paths panel, work paths, shape layers, path↔selection including Intersect; new `path.deleteSegment` and `path.deleteComponents`, `paint.transformSymmetry`, and vector-mask moves (`crates/engine-core/src/cmd/vector_cmds.rs`).
 - **Actions**: **31 live `actions.*` commands** with nesting to 16 levels; **209 rows in the `EVENTS` table** (`crates/engine-core/src/cmd/atn_cmds/events.rs`) for `.atn` import/export; new library operations `actions.clearAll`, `actions.reset` (confirm + replace mode) and `actions.undoLibrary` (`crates/engine-core/src/cmd/actions_edit_cmds/library_commands.rs`). Unsupported event kinds are preserved verbatim and fail at playback by name.
-- **RAW Develop workspace**: develop only the part on screen, filmstrip multi-select (Open opens the selection), ratings/labels/delete marks, grid, sort and filter, and **Save Images** writing the selected raws through `file.rawSaveImages` (`crates/ui-egui/src/dialogs/camera_raw_ui.rs`, `crates/engine-core/src/cmd/file_cmds/raw_save_images.rs`).
+- **RAW Develop workspace**: develop only the part on screen, filmstrip multi-select (Open opens the selection), ratings/labels/delete marks, grid, sort and filter, and **Save Images** writing the selected raws through `file.rawSaveImages` (`crates/ui-egui/src/dialogs/camera_raw_ui.rs`, `crates/engine-core/src/cmd/file_cmds/raw_save_images.rs`). The settings menu is driven through the workspace's `set` fields — `syncSettings`, `copySettings`, `pasteSettings`, `resetToOpen`, `resetToDefault`, `applyPrevious` — inside `ui.menu.invoke {"id":"filter.cameraRaw","params":{"ui":{"set":{…}}}}`; Save Settings…/Load Settings… are `saveSettings`/`loadSettings`, and Open/Done keep the shown raw's settings for Apply Previous Settings (module header in `crates/ui-egui/src/dialogs/camera_raw_ui.rs`).
 - **Other commands**: `file.export.artboardsToPdf`, `file.export.pathsToIllustrator`, `file.scripts.loadMultipleDicomFiles` (File › Scripts), Layer Comps to Files writing PSD or **layered TIFF** with an index and selected comps (`crates/engine-vector/src/cmd/comps_cmds.rs`), the session-only **Import Data Set** dialog (`crates/ui-egui/src/import_data_set_dialog.rs`, `crates/engine-core/src/cmd/variables_cmds.rs`), **Customize Toolbar** (`crates/ui-egui/src/prefs/prefs_ui/customize_toolbar.rs`), history/undo options, Photomerge, Image Processor, and Print.
 - **History**: New Snapshot dialog, History Options with Allow Non-Linear History and undoable visibility changes.
 - **Memory supervision**: `file.approveMemory` clears an operation the pre-flight gate refused (`crates/engine-core/src/cmd/file_cmds.rs:341`; `crates/engine-core/src/memory_gate.rs`, `crates/engine-core/src/scratch.rs`); the CLI exposes `--approve-high-memory`.
@@ -119,14 +119,14 @@ open -a PhotoCraft --args --control 7878 --control-token-file "$HOME/.photocraft
 The ArtCraft Launcher installs `PhotoCraft.app`; it does not put `photocraft-cli` on your `PATH`. It
 **does** ship a copy inside the bundle at `/Applications/PhotoCraft.app/Contents/MacOS/photocraft-cli`,
 the same build as the app, so a launcher install can use that binary directly. The CLI is
-published on the app's GitHub release, `photocraft-cli-0.24.5-macos-universal.zip`
-(142,914,867 bytes), so `photocraft-cli` answering *command not found* means "not installed yet",
+published on the app's GitHub release, `photocraft-cli-0.24.6-macos-universal.zip`
+(142,933,916 bytes), so `photocraft-cli` answering *command not found* means "not installed yet",
 not "not supported".
 
 Find it, in this order:
 
 1. **On `PATH`** — `command -v photocraft-cli`. If it answers, `photocraft-cli --version` must report
-   the version this skill was written against (0.24.5). A different version means the CLI and the app
+   the version this skill was written against (0.24.6). A different version means the CLI and the app
    have drifted: re-read the version pin at the top of this skill before trusting ids.
 2. **Bundle copy** — `"/Applications/PhotoCraft.app/Contents/MacOS/photocraft-cli" --version`; to make
    it callable as `photocraft-cli`, link it: `mkdir -p ~/.local/bin && ln -sf
@@ -134,7 +134,7 @@ Find it, in this order:
 3. **Install it from the release** — user-local, no `sudo`:
 
 ```sh
-APP_VER=0.24.5
+APP_VER=0.24.6
 REL="https://github.com/storytold/photocraft/releases/download/v$APP_VER"
 ASSET="photocraft-cli-$APP_VER-macos-universal.zip"
 mkdir -p "$HOME/.local/bin" "$HOME/Downloads/photocraft-cli" && cd "$HOME/Downloads/photocraft-cli"
@@ -231,5 +231,5 @@ PhotoCraft is alpha: verify every artefact, never trust a silent export.
 3. **Format expectations**: `.jls` writes (JPEG-LS); `.jp2` **writes are refused** (read-only), as are `.sgi`/`.ras` in official builds and AVIF unless the build enabled it. `.jxl` writes losslessly but is not read by PhotoCraft builds. An "unknown file format" error means the format is not compiled in, not that the file is broken.
 4. **Read the warnings.** Depth reduction, CMYK→RGB, dropped layers, dropped XMP/DPI and missing fonts print to stderr on `convert`/`run`/`batch` and appear in `info`/`app.save` `warnings`. An export with no warning is the only export you should believe.
 5. **Version projects.** Keep the `.pcraft` for lossless re-edits and hand Photoshop the PSD/PSB; keep the original source. Re-saved PSDs are not byte-identical, and `.pcraft` migrates on load — never downgrade a bundle.
-6. **Update only between projects.** This skill documents 0.24.5; a launcher auto-update can change how files save. If the installed app differs, re-verify formats and counts (`PhotoCraft --version` prints version, commit and build date — `crates/engine-core/src/build_info.rs`; the bundled `photocraft-cli --version` prints the same triple).
+6. **Update only between projects.** This skill documents 0.24.6; a launcher auto-update can change how files save. If the installed app differs, re-verify formats and counts (`PhotoCraft --version` prints version, commit and build date — `crates/engine-core/src/build_info.rs`; the bundled `photocraft-cli --version` prints the same triple).
 7. **Prefer reversible operations.** Work on copies (`image.duplicate`, or `history.newDocument` which creates a new active document by default), inspect `document.inspect` history, and remember automation saves never fire script events.
