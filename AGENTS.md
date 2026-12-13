@@ -242,7 +242,8 @@ Authentication differs per app — check the app's SKILL.md before connecting:
   (`notecraft --control PORT`, env `NOTECRAFT_CONTROL_PORT`) with a 256-bit hex key written to
   `control-key.local-PORT` beside the settings file (mode 0600 on Unix, removed when the window
   closes), required on a connection's first request or via `auth` and supplied to clients by
-  `NOTECRAFT_CONTROL_KEY`; **27 methods**. Its MCP server is stdio only (`notecraft-cli mcp`, or
+  `NOTECRAFT_CONTROL_KEY`; **30 methods** (26 documented, plus code-only `ui.block`, `ui.caret`,
+  `ui.copy` and `ui.cut`). Its MCP server is stdio only (`notecraft-cli mcp`, or
   `mcp --connect PORT` for a window, which reads that key) — no OAuth, HTTP transport, SSE, prompts
   or sampling, and nothing beyond `127.0.0.1`. The CLI itself needs no authentication and acts on
   the notebooks folder; section passwords are separate at rest (`_protected.ncsafe`, Argon2id +

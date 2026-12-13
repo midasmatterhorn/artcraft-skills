@@ -64,8 +64,13 @@ tags: []
 
 Metadata keys: `id` (required, 20 hex chars, stable identity), `title` (fallback "Untitled page"),
 `order` (siblings sort by it, new nodes get 10, 20, …), `created`/`updated` (UTC
-`YYYY-MM-DDTHH:MM:SSZ`), reserved `tags`, and the optional `anchors`, `sources`, `linked` keys
-for paragraph links and Linked Notes. Unknown keys are preserved.
+`YYYY-MM-DDTHH:MM:SSZ`), reserved `tags`, the optional `anchors`, `sources`, `linked` keys for
+paragraph links and Linked Notes, and `read-only`. Unknown keys are preserved.
+
+`read-only: true` is the page lock (`<meta name="notecraft:read-only">` in HTML). Only the value
+`true` locks. The store refuses its writes while it is locked — a body save, a title change, a
+version restore — and locking fails on a page whose head cannot hold the line; unlock with
+`page.read_only locked=false` (`crates/store/src/page.rs`).
 
 ## Embedded content in the body
 

@@ -14,16 +14,16 @@ description: >-
   parity.
 ---
 
-Matches NoteCraft 0.0.33 (skill authored from its public source).
+Matches NoteCraft 0.0.34 (skill authored from its public source).
 
 # NoteCraft
 
 **Start here.** NoteCraft is alpha and OneNote-shaped: one HTML or CommonMark+GFM file per page
 plus `assets/`, in a plain folder tree with no database. Route: `notecraft-cli` (headless) →
-`notecraft-cli mcp` (stdio, 12 tools) → loopback control channel (27 methods) → GUI.
+`notecraft-cli mcp` (stdio, 13 tools) → loopback control channel (30 methods) → GUI.
 
 ```sh
-command -v notecraft-cli && notecraft-cli --version             # must answer: notecraft-cli 0.0.33
+command -v notecraft-cli && notecraft-cli --version             # must answer: notecraft-cli 0.0.34
 ```
 
 A missing CLI means install the release asset or the app (whose bundle carries it); another version
@@ -61,26 +61,34 @@ section is not implemented (see the next section).
   `cloud`, `alt` (1 each).
 * **`notecraft-cli`** — 9 top-level verbs (11 command forms with the two `import` subcommands): `commands`, `run ID key=value ...`, `tree`,
   `check NOTEBOOK`, `search TEXT`, `sample`, `open PATH [--connect PORT]`,
-  `import onenote [SOURCE]`, `import joplin SOURCE.jex`, `mcp [--connect PORT]`; `--notebooks
-  FOLDER` works on all of them, `--version` prints the version, and the exit status is 0 on
-  success, 1 on an error or a failed check (`apps/notecraft-cli/src/main.rs` `run`, `HELP`).
+  `import onenote [SOURCE]`, `import joplin SOURCE.jex`, `mcp [--connect PORT]`;
+  `--notebooks FOLDER` works on all of them, `--version` prints the version, and the exit status
+  is 0 on success, 1 on an error or a failed check (`apps/notecraft-cli/src/main.rs` `run`,
+  `HELP`).
 * **Loopback control channel** — `notecraft --control PORT` (`0` picks a free port;
   `NOTECRAFT_CONTROL_PORT` is the environment equivalent, `apps/notecraft/src/main.rs`). JSON lines
   over TCP on `127.0.0.1`; a 256-bit hex key is written to `control-key.local-PORT` beside the
-  settings file (mode 0600 on Unix) and must appear on the first request of a connection. **27
+  settings file (mode 0600 on Unix) and must appear on the first request of a connection. **30
   methods** (`crates/ui-egui/src/app.rs` dispatch, `crates/ui-egui/src/control.rs`;
-  `docs/control-protocol.md` documents 25 and omits the code-only `ui.block` and `ui.caret`):
-  `auth`, `engine.commands`, `engine.execute`, `app.quit`, and a `ui.*` set for inspect, open,
-  window reload/keep-copy, expand/collapse, back/forward, undo/redo, theme, pointer
-  click/move/press/release, key, text, paste, scroll, resize and screenshot.
+  `docs/control-protocol.md` documents 26 and omits the code-only `ui.block`, `ui.caret`,
+  `ui.copy` and `ui.cut`): `auth`, `engine.commands`, `engine.execute`, `app.quit`, and a `ui.*`
+  set for inspect, open, dialog close, window reload/keep-copy, expand/collapse, back/forward,
+  undo/redo, theme, pointer click/move/press/release, key, copy/cut, text, paste, scroll, resize
+  and screenshot.
 * **MCP server, stdio only** — `notecraft-cli mcp` (headless over the notebooks folder) or
-  `notecraft-cli mcp --connect PORT` (a running window). **12 tools defined**, of which **10 are
-  offered headless** and `inspect` + `screenshot` appear only with a window: `list_commands`,
-  `execute`, `tree`, `search`, `read_page`, `write_page`, `new_notebook`, `new_node`, `check`,
-  `open`, `inspect`, `screenshot` (`crates/mcp/src/tools.rs` `TOOLS`, `definitions`;
-  `docs/mcp.md`). Protocol `2025-06-18`, also answering `2025-03-26` and `2024-11-05`
-  (`crates/mcp/src/server.rs`). Resources: `notecraft://tree`, `notecraft://commands`, and the
-  template `notecraft://page/{path}`. No HTTP transport, OAuth, prompts or sampling.
+  `notecraft-cli mcp --connect PORT` (a running window). **13 tools defined**, of which **10 are
+  offered headless** and `inspect`, `close_dialog` and `screenshot` appear only with a window:
+  `list_commands`, `execute`, `tree`, `search`, `read_page`, `write_page`, `new_notebook`,
+  `new_node`, `check`, `open`, `inspect`, `close_dialog`, `screenshot` (`crates/mcp/src/tools.rs`
+  `TOOLS`, `definitions`; `docs/mcp.md`). Protocol `2025-06-18`, also answering `2025-03-26` and
+  `2024-11-05` (`crates/mcp/src/server.rs`). Resources: `notecraft://tree`,
+  `notecraft://commands`, and the template `notecraft://page/{path}`. No HTTP transport, OAuth,
+  prompts or sampling.
+* **Dialogs close over the channel** — `ui.dialog.close` (MCP `close_dialog` against a window)
+  closes the open dialog as its own button would and names it; `ui.inspect` reports it in
+  `dialog`. The **first-use wizard** covers the window and takes its clicks and keys until
+  closed, which skips setup and marks it seen (`docs/control-protocol.md`;
+  `crates/ui-egui/src/app.rs` `close_dialog`).
 * **Headless UI runner** — the `notecraft-ui-egui` example `ui_shot` drives the same control
   methods against a window drawn off screen, taking JSONL scripts with `shot`, `steps`, `wait`
   and `notebook` lines (`docs/control-protocol.md` "Headless use").
@@ -95,8 +103,14 @@ section is not implemented (see the next section).
   never converted (`docs/folder-format.md` §3, §6; `crates/formats/src/html.rs`,
   `markdown.rs`).
 * Page metadata lives in `<meta name="notecraft:...">` or YAML front matter: `id` (20 hex chars),
-  `title`, `order`, `created`, `updated`, `tags`, plus optional `anchors`, `sources`, `linked`;
-  unknown keys survive a save (`docs/folder-format.md` §3.3).
+  `title`, `order`, `created`, `updated`, `tags`, plus optional `anchors`, `sources`, `linked`
+  and `read-only`; unknown keys survive a save (`docs/folder-format.md` §3.3; `read-only` is in
+  `crates/store/src/page.rs`).
+* **A page locked read only** says so in its own head (`read-only: true`, or
+  `<meta name="notecraft:read-only">`), so every program that reads the file sees the lock. The
+  store then refuses its writes — body saves, title changes, version restores — until it is
+  unlocked with `page.read_only locked=false`; a page whose head cannot hold the line refuses to lock
+  (`page.read_only`; `crates/store/src/page.rs`).
 * Free-form layouts are **boxes** (`<div class="nc-box" data-x data-y data-width>`), stored in the
   page's own text so other programs can see the structure (`docs/folder-format.md` §3.4,
   `crates/formats/src/boxes.rs`).
@@ -119,15 +133,20 @@ section is not implemented (see the next section).
 * **12 built-in tags** (To Do, Important, Question, Remember, Definition, Highlight, Contact,
   Address, Phone, Website, Idea, Critical) stored as plain text plus custom tags
   (`crates/model/src/tag.rs` `Tag::ALL`).
+* **15 kinds of paper** behind a page: none; four ruled spacings (narrow, college, standard,
+  wide); four grid sizes; three dot sizes plus triangle dots; and NoteCraft's own ruled and
+  squares, each with a paper colour and a rule-line colour (`page.paper`;
+  `crates/ui-egui/src/ribbon.rs` `RuleLines`).
 * TeX equations rendered natively (a KaTeX-style subset through RaTeX), Mermaid diagrams rendered
   in the page, and a code/source view of every file the page owns (`crates/math/`,
   `crates/diagram/`; `docs/feature-parity.md`).
 * Ink with five nibs, pressure on Windows, shapes, lasso, replay, Ink to Text/Math on this
   computer; ink is stored as `ink.svg` with `nc:dabs` readings (`crates/ink/`,
   `crates/formats/src/ink.rs`; `docs/feature-parity.md`).
-* Right-to-left text with per-page, per-line and per-run direction; mixed-direction lines are
-  drawn in one order and the window is not mirrored (`docs/keyboard-shortcuts.md`,
-  `crates/formats/src/render.rs`; `docs/gaps.md`).
+* Right-to-left text with per-page, per-line and per-run direction; a line that mixes the two
+  directions is laid out by the Unicode algorithm, so a number inside Arabic keeps its digits in
+  order, while the window itself is not mirrored (`crates/formats/src/render.rs`; `docs/gaps.md`
+  "Right-to-left text works").
 * **12 themes** (light and dark × six accents: default, red, green, yellow, blue, gray), with
   contrast checked by a test (`crates/ui-egui/src/theme.rs` `Theme::all`, `Accent::ALL`). The
   purple accent is retired, so `ui.theme accent=purple` fails.
@@ -144,9 +163,10 @@ section is not implemented (see the next section).
 * OCR of printed text in pictures and ink with local `ocrs` models, used for search and copying;
   alt text can be written per picture (**partial**: needs model files, handwriting is read less
   reliably; `ocr.refresh`, `ocr.text`, `alt.set`; `crates/ocr/`).
-* Optional **voice** feature building local reviewed dictation (**partial**: off by default,
-  hardware unverified; `voice.*`, `Cargo.toml` feature `voice`, `crates/voice-core/`,
-  `crates/voice-runtime/`).
+* Optional **voice** feature for local reviewed dictation (**partial**: the desktop packages are
+  built with the microphone path in, a plain `cargo build` has none, and recognition plus device
+  behaviour are unverified; `voice.*`, `Cargo.toml` feature `voice`, `crates/voice-core/`,
+  `crates/voice-runtime/`; `docs/gaps.md`).
 
 ### Import, export, print
 
@@ -155,8 +175,9 @@ section is not implemented (see the next section).
   pictures, attachments, some tags and ink; from the window or `notecraft-cli import onenote`
   (`crates/onenote/`, `crates/import/`; `docs/gaps.md`).
 * **Imports Joplin** `.jex` archives: notebooks → notebooks, folders → sections, notes → pages,
-  resources → `assets/` (`crates/import/src/joplin.rs`;
-  `notecraft-cli import joplin --help`).
+  resources → `assets/`. Only regular tar entries are read, so a symlink or hardlink entry in an
+  archive from elsewhere is skipped, never followed, and the source is only read
+  (`crates/import/src/joplin.rs`; `notecraft-cli import joplin --help`).
 * **Imports images and files**: PNG, JPEG, GIF and WebP; JPEG XL is decoded, never written
   (`Cargo.toml` `image`, `jxl-oxide`; `docs/gaps.md`).
 * **Printouts**: PDF pages rasterised natively with `hayro`; Office documents go through
@@ -183,22 +204,22 @@ section is not implemented (see the next section).
 * Release assets for **Windows x64** (MSI/portable), **Linux x64 and aarch64**
   (deb/rpm/AppImage/tar.gz), **FreeBSD x86_64**, **macOS** (aarch64/x86_64 DMG and CLI zip) and
   **Android arm64** (APK); a browser WASM demo runs at notecraft.cloud/demo (`README.md`
-  "Downloads"; `.github/workflows/nightly-release.yml` names every required asset; `android/`).
+  "Downloads" lists the files; `.github/workflows/nightly-release.yml` names the URL and every
+  required asset; `android/`).
 * The browser build comes from a patch pipeline outside the workspace (`.github/web-build/`,
   `docs/gaps.md`), not an in-tree wasm target; the demo keeps files only in the tab.
-* **Interface languages**: 19 translated locales (ar, de, es, fa, fr, he, hi, hu, ja, ka, ko, nl,
-  pl, pt-BR, ru, sv, tr, ur, zh) plus English and two pseudo-locales (`en-XA`, `ar-XB`), so `i18n/`
-  holds 22 `.tsv` catalogs (`crates/ui-egui/src/i18n.rs` `EMBEDDED`, `OFFERED`). Georgian has its
-  own face, `NotoSansGeorgian.ttf` (`crates/text/src/lib.rs`).
+* **Interface languages**: 21 translated locales (ar, de, es, fa, fr, he, hi, hu, it, ja, ka, ko,
+  nl, pl, pt-BR, ru, sv, tr, uk, ur, zh) plus English and two pseudo-locales (`en-XA`, `ar-XB`),
+  so `i18n/` holds 24 `.tsv` catalogs (`crates/ui-egui/src/i18n.rs` `EMBEDDED`, `OFFERED`).
+  Georgian has its own face, `NotoSansGeorgian.ttf` (`crates/text/src/lib.rs`).
 
 ## Known limitations and not-implemented
 
 * **Alpha with an unstable folder format**: version 0 can still change, so keep a backup of any
   notebook you care about (`README.md` "Status"; `docs/folder-format.md` §1).
-* **Docs drift**: the README's status block still says 0.0.9, "292 tests" and Windows/Linux only,
-  and its download table leaves macOS out, while `.github/workflows/nightly-release.yml` requires
-  macOS DMG and CLI assets and `docs/feature-parity.md` says those builds are verified in CI.
-  Trust `Cargo.toml` and the packaging scripts, not those paragraphs.
+* **Prose lags code in places**: the README's Status block names a version older than
+  `Cargo.toml`, and its paragraphs can trail the code; trust `Cargo.toml`, `rust-toolchain.toml`,
+  the packaging scripts and the code paths named here.
 * **No full OneNote parity**: no `.one` writer, no OneNote export, no live Office objects
   ("Skip"), no add-ins/AI integrations, no live co-authoring (`docs/feature-parity.md`).
 * **Import gaps**: password-protected OneNote sections are not imported; page dates are not
@@ -216,20 +237,24 @@ section is not implemented (see the next section).
 * **Maths and diagrams are young**: TeX is a KaTeX-compatible subset (no packages, `\ce`, TikZ or
   visual formula editor); Mermaid is a pinned young renderer, refuses graphs over 150 lines, and
   offers no zoom, pan or "save diagram as picture" (`docs/gaps.md`).
-* **RTL is partial**: Arabic/Hebrew/Persian/Urdu render, but the window is not mirrored and
-  Arabic collation is not built; mixed lines are not reordered (`docs/gaps.md`,
-  `docs/feature-parity.md`).
+* **RTL is partial**: Arabic/Hebrew/Persian/Urdu render and a mixed line follows the Unicode
+  algorithm, but the window is not mirrored, the direction isolates the Run buttons write are
+  kept in the page and not yet honoured when it is drawn, a right-to-left title shows its words
+  backwards while it is being typed in, and sorting by Arabic collation is not built
+  (`docs/gaps.md` "Right-to-left text works").
 * **Spelling/thesaurus**: the Windows checker on Windows, Hunspell dictionaries elsewhere (the
   system's folders, LibreOffice's on Windows, and the person's own `dictionaries` folder), plus
   one dictionary built in — Brazilian Portuguese, used when no other pt-BR checker is found. No
   grammar, no macOS/Android system checker, no thesaurus from the operating system
   (`docs/gaps.md`; `crates/proofing/src/lib.rs`, `assets/dictionaries/pt_BR.aff`).
-* **Voice/captions are unproven on hardware**: dictation needs an optional build plus a local
-  whisper model; live captions are microphone-only (no system audio); device acceptance is
-  unverified (`docs/gaps.md`, `docs/how-to/dictate.md`).
+* **Voice/captions are unproven on hardware**: dictation needs the voice feature — the desktop
+  packages carry it, a plain `cargo build` does not — plus a local whisper model; live captions
+  are microphone-only (no system audio); device acceptance is unverified (`docs/gaps.md`,
+  `docs/how-to/dictate.md`).
 * **Android is emulator-tested only**: no physical phone/pen signoff; its own folder browser
-  replaces Android pickers; save dialogs are missing; the APK is signed per-nightly until a
-  release key exists (`docs/gaps.md` "Android").
+  replaces Android pickers; save dialogs are missing; the APK is signed with the release key when
+  the build has the keystore secrets, otherwise with a per-build key that cannot update another
+  nightly in place (`docs/gaps.md` "Android"; `.github/workflows/packaging.yml`).
 * **Browser demo storage is session-only**; reloading or closing the tab discards files
   (`docs/gaps.md` "Browser demo storage").
 * **No online accounts**: File > Account keeps only a local author name for change attribution;
@@ -246,19 +271,21 @@ section is not implemented (see the next section).
 **Install.** The launcher catalog lists NoteCraft (community) with **no stable release block**, so
 install from the GitHub release instead:
 `NoteCraft-<version>-macos-aarch64.dmg` (unsigned; right-click > Open) or build from source with
-Rust 1.95 or newer (the checkout pins 1.100.1) and edition 2024: `cargo build --release -p
-notecraft` (`README.md` "Quick start"; `rust-toolchain.toml`, `Cargo.toml`). Once installed,
-launch with `open -a "NoteCraft"`; the GUI binary is
+Rust 1.95 or newer (the checkout pins 1.100.1) and edition 2024:
+`cargo build --release -p notecraft` (`README.md` "Quick start"; `rust-toolchain.toml`,
+`Cargo.toml`). Once installed, launch with `open -a "NoteCraft"`; the GUI binary is
 `/Applications/NoteCraft.app/Contents/MacOS/notecraft`. Do not launch the GUI just to read data —
-the CLI and MCP do that without a window. A first run may offer to add the `welcome-to-notecraft`
-notebook, which an update replaces only while its tree is untouched
-(`apps/notecraft-setup/src/lib.rs`).
+the CLI and MCP do that without a window. A first start opens a **first-use wizard** (logging
+level, default page format, and whether to add the `welcome-to-notecraft` notebook); it is marked
+seen only once every answer is saved, and a later update replaces the Welcome notebook only while
+its tree still matches the manifest recorded when it was installed
+(`crates/ui-egui/src/app.rs` `finish_first_use_wizard`; `apps/notecraft-setup/src/lib.rs`).
 
 **Get the CLI.** The macOS app carries it at
 `/Applications/NoteCraft.app/Contents/MacOS/notecraft-cli`; the Linux deb/rpm put it at
 `/usr/bin/notecraft-cli` (`packaging/linux/nfpm.yaml`); other setups take the release asset
 `NoteCraft-cli-<version>-macos-<arch>.zip` (check `SHA256SUMS.txt`, then onto `PATH`).
-`notecraft-cli --version` prints `notecraft-cli 0.0.33`.
+`notecraft-cli --version` prints `notecraft-cli 0.0.34`.
 
 **Command line — the main agent interface.**
 
@@ -298,8 +325,8 @@ when the window closes; `NOTECRAFT_CONTROL_KEY` supplies it instead. Requests mu
 {"mcpServers":{"notecraft":{"command":"notecraft-cli","args":["mcp"]}}}
 ```
 
-`mcp --connect PORT` attaches to a window and adds `inspect` and `screenshot`
-(`docs/mcp.md`). The environment variable `NOTECRAFT_NOTEBOOKS` chooses the folder.
+`mcp --connect PORT` attaches to a window and adds `inspect`, `close_dialog` and
+`screenshot` (`docs/mcp.md`). The environment variable `NOTECRAFT_NOTEBOOKS` chooses the folder.
 
 **Document model and core flows.** A new notebook is not empty: it gets section "New Section 1"
 with page "Untitled page" (`empty=true` skips both). A page path is its folder path relative to
@@ -334,8 +361,14 @@ metadata and box markup, before editing page files by hand.
   `notebook.create folder=…`, `backup.now folder=…`) run through `execute` (`docs/mcp.md`).
 * **Deleting is deliberate.** There is no delete tool; use `execute` with `node.delete` (recycle
   bin) or `recycle.purge` (permanent), and only with explicit user intent.
+* **Close what covers the window.** A first-use wizard or other modal takes its clicks and keys:
+  read it from `ui.inspect` `dialog`, then close it with `ui.dialog.close` / `close_dialog`
+  instead of clicking coordinates (`docs/control-protocol.md`).
 * **Never edit `.notecraft/`** (versions, recycle bin, templates) or `_protected.ncsafe` by hand.
   They are app-managed; a hand edit can lose versions or corrupt a protected section.
+* **A locked page is read only**: `page.read_only` reports it, and a save, title change or version
+  restore is refused until `locked=false`, which is the user's decision, not a script's
+  (`crates/store/src/page.rs`).
 * **Repair by validation, not guesswork.** Run `notecraft-cli check NOTEBOOK` after any direct
   file edit; it reports missing/duplicate ids, broken names, conflict copies and paths that are
   too long (`docs/folder-format.md` §11).
@@ -349,12 +382,12 @@ metadata and box markup, before editing page files by hand.
 
 ## Verification protocol
 
-1. **Version first.** `notecraft --version` prints `notecraft 0.0.33` and `notecraft-cli --version`
-   prints `notecraft-cli 0.0.33`; `--version` prints and exits, no window. If either differs from
+1. **Version first.** `notecraft --version` prints `notecraft 0.0.34` and `notecraft-cli --version`
+   prints `notecraft-cli 0.0.34`; `--version` prints and exits, no window. If either differs from
    the pin, the installed build wins: re-read `notecraft-cli commands` and the MCP `tools/list`,
    then correct the counts here.
 2. **Inventory the surface.** `notecraft-cli commands` lists 73 ids in 22 namespaces; MCP
-   `initialize` → `tools/list` shows 10 tools headless, 12 with a window. Fewer means an older or
+   `initialize` → `tools/list` shows 10 tools headless, 13 with a window. Fewer means an older or
    half-installed build.
 3. **Throwaway round trip.** In a fresh folder:
 
@@ -367,7 +400,9 @@ metadata and box markup, before editing page files by hand.
    $NC tree && $NC search ship && $NC check probe   # check exits 1 on a folder-rule problem
    ```
 
-   `page.save` prints the new `updated` timestamp.
+   `page.save` prints the new `updated` timestamp. Then lock the page
+   (`$NC run page.read_only path=probe/work/plan locked=true`) and confirm the next `page.save`
+   fails with "this page is locked read only"; unlock it with `locked=false`.
 4. **Reopen outside the app.** The page file must carry the YAML front matter (`index.md`) or the
    `<meta name="notecraft:…">` keys and body (`index.html`), with `assets/` beside it; copy the
    folder, `check` the copy and compare the tree.
