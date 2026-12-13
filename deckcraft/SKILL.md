@@ -4,7 +4,7 @@ description: >-
   DeckCraft is the ArtCraft open-source PowerPoint-compatible presentation app for macOS (also
   Windows, Linux, FreeBSD and the web): slides, masters and layouts, shapes, 3-D, text, tables, charts,
   SmartArt, media, transitions and animations; `.pptx`/`.potx`/`.ppsx` and `.deckcraft` read/write,
-  `.ppt`/`.pot`/`.pps` import, PDF/PNG/JPEG/GIF export. Driven by 329 scriptable commands, a 12-subcommand
+  `.ppt`/`.pot`/`.pps` import, PDF/PNG/JPEG/GIF export. Driven by 331 scriptable commands, a 12-subcommand
   `deckcraft-cli`, a JSON control channel, a 25-tool MCP server and the web build's `window.deckcraft` page
   API. Use whenever the user mentions DeckCraft, `.deckcraft` or `deckcraft-cli`, asks what it can do, wants to
   build, edit, render, present, export, verify, repair, troubleshoot or script a deck — even if the app is
@@ -20,7 +20,7 @@ Matches DeckCraft 0.20.0.
 **Start here.** DeckCraft makes and exports PowerPoint-compatible decks: slides, masters, layouts, shapes, text, tables, charts, SmartArt, media, transitions and animations; it reads/writes `.pptx`/`.potx`/`.ppsx` and `.deckcraft`, imports `.ppt`, and exports PDF/PNG/JPEG/GIF.
 
 - **Route:** headless `deckcraft-cli` (`run`, `render`, `convert`, `info`, `mcp`) → stdio MCP (`deckcraft-cli mcp`) → loopback control channel (`deckcraft --control PORT`, no authentication) → GUI; a web build installs `window.deckcraft`.
-- **Installed-version check:** `/Applications/DeckCraft.app/Contents/MacOS/DeckCraft --version` must print `deckcraft 0.20.0`; `command -v deckcraft-cli && deckcraft-cli --version` must also print `deckcraft-cli 0.20.0`. A launcher-only install ships no CLI, and a `deckcraft-cli` already on `PATH` can be an old build: 0.18.1 lists **331** commands where the pinned 0.20.0 app has **329**.
+- **Installed-version check:** `/Applications/DeckCraft.app/Contents/MacOS/DeckCraft --version` must print `deckcraft 0.20.0`; `command -v deckcraft-cli && deckcraft-cli --version` must also print `deckcraft-cli 0.20.0`. A launcher-only install ships no CLI, and a `deckcraft-cli` already on `PATH` can be an old build even when its command count matches.
 - **A stale CLI is drift, not a correction:** the app bundle decides; install the matching 0.20.0 CLI before using `commands`/`describe`, and never rewrite the counts below from an older CLI. If the app bundle itself is not 0.20.0, the installed app wins — re-derive ids and counts from a CLI that matches it.
 - **Fast loop:** `deckcraft-cli run --cmd 'file.new={}' --cmd 'slide.new={"title":"Probe"}' --save probe.deckcraft`, then `deckcraft-cli info probe.deckcraft` and `deckcraft-cli render probe.deckcraft --all out/`.
 - **Biggest limit:** no MP4/MOV export, no `.ppt` writer, no `.odp`/macros/password protection; PDF artwork is raster, a PPTX round-trip is lossy, and real-world deck fidelity is unmeasured.
@@ -37,7 +37,7 @@ Everything user-visible is a **command with an id**, and `Session::execute` is t
 
 | Surface | At the pinned DeckCraft 0.20.0 |
 |---|---|
-| Engine commands (`CommandSpec`) | **329**, ids unique (234 ordinary / 57 `noundo` / 38 `query`) |
+| Engine commands (`CommandSpec`) | **331** unique ids (234 ordinary / 57 `noundo` / 38 `query` macros plus two direct specs) |
 | Engine shortcuts | **57** commands (56 distinct strings; one real collision, `Cmd+Shift+V`) |
 | UI-only commands (`UI_COMMANDS`) | **52**, 15 with shortcuts |
 | CLI subcommands | **12** (`info render render-transition convert run commands describe app mcp bench links version`) |
@@ -52,7 +52,7 @@ Everything user-visible is a **command with an id**, and `Session::execute` is t
 | 3-D presets | **28** cameras offered (62 known), 12 bevels, 12 materials, 15 light rigs |
 | UI languages | **1** — English only, no string catalogue |
 
-Counts are the 0.20.0 app's registry. `deckcraft-cli` 0.18.1 prints **331** commands; that is a different build — install the matching CLI (see *Getting the CLI*) instead of changing these numbers.
+Check `deckcraft-cli commands | wc -l` only after matching versions. Counting `cmd!` alone misses `text.compose` and `text.deleteSurrounding`, declared directly in `crates/engine/src/cmd/text.rs`.
 
 The MCP surface is 25 tools: `list_commands`, `run_command`, `batch`, `new_presentation`, `open_presentation`, `save_presentation`, `export`, `inspect_document`, `inspect_slide`, `render_slide`, `add_slide`, `go_to_slide`, `add_shape`, `add_text_box`, `set_text`, `insert_picture`, `insert_table`, `insert_chart`, `select`, `pointer`, `select_tool`, `key`, `type_text`, `screenshot` and `call_app` (the last two connected-mode only; full table in `references/commands-and-formats.md`). `batch` refuses more than **1 000 commands** and stops once its gathered results pass **64 MiB** (`crates/mcp/src/tools.rs`); the JSON-RPC batch handler has the same caps and speaks MCP **2025-06-18** (also 2025-03-26 and 2024-11-05, from craft-libs `craft-mcp-server`) (`crates/mcp/src/server.rs`).
 
@@ -102,7 +102,7 @@ The MCP surface is 25 tools: `list_commands`, `run_command`, `batch`, `new_prese
 - **Unsupported input:** OpenDocument `.odp` is not read, and there is no `.ppt` **writer** (97–2003 decks import, then must be saved as `.pptx`/`.deckcraft`). Macros are never run: a macro-enabled package (`.pptm`/`.potm`/`.ppsm`) is not a declared format — the OOXML reader sniffs any package with `[Content_Types].xml`, so it may import as a plain presentation, but the saved package is written as a plain `.pptx` and is not macro-enabled.
 - **Password-protected decks fail with a clear error** (OOXML and `.ppt`), and there is no password protection on save.
 - **A Finder-open `.ppsx` still does not start its show.** Only `open_from_system` (the command-line path) checks for `.ppsx`; the Apple-event path calls `open_path` without it (`crates/ui-egui/src/app/files.rs`, `apps/deckcraft/src/apple_events.rs`).
-- **Internal docs still lag the code.** `docs/control-protocol.md` says a 16 MiB request line (code: 256 MiB); `docs/animation-parity.md` says 14 exit effects (code: 23); `docs/architecture.md` says 320 commands and 24 crates (code: 329 and 15); `docs/target-app-parity.md` says 328; `ROADMAP.md` says "226 commands"; `docs/mcp.md` omits the batch caps; and `format.align`'s parameter doc omits `thaiDist`. Trust the code and `deckcraft-cli commands`/`describe`.
+- **Internal docs still lag the code.** `docs/control-protocol.md` says a 16 MiB request line (code: 256 MiB); `docs/animation-parity.md` says 14 exit effects (code: 23); `docs/architecture.md` says 320 commands and 24 crates (code: 331 and 15); `docs/target-app-parity.md` says 328; `ROADMAP.md` says "226 commands"; `docs/mcp.md` omits the batch caps; and `format.align`'s parameter doc omits `thaiDist`. Trust the code and `deckcraft-cli commands`/`describe`.
 
 ### Pictures and media
 - **SVG is not rendered.** `insert.picture` accepts `image/svg+xml`, but no decoder draws it, so an inserted SVG shows nothing and a PPTX that stores a PNG fallback beside its SVG shows that fallback.
@@ -308,7 +308,7 @@ A call rejects if the app does not answer within 30 s (`packaging/web/README.md`
 
 Alpha software with active auto-updates: the installed build is the truth, and a zero exit code is not proof of a good export.
 
-1. **Print the versions and compare with the pin (0.20.0).** `/Applications/DeckCraft.app/Contents/MacOS/DeckCraft --version` must print `deckcraft 0.20.0`; `command -v deckcraft-cli && deckcraft-cli --version` must print `deckcraft-cli 0.20.0`. If the app bundle differs, it wins: re-read ids and counts with a CLI that matches that app. If only the CLI differs (0.18.1 prints 331 commands where this build has 329), it is CLI drift — install the 0.20.0 CLI before using `deckcraft-cli commands`/`describe` — and say which version you actually drove.
+1. **Print the versions and compare with the pin (0.20.0).** `/Applications/DeckCraft.app/Contents/MacOS/DeckCraft --version` must print `deckcraft 0.20.0`; `command -v deckcraft-cli && deckcraft-cli --version` must print `deckcraft-cli 0.20.0`. If the app bundle differs, it wins: re-read ids and counts with a CLI that matches that app. If only the CLI differs, it is CLI drift — install the 0.20.0 CLI before using `deckcraft-cli commands`/`describe` — and say which version you actually drove.
 2. **Round-trip a throwaway deck.** In a temp dir: `deckcraft-cli run --cmd 'file.new={}' --cmd 'slide.new={"title":"Probe"}' --save probe.deckcraft`; `deckcraft-cli info probe.deckcraft`; `deckcraft-cli convert probe.deckcraft probe.pptx`; `deckcraft-cli info probe.pptx` and compare slide count, titles and layouts. Never run destructive tests on the only copy of a deck.
 3. **Spot-check the surface you will drive.** `deckcraft-cli commands FILTER` and `deckcraft-cli describe ID` show the ids and parameter names the installed CLI really accepts; compare them with the tables here before scripting. UI-only commands and pointer/window control need the running desktop app — begin with `ui.inspect` and never click blind; headless MCP accepts only its documented method subset (`references/commands-and-formats.md`).
 4. **Save before every export, then check the artefact.** `file.save` is atomic via a hidden `.saving` sibling; exports are ordinary writes. Check existence and non-zero size, PNG dimensions (and alpha when `transparentBackground` was used), PDF page count and selectable text, `.pptx` reopen plus render, GIF `GIF89a` header/dimensions/frame count, RTF re-open as an outline. Record the command lines and options so a failure is reproducible.

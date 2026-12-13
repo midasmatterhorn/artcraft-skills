@@ -2,7 +2,7 @@
 name: wordcraft
 description: >-
   WordCraft is a Rust reimplementation of Word (alpha): a ribbon word processor that reads and writes
-  .docx (password-protected, AES-encrypted), opens legacy .doc (including Word 6.0/95),
+  .docx (password-protected, AES-encrypted), opens legacy .doc,
   reads/writes .odt/.ott/.fodt/.rtf/.html/.md/.tex, exports PDF/PNG with a strict silent-loss check,
   and ships wordcraft-cli (11 subcommands, incl. a structural .docx validator), a 19-tool MCP server
   driving the open window or a headless session, and a 29-method localhost control channel/agent
@@ -19,7 +19,7 @@ Matches WordCraft 0.21.0.
 
 **Start here.**
 - WordCraft is the WordCraft app — a Word-shaped word processor for `.docx` and other document formats, driven by a command engine, not a `.docx` library.
-- Route ladder: `wordcraft-cli` headless → `wordcraft-cli mcp` (stdio; drives the open window when the launcher's AI-agents switch is on, otherwise `--headless` with both automation roots) → the authenticated `--control <port>` channel → the GUI.
+- Route ladder: `wordcraft-cli` headless → `wordcraft-cli mcp` (stdio; drives the open window when the launcher's AI-agents switch is on, for a windowless session pass `--headless --automation-read-root DIR --automation-write-root DIR`) → the authenticated `--control <port>` channel → the GUI.
 - Installed-version check: `/Applications/WordCraft.app/Contents/MacOS/wordcraft-cli --version` must print `wordcraft-cli 0.21.0`; if it differs, the installed build wins — re-run `commands --json` and re-check every count and id here before acting.
 - Biggest limit: real-world `.docx` fidelity is unverified (no Word-made corpus, no comparison), so round-trip the user's own file; `--strict` proves only that every character and picture would be drawn, not layout.
 - Prefer headless for scripted work; agent requests through the live window are confined to its agent folders, and the `--control` channel is not.

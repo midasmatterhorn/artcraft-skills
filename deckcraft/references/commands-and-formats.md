@@ -4,7 +4,7 @@
 
 | Surface | Count | Extracted from |
 |---|---:|---|
-| Engine commands | **329** (234 ordinary + 57 `noundo` + 38 `query`) | `cmd!` literals in `crates/engine/src/cmd/*.rs`; all ids unique |
+| Engine commands | **331** (234 ordinary + 57 `noundo` + 38 `query` + 2 direct specs) | `cmd!` and `CommandSpec` literals in `crates/engine/src/cmd/*.rs`; all ids unique |
 | Engine shortcuts | **57** commands, 56 distinct strings | the shortcut argument of each `cmd!`; `Cmd+Shift+V` appears twice |
 | UI-only commands | **52** (15 with shortcuts) | `UI_COMMANDS` in `crates/ui-egui/src/lib.rs` |
 | CLI subcommands | **12** | `SUBCOMMANDS` in `apps/deckcraft-cli/src/help.rs` |
@@ -46,7 +46,7 @@ artistic, zoom, compress. That order breaks shortcut ties. `Session::execute` is
 path for the UI, keyboard, CLI, control channel and MCP (`crates/engine/src/lib.rs`),
 panic-guarded by `crates/engine/src/guard.rs`.
 
-**Total: 329 commands** (234 ordinary + 57 `noundo` + 38 `query`); all ids unique. These are the DeckCraft 0.20.0 counts: a `deckcraft-cli` older than 0.20.0 — 0.18.1, for example — lists 331, which is a different build, so install the CLI that matches the app instead of changing this table.
+**Total: 331 unique commands.** The 329 macro registrations exclude two direct `CommandSpec` entries in `crates/engine/src/cmd/text.rs`, `text.compose` and `text.deleteSurrounding`. Match CLI and app versions before counting. Different releases can return the same total.
 
 | Family module (under `crates/engine/src/cmd/`) | Commands | Covers |
 |---|---:|---|
@@ -64,7 +64,7 @@ panic-guarded by `crates/engine/src/guard.rs`.
 | selection | 3 | Selection pane: select, Show All, Hide All |
 | merge | 1 | Merge Shapes (`union` / `combine` / `fragment` / `intersect` / `subtract`); merged shapes' animations are dropped and their triggers cleared |
 | points | 11 | Edit Points: enter/exit, add/delete point, move point/handle, point type, segment type, delete segment, open/close path, points query |
-| text | 15 | text edit/insert/delete/move caret/select, AutoCorrect (+AutoFormat lists/ordinals), compose (IME), commit, set/get, fonts used, replace font |
+| text | 17 | text edit/insert/delete/move caret/select, AutoCorrect (+AutoFormat lists/ordinals), compose and delete surrounding text (IME), commit, set/get, fonts used, replace font |
 | format | 49 | character, paragraph (strict align, incl. `thaiDist`), bullets/numbering, tabs, columns (1–16), direction, autofit, wrap, margins, painter, font add/rescan, WordArt transform |
 | design | 24 | themes/variants/colours/fonts/effects, Browse for Themes (master + layouts), background (+Apply to All), slide size, header/footer (+date format), masters/layouts/placeholders |
 | ideas | 2 | Design Ideas gallery + apply |
@@ -186,7 +186,7 @@ run late.
 | Method (aliases) | Params | What it does |
 |---|---|---|
 | `engine.execute` (`ui.menu.invoke`, `command`) | `{command, params}` | Run any engine or UI command |
-| `engine.commands` | — | 329 engine commands + the 52 UI commands in the app (engine only, headless) |
+| `engine.commands` | — | 331 engine commands + the 52 UI commands in the app (engine only, headless) |
 | `document.inspect` | — | Slides, sections, layouts, theme, media, selection |
 | `ui.inspect` | — | UI state, tool, window/canvas/slide rects, dialog, Backstage page, show state, documents, perf |
 | `ui.pointer` | `{events:[{kind: down\|drag\|up\|move\|doubleclick\|tripleclick\|contextclick, x, y, mods?, pressure?}]}` | Pointer input in **slide points** through the active tool; one gesture keeps at most 100 000 samples (`crates/engine/src/tools/drag.rs::MAX_GESTURE_POINTS`) |

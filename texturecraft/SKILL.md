@@ -18,7 +18,8 @@ Matches TextureCraft 0.7.3.
 # TextureCraft
 
 **Start here.** TextureCraft paints PBR channels onto a 3D mesh — layer stacks with masks and generators, smart materials, mesh-map baking, engine-ready texture-set export.
-- Route: headless `texturecraft-cli` (`new` → `run`/`bake`/`export`/`render`) → MCP (`texturecraft-cli mcp`; plain `mcp` drives the open window, `--headless` needs both roots) → control channel (`TextureCraft --control <port>`, token-authenticated, app must be running) → GUI.
+- Route: headless `texturecraft-cli` (`new` → `run`/`bake`/`export`/`render`) → MCP (`texturecraft-cli mcp`; uses the open window when permitted) → control channel (`TextureCraft --control <port>`, token-authenticated, app must be running) → GUI.
+- For a windowless session run `texturecraft-cli mcp --headless --read-root DIR --write-root DIR` with the intended input and output folders.
 - Version check: `"/Applications/TextureCraft.app/Contents/MacOS/texturecraft-cli" --version` must print `texturecraft-cli 0.7.3 (...)`; if it differs, the installed build wins — re-read `commands`, MCP `tools/list` and serve `methods` before trusting any count here.
 - Biggest limit: no `.spp` reader — `.tcraft` is the only project format, so never promise Substance-project import. The live bake preview and auto-rebake are app/control-channel only, never headless.
 

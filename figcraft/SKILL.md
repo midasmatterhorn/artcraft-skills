@@ -283,7 +283,7 @@ only**. Treat these as hard constraints.
   tree (`docs/gaps.md` 22, 8).
 - **Localization status is unmeasured:** **27 catalogs** in
   `crates/ui-egui/locales/`; quality is not measured (`docs/localization-parity.md`).
-- **Menu-breadth numbers drift:** `docs/parity-checklist.md` (generated 2026-12-04) says **217 /
+- **Menu-breadth numbers drift:** `docs/parity-checklist.md` says **217 /
   217** and **715 commands**; the build registers **716** and `docs/target-app-parity.md` › Headline
   still says 212 / 212. Re-run `cargo xtask parity` for a live total.
 - **Hand-editing `.figcraft` is a last resort:** reading is lenient, a newer format

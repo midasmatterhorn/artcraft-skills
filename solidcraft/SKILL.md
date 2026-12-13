@@ -20,7 +20,7 @@ Matches SolidCraft 0.63.0.
 
 Start here: SolidCraft builds parametric 3D parts and assemblies on a feature timeline; it is not a 2D drafting app.
 Route: `solidcraft-cli` (bundle: `/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli`) → MCP (`solidcraft-cli mcp --headless`, 9 core tools, 35 with `--all-tools`) → loopback control channel (106 documented method/command ids, off on a new install) → GUI.
-Version: `solidcraft-cli --version` must print `0.63.0`; if it differs, the installed build wins — re-run `solidcraft-cli commands` and re-check ids and counts before acting.
+Version: `solidcraft-cli --version` must print `solidcraft-cli 0.63.0`; if it differs, the installed build wins — re-run `solidcraft-cli commands` and re-check ids and counts before acting.
 Before a non-trivial model, read `solidcraft-cli skill` (or MCP `skill_reference`); commands are ids, never dialogs.
 Biggest limit: 44 `drawing.*` ids are planned, 30 with no implementation — a parts list goes through `drawing.table.add {kind: "parts_list"}`, not `drawing.parts_list`.
 Also: the kernel is solidcore only (no CAM, no SolidWorks/CATIA/Creo/NX/Inventor/SAT files), and the control channel is off until the user enables it.
@@ -111,7 +111,7 @@ SolidCraft is an open-source parametric 3D CAD application in pure Rust by Tange
 
 ## How to operate
 
-- GUI: `open -a SolidCraft`; `solidcraft --sample` opens a sample part. App flags (`solidcraft --help`): `--control PORT`, `--theme-file FILE`, `--max-file-size SIZE`, `--safe-mode`, `--read-only`, `--new-instance`, `--view model|sketch|sheet|render|animation`, `--crash-log`, `--open-url`, `--version`, `--help`, plus a positional `design.sc`/`part.step` (`apps/solidcraft/src/main.rs`).
+- GUI: `open -a SolidCraft`; `solidcraft --sample` opens a sample part. App flags (`solidcraft --help`): `--control PORT`, `--theme-file FILE`, `--max-file-size SIZE`, `--safe-mode`, `--read-only`, `--new-instance`, `--view model|sketch|sheet|render|animation`, `--crash-log`, `--open-url`, `--version`, `--help`, plus a positional `design.sc`/`part.step` (`apps/solidcraft/src/lib.rs`).
 - First run of the control channel: Preferences ▸ Assistant ▸ Agents through MCP ▸ **Let AI agents connect** (default off). It takes effect immediately, closes/opens the port and rewrites the token file (`crates/ui-egui/src/control_switch.rs`). `--control PORT` and `SOLIDCRAFT_CONTROL_PORT` work regardless of the setting.
 - Headless loop:
   ```sh

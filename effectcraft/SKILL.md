@@ -28,7 +28,7 @@ and reports the rest — never promise an After Effects-identical render.
 
 ## Overview
 
-EffectCraft is a free, open-source reimplementation of Adobe After Effects 2026 for motion graphics and visual effects: compositions, layers, keyframes, 308 effects, layer styles, expressions, Classic and Advanced 3D, tracking, roto/paint, a render queue, Lottie and timeline interchange, and After Effects project import/export (a documented subset). It is pure Rust with no FFmpeg: media codecs come from the sibling FilmCraft project through shared craft-libs crates, pinned by revision in `Cargo.toml`. It is **alpha**: `docs/gaps.md` self-rates ≈91% feature breadth but ≈45% "ready for real work", and `README.md` says it is not yet recommended for production client work. FilmCraft is the editing/NLE sibling; EffectCraft is the compositor. Source: GitHub `storytold/effectcraft`, MIT OR Apache-2.0. Everything a user can do is an engine command (706 registered ids), so the CLI, MCP, the control channel and scripts are peer entry points rather than a separate API. Deep AEP detail is in `references/after-effects-projects.md`; plug-ins, helpers, the Library and scripts in `references/extensions.md`.
+EffectCraft is a free, open-source reimplementation of Adobe After Effects 2026 for motion graphics and visual effects: compositions, layers, keyframes, 308 effects, layer styles, expressions, Classic and Advanced 3D, tracking, roto/paint, a render queue, Lottie and timeline interchange, and After Effects project import/export (a documented subset). It is pure Rust with no FFmpeg: media codecs come from the sibling FilmCraft project through shared craft-libs crates, pinned by revision in `Cargo.toml`. It is **alpha**: `docs/gaps.md` self-rates ≈91% feature breadth but ≈45% "ready for real work", and `README.md` says it is not yet recommended for production client work. FilmCraft is the editing/NLE sibling; EffectCraft is the compositor. Source: GitHub `storytold/effectcraft`, MIT OR Apache-2.0. Everything a user can do is an engine command (766 registered ids), so the CLI, MCP, the control channel and scripts are peer entry points rather than a separate API. Deep AEP detail is in `references/after-effects-projects.md`; plug-ins, helpers, the Library and scripts in `references/extensions.md`.
 
 ## Capabilities
 
@@ -115,7 +115,7 @@ Render Settings/Output Modules cover quality, resolution, time span (**Work Area
 
 | Surface | Count | Note | Source |
 |---|---|---:|---|
-| Registry command ids | **706** | one id per engine command | `crates/engine/src/cmd.rs` `command_specs()` (83 `specs()` modules) plus 5 ids built outside the macros |
+| Registry command ids | **766** | unique engine ids | `effectcraft-cli commands --json` and `effectcraft-cli info` · `crates/engine/src/cmd.rs` `command_specs()` |
 | UI-only command ids | 111 | dispatch only in the live app | `crates/ui-egui/src/menus/commands.rs` |
 | MCP tools | 36 (27 headless + 9 bridge-only) | stdio JSON-RPC 2.0 | `crates/automation/src/tools.rs` |
 | Control-channel methods | 24 (21 dispatch arms) | no auth; a request not begun by 60 s is dropped | `crates/ui-egui/src/control.rs` |
@@ -348,7 +348,7 @@ Each headless CLI invocation is a new session: edits survive only if saved; grou
 
 Alpha software: verify artifacts, not claims. Run this for every delegated task.
 
-1. **Installed version first.** `effectcraft-cli --version` must print `0.26.0` — the pin — and `info`
+1. **Installed version first.** `effectcraft-cli --version` must print `effectcraft-cli 0.26.0`. `effectcraft-cli info`
    repeats it beside the mode and counts. No `effectcraft-cli` means it is not installed (the `.app`
    ships none): install the matching release zip, never substitute another build. If the CLI prints a
    different version, the installed app wins: run `effectcraft-cli commands --json` and re-check

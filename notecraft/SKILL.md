@@ -10,11 +10,10 @@ description: >-
   Mermaid diagrams, ink, RTL text and attachments; imports .one/.onetoc2/.onepkg and Joplin .jex;
   exports original-format folders and prints raster PDFs. Also trigger for unnamed jobs: "take
   notes", "open or convert a OneNote notebook", "write a notebook page". Not for .docx or
-  Word-style documents — that is wordcraft. Alpha, folder format v0: never assume full OneNote
-  parity.
+  Word-style documents — that is wordcraft. Alpha, unstable format. Do not assume OneNote parity.
 ---
 
-Matches NoteCraft 0.0.34 (skill authored from its public source).
+Matches NoteCraft 0.0.34.
 
 # NoteCraft
 

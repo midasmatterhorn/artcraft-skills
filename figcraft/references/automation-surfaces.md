@@ -9,8 +9,7 @@ an id, label, parameter docs and an undo flag (`spec!` macro in `crates/engine/s
 menus, shortcuts, Actions palette, CLI, control channel, agents channel, MCP server, in-app agent
 and WASM plugins all dispatch the same ids (`docs/architecture.md` › Commands). The build registers
 **716 specs** (717 textual `spec!(` sites; one is the macro's doc comment) across 61 files, **529**
-of them under `crates/engine/src/cmd/`. The generated checklist (`docs/parity-checklist.md`,
-2026-12-04) reports **715 commands** and **217 / 217 menu items**; `docs/target-app-parity.md` ›
+of them under `crates/engine/src/cmd/`. The generated checklist (`docs/parity-checklist.md`) reports **715 commands** and **217 / 217 menu items**; `docs/target-app-parity.md` ›
 Headline carries the stale 212/212.
 
 Feature-id index (all present; none of the older ids was removed): `motion.*` (10), `icons.*` (4), `image.data`,

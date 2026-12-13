@@ -13,7 +13,7 @@ description: >-
   work ("organise this mailbox", "send this from a script"). Not for Microsoft Outlook itself.
 ---
 
-Matches MailCraft 0.17.1 (skill authored from its public source).
+Matches MailCraft 0.17.1.
 
 # MailCraft
 
@@ -35,7 +35,7 @@ client in pure Rust — mail, calendar, people, to-dos, notes and a journal (`RE
 against a live account and ~55% as a local viewer of exported mail (`ROADMAP.md` headline table —
 the authors' estimates, not measurements; the repository's weakest area is live interoperability,
 `docs/gaps.md` gap 1). Source: GitHub **UCSLabs/mailcraft**, a community project by UCS Care Group
-(now UCS Labs), MIT OR Apache-2.0, website https://mailcraft.work. One codebase serves macOS 11.0+
+(UCS Labs), MIT OR Apache-2.0, website https://mailcraft.work. One codebase serves macOS 11.0+
 (universal), Windows (x64, x86, ARM64), Linux (x86_64, aarch64), FreeBSD, the browser through
 WebAssembly and an Android app (`README.md`;
 `apps/mailcraft-android/app/build.gradle.kts`). Architecturally it is WordCraft's shape applied to
@@ -202,7 +202,7 @@ Other gaps:
 
 ## How to operate
 
-**Run on macOS.** MailCraft is not installed here; use a release artifact or build from source (a
+**Run on macOS.** If MailCraft is missing, use a release artifact or build from source (a
 developer path — full Rust toolchain). The launcher does not install MailCraft's macOS builds.
 
 ```sh

@@ -22,7 +22,7 @@ layers, live type, vectors and smart objects, with real PSD read/write and PDF p
 raster artboards.
 
 - Route ladder: headless `photocraft-cli convert|info|run|batch|commands` (no GUI, no token) → `photocraft-cli mcp --headless` with both automation roots → `photocraft-cli mcp` on the person's open window → `--control <port>` for UI state, dialogs or pointer work → GUI last.
-- Installed version: `"/Applications/PhotoCraft.app/Contents/MacOS/photocraft-cli" --version` must print `photocraft-cli 0.24.6 (3d66f4ef4, 2026-12-10)`; on any other build the installed app wins — re-check counts and ids before acting.
+- Installed version: `"/Applications/PhotoCraft.app/Contents/MacOS/photocraft-cli" --version` must start with `photocraft-cli 0.24.6` followed by build metadata; on any other build the installed app wins — re-check counts and ids before acting.
 - First look at a file: `photocraft-cli info <file>` prints the document as JSON (size, mode, depth, layer tree, `warnings`); read `warnings` before trusting an export.
 - Biggest limit: PSD fidelity (G1) — a re-saved PSD is never byte-identical and Photoshop may refuse it, and PDF import is raster-first. Never promise either as fidelity.
 
@@ -235,7 +235,7 @@ Do not: assign generative-AI work (the Remove tool's mode is inert), expect Phot
 
 PhotoCraft is alpha: verify every artefact, never trust a silent export.
 
-1. **Installed version first.** `"/Applications/PhotoCraft.app/Contents/MacOS/photocraft-cli" --version` must print `photocraft-cli 0.24.6 (3d66f4ef4, 2026-12-10)`. On any other build the installed app wins: re-run `photocraft-cli commands | wc -l` (1040 here) and re-check the ids, tool counts and format behaviour you are about to rely on before asserting them.
+1. **Installed version first.** `"/Applications/PhotoCraft.app/Contents/MacOS/photocraft-cli" --version` must start with `photocraft-cli 0.24.6` followed by build metadata. On any other build the installed app wins: re-run `photocraft-cli commands | wc -l` (1040 here) and re-check the ids, tool counts and format behaviour you are about to rely on before asserting them.
 2. **Round-trip smoke test** in a scratch directory: `photocraft-cli run --new '{"width":64,"height":64,"background":"white"}' --cmd layer.new.layer --out t.pcraft`, then `photocraft-cli info t.pcraft`, then `photocraft-cli convert t.pcraft t.png` and open the PNG in another viewer. Read each command's JSON line and the stderr; converting a layered `.pcraft` to PNG prints `warning: N layer(s) flattened`.
 3. **PDF checks.** `photocraft-cli convert doc.pdf out.pcraft --pdf-dpi 150 --pdf-pages 2-4`, then `photocraft-cli info out.pcraft`: each page is one raster artboard (`rect` on the artboard node plus a `Page N` pixel layer), and a page limit or DPI cap warns. On write, `photocraft-cli convert t.png t.pdf` warns `PDF was saved flattened…` — one page, no layers. An editable import that falls back warns per page; never assume the text is text.
 4. **Format expectations.** `.jls` writes (JPEG-LS); `.jp2` writes are refused as `unknown file format: jp2` (read-only), as are `.sgi`, `.ras` and AVIF in official builds. `.jxl` writes, but `photocraft-cli info` on it reports `JPEG XL support isn't included in this build`. An unknown-file-format error means the codec is not compiled in, not that the file is broken.
