@@ -64,10 +64,10 @@ session so the skills are discovered.
 ## The CLI is a separate download
 
 The ArtCraft Launcher installs `<App>.app` only — never `<app>-cli` on your `PATH`. Every app publishes
-its headless CLI as a separate GitHub release asset, `<app>-cli-<ver>-macos-universal.zip`. Ten apps also
-put a copy inside the bundle at `/Applications/<App>.app/Contents/MacOS/` — `photocraft`,
+its headless CLI as a separate GitHub release asset, `<app>-cli-<ver>-macos-universal.zip`. Eleven apps also
+put a copy inside the bundle at `/Applications/<App>.app/Contents/MacOS/` — `photocraft`, `lightcraft`,
 `designcraft`, `figcraft`, `vectorcraft`, `wordcraft`, `anicraft`, `craft-anything`, `solidcraft`,
-`texturecraft` and `materialcraft`; the other 10 do not, so *command not found* means
+`texturecraft` and `materialcraft`; the other 9 do not, so *command not found* means
 "not installed yet". Download the zip, verify it against `SHA256SUMS.txt`, `install -m 0755` it into
 `~/.local/bin` and put that directory on `PATH` — never `sudo`, never unzip into `/Applications`:
 
@@ -92,16 +92,16 @@ executable (invoked as `<cli> mcp`), and can register one `ArtCraft` MCP server 
 Desktop, Claude Code, Cursor and LM Studio (restarting Claude Desktop on macOS/Windows without
 starting a script host). Apps without a `-cli` binary beside their app executable are omitted from
 `apps.json`, so installing an app's separate CLI (above) is still required for headless CLI/MCP use
-on the 10 apps that do not bundle it.
+on the 9 apps that do not bundle it.
 
 With the same switch on, a plain `<cli> mcp` (no `--control`, port or token) drives the **open
 window** through the suite's agents channel: the window publishes `agent-connection.json` in its
 settings folder beside an owner-only `agent-control.token`, the CLI re-reads it per call, and the
 client signs in with a nonce/HMAC `auth.challenge` handshake so the token never crosses the wire.
 Agent requests through that link are confined to the per-user agent folders
-(`Documents/ArtCraft/Agents/<App>` by default). `--headless` forces the windowless session, which
-still requires both `--automation-read-root` and `--automation-write-root`; `--when-closed
-launch|headless|error` decides what happens when no window is open, and the old `--connect` /
+(`Documents/ArtCraft/Agents/<App>` by default). `--headless` forces the windowless session (an
+app whose server takes `--automation-read-root` / `--automation-write-root` requires both; check
+the app's SKILL.md); `--when-closed launch|headless|error` decides what happens when no window is open, and the old `--connect` /
 `--attach` / `--bridge` routes are deprecated.
 
 ## Windows: driving the GUI apps live
