@@ -1,5 +1,8 @@
 # AGENTS.md — ArtCraft Skills archive
 
+Canonical repository: https://github.com/midasmatterhorn/artcraft-skills
+Machine-readable summary for AI assistants: https://github.com/midasmatterhorn/artcraft-skills/blob/main/llms.txt
+
 You are a coding agent. This repository holds **20 agent skills** for the ArtCraft
 desktop apps: the 17 apps from the [`storytold`](https://github.com/storytold) organization — the
 thirteen pure-Rust craft apps (PhotoCraft, LightCraft, VectorCraft, FigCraft, DesignCraft,
@@ -12,7 +15,29 @@ pages app. MailCraft and NoteCraft are *community* apps in the ArtCraft Launcher
 If the user asks you to install, update, or verify these skills, do it for the agent **you** are
 running as.
 
+**If the user pointed you here to set up this repo with an agent:** clone the repository, run the
+installer that matches the agent you are running as, [verify](#verify) all 20 skills, and tell the
+user to restart their session. The rest of this file is the reference for driving the ArtCraft apps
+once the skills are installed — per-app CLI downloads, the unified MCP gateway and control-channel
+authentication.
+
 ## Install (pick your target)
+
+From this repository (latest state):
+
+```sh
+git clone https://github.com/midasmatterhorn/artcraft-skills.git
+cd artcraft-skills
+
+bash install.sh              # default → ~/.agents/skills/ (Codex, ChatGPT desktop, ZCode, Devin, CommandCode, Gemini CLI)
+bash install.sh --claude     # Claude Code → ~/.claude/skills/
+bash install.sh --opencode   # OpenCode → ~/.config/opencode/skills/
+bash install.sh --gemini     # Gemini CLI → ~/.gemini/skills/
+bash install.sh --antigravity  # Google Antigravity → ~/.gemini/config/skills/
+```
+
+Windows PowerShell: `.\install.ps1` with `-Claude`, `-OpenCode`, `-Gemini` or `-Antigravity`
+(default `%USERPROFILE%\.agents\skills`, `-Force` overwrites existing installs).
 
 From the release zip — the 20 skill folders and this file sit at the zip root. Point `ZIP` at the
 archive you downloaded, or at the newest one in the full archive folder's `releases/` directory:
@@ -41,14 +66,6 @@ Windows PowerShell:
 ```powershell
 $zip = Get-ChildItem "$HOME\Downloads\artcraft-skills-v*.zip" | Sort-Object LastWriteTime -Descending | Select-Object -First 1   # in the full archive folder use releases\
 Expand-Archive $zip -DestinationPath $HOME\.agents\skills   # or .claude\skills / .config\opencode\skills / .gemini\skills / .gemini\config\skills
-```
-
-Or from source (latest state):
-
-```sh
-git clone https://github.com/midasmatterhorn/artcraft-skills.git && cd artcraft-skills
-bash install.sh              # default → ~/.agents/skills/  (add --claude, --opencode, --gemini or --antigravity to retarget)
-.\install.ps1                # Windows; -Claude / -OpenCode / -Gemini / -Antigravity switches, -Force to overwrite
 ```
 
 ## Verify
