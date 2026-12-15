@@ -1,5 +1,10 @@
 # artcraft-skills — ArtCraft Agent Skills
 
+[![skills.sh](https://img.shields.io/endpoint?url=https://skills.sh/api/badge/midasmatterhorn/artcraft-skills)](https://skills.sh/midasmatterhorn/artcraft-skills)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Skills](https://img.shields.io/badge/skills-20-blue)
+[![Last commit](https://img.shields.io/github/last-commit/midasmatterhorn/artcraft-skills)](https://github.com/midasmatterhorn/artcraft-skills/commits)
+
 **artcraft-skills is a collection of 20 agent skills (`SKILL.md` files) for the [ArtCraft](https://getartcraft.com) creative suite.** Each skill teaches an AI coding agent to drive one app through its own automation surface — MCP server, headless CLI, or local control channel — and to say plainly what that app can and cannot do yet. Install them into Claude Code, OpenAI Codex, Gemini CLI, Google Antigravity, OpenCode, or any agent that reads the `SKILL.md` standard.
 
 ```sh
