@@ -1,0 +1,3 @@
+interface:
+  display_name: "ArtCraft"
+  short_description: "Route ArtCraft tasks to the right app skill (PhotoCraft, WordCraft, FilmCraft and 17 more)"

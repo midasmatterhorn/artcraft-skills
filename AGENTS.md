@@ -3,8 +3,8 @@
 Canonical repository: https://github.com/midasmatterhorn/artcraft-skills
 Machine-readable summary for AI assistants: https://github.com/midasmatterhorn/artcraft-skills/blob/main/llms.txt
 
-You are a coding agent. This repository holds **20 agent skills** for the ArtCraft
-desktop apps: the 17 apps from the [`storytold`](https://github.com/storytold) organization — the
+You are a coding agent. This repository holds **20 app skills plus the `artcraft` router** for the
+ArtCraft desktop apps: the 17 apps from the [`storytold`](https://github.com/storytold) organization — the
 thirteen pure-Rust craft apps (PhotoCraft, LightCraft, VectorCraft, FigCraft, DesignCraft,
 WordCraft, DeckCraft, GridCraft, PdfCraft, EffectCraft, FilmCraft, SoundCraft, CADCraft) plus
 AniCraft's 2D vector animation studio, Craft Anything's "see how software works, rebuild it"
@@ -12,11 +12,12 @@ workbench, TextureCraft's 3D texture painting and MaterialCraft's node-based pro
 materials — and three outside it: Tangency Labs' SolidCraft parametric CAD, UCS Care Group's
 MailCraft mail, calendar and contacts app, and AlienTech's NoteCraft notes, notebooks and canvas
 pages app. MailCraft and NoteCraft are *community* apps in the ArtCraft Launcher catalog.
+The `artcraft` router skill picks the right app skill when a request does not name an app.
 If the user asks you to install, update, or verify these skills, do it for the agent **you** are
 running as.
 
 **If the user pointed you here to set up this repo with an agent:** clone the repository, run the
-installer that matches the agent you are running as, [verify](#verify) all 20 skills, and tell the
+installer that matches the agent you are running as, [verify](#verify) all 21 skills, and tell the
 user to restart their session. The rest of this file is the reference for driving the ArtCraft apps
 once the skills are installed — per-app CLI downloads, the unified MCP gateway and control-channel
 authentication.
@@ -39,7 +40,8 @@ bash install.sh --antigravity  # Google Antigravity → ~/.gemini/config/skills/
 Windows PowerShell: `.\install.ps1` with `-Claude`, `-OpenCode`, `-Gemini` or `-Antigravity`
 (default `%USERPROFILE%\.agents\skills`, `-Force` overwrites existing installs).
 
-From the release zip — the 20 skill folders and this file sit at the zip root. Point `ZIP` at the
+From the release zip — the 21 skill folders (20 app skills plus the `artcraft` router) and this file
+sit at the zip root. Point `ZIP` at the
 archive you downloaded, or at the newest one in the full archive folder's `releases/` directory:
 
 ```sh
@@ -70,8 +72,8 @@ Expand-Archive $zip -DestinationPath $HOME\.agents\skills   # or .claude\skills 
 
 ## Verify
 
-All 20 skill directories must exist under the chosen target — `anicraft`,
-`cadcraft`, `craft-anything`, `deckcraft`, `designcraft`, `effectcraft`,
+All 21 skill directories must exist under the chosen target — `anicraft`,
+`artcraft`, `cadcraft`, `craft-anything`, `deckcraft`, `designcraft`, `effectcraft`,
 `figcraft`, `filmcraft`, `gridcraft`, `lightcraft`, `mailcraft`,
 `materialcraft`, `notecraft`, `pdfcraft`, `photocraft`, `solidcraft`, `soundcraft`,
 `texturecraft`, `vectorcraft`, `wordcraft` — each containing `SKILL.md` and
