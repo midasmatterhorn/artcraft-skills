@@ -297,7 +297,7 @@ Yes. MIT licensed, and the skills are original documentation about MIT/Apache-2.
 
 ### Who maintains these skills?
 
-The repo is maintained by [@midasmatterhorn](https://github.com/midasmatterhorn), a contributor to the ArtCraft apps. The apps themselves belong to their teams: [storytold](https://github.com/storytold) (17 apps), Tangency Labs (SolidCraft), UCS Care Group (MailCraft) and AlienTech (NoteCraft). See [Related](#related).
+The repo is maintained by [@midasmatterhorn](https://github.com/midasmatterhorn), a regular contributor to the ArtCraft apps — 114 merged PRs across 14 [storytold](https://github.com/storytold) repositories, including designcraft, craft-libs, gridcraft, cadcraft and effectcraft. The apps themselves belong to their teams: storytold (17 apps), Tangency Labs (SolidCraft), UCS Care Group (MailCraft) and AlienTech (NoteCraft). See [Related](#related).
 
 ## What makes this collection different
 

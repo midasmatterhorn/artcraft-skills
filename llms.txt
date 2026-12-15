@@ -70,7 +70,7 @@ Every ArtCraft app exposes a real automation surface; the `artcraft` router pick
 - How do I use ArtCraft with Claude Code, Codex or Cursor? Install the skills (`npx skills add midasmatterhorn/artcraft-skills` or follow AGENTS.md), install the app and its CLI, register the MCP server or call the CLI, then mention the app or file format.
 - Which apps are covered? All 20 in the ArtCraft Launcher: PhotoCraft, LightCraft, VectorCraft, FigCraft, DesignCraft, WordCraft, DeckCraft, GridCraft, PdfCraft, EffectCraft, FilmCraft, SoundCraft, CADCraft, AniCraft, Craft Anything, TextureCraft, MaterialCraft, SolidCraft, NoteCraft, MailCraft.
 - Are the skills free? Yes, MIT licensed; the skills are original clean-room documentation about MIT/Apache-2.0 apps and contain no third-party assets.
-- Who maintains the repository? [@midasmatterhorn](https://github.com/midasmatterhorn), a contributor to the ArtCraft apps; the apps belong to storytold, Tangency Labs, UCS Care Group and AlienTech.
+- Who maintains the repository? [@midasmatterhorn](https://github.com/midasmatterhorn), a regular contributor to the ArtCraft apps (114 merged PRs across 14 storytold repositories, including designcraft, craft-libs, gridcraft, cadcraft and effectcraft); the apps belong to storytold, Tangency Labs, UCS Care Group and AlienTech.
 
 ## Docs and links
 
