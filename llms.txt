@@ -77,5 +77,6 @@ Every ArtCraft app exposes a real automation surface; the `artcraft` router pick
 - [README](https://github.com/midasmatterhorn/artcraft-skills/blob/main/README.md): quickstart, CLI/MCP guide, 20-app table with pinned versions plus the router, install matrix, FAQ.
 - [AGENTS.md](https://github.com/midasmatterhorn/artcraft-skills/blob/main/AGENTS.md): agent setup and per-app automation reference — install targets, verification, CLI downloads, MCP gateway, control-channel auth, Windows notes.
 - [Releases](https://github.com/midasmatterhorn/artcraft-skills/releases): version history.
+- [Verified Skill profile](https://verified-skill.com/publishers/midasmatterhorn): third-party scan and listing of all 21 skills.
 - [License](https://github.com/midasmatterhorn/artcraft-skills/blob/main/LICENSE): MIT.
 - [ArtCraft apps](https://getartcraft.com/apps) · [storytold](https://github.com/storytold) · [ArtCraft Launcher](https://github.com/storytold/craft-launcher)

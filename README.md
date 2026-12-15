@@ -320,6 +320,7 @@ This README is the human overview. Canonical repository: <https://github.com/mid
 - Apps: <https://getartcraft.com/apps> · Source: <https://github.com/storytold>
 - Launcher: <https://github.com/storytold/craft-launcher>
 - skills.sh listing: <https://skills.sh/midasmatterhorn/artcraft-skills>
+- Verified Skill profile (all 21 skills listed): <https://verified-skill.com/publishers/midasmatterhorn>
 - Releases: <https://github.com/midasmatterhorn/artcraft-skills/releases>
 - SolidCraft: <https://github.com/tangency-labs/solidcraft> (Tangency Labs; skills authored from its public source under the same clean-room documentation rules — MIT OR Apache-2.0)
 - MailCraft: <https://github.com/UCSLabs/mailcraft> · <https://mailcraft.work> (UCS Care Group's community app in the same launcher catalog; skill authored from its public source under the same clean-room rules — MIT OR Apache-2.0)
