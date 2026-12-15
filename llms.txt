@@ -11,7 +11,7 @@ Latest release: v3.2.1 (2026-12-14)
 
 ## What it is
 
-ArtCraft Skills is one skill per app for the whole ArtCraft Launcher catalog: 20 skills in total, covering 17 apps from the storytold organization plus three community apps in the same launcher (Tangency Labs' SolidCraft, UCS Care Group's MailCraft and AlienTech's NoteCraft). Each `SKILL.md` is pinned to the app release and commit it describes and separates implemented, partial and not-implemented capabilities from known limitations. Skills are plain Markdown + shell following the agentskills.io standard, with `agents/openai.yaml` sidecars, MIT licensed and clean-room documentation.
+ArtCraft Skills is one skill per app for the whole ArtCraft Launcher catalog: 20 skills in total, covering 17 apps from the storytold organization plus three apps from other teams in the same launcher (Tangency Labs' SolidCraft, UCS Care Group's MailCraft and AlienTech's NoteCraft). Each `SKILL.md` is pinned to the app release and commit it describes and separates implemented, partial and not-implemented capabilities from known limitations. Skills are plain Markdown + shell following the agentskills.io standard, with `agents/openai.yaml` sidecars, MIT licensed and clean-room documentation.
 
 ## Install
 

@@ -294,7 +294,7 @@ The repo is maintained by [@midasmatterhorn](https://github.com/midasmatterhorn)
 
 ## What makes this collection different
 
-- **Complete suite coverage.** One skill for every app in the ArtCraft Launcher — 20 in total, including the three community apps (SolidCraft, MailCraft, NoteCraft) — not a subset of the most popular ones.
+- **Complete suite coverage.** One skill for every app in the ArtCraft Launcher — 20 in total, including the three apps from outside storytold (SolidCraft, MailCraft, NoteCraft) — not a subset of the most popular ones.
 - **Pinned to real releases.** Every skill names the app version and commit it was written against (see [The skills](#the-skills)), and the collection is refreshed as the apps ship (current release v3.2.1, 2026-12-14).
 - **Honest about alpha software.** Each `SKILL.md` separates implemented, partial and not-implemented capabilities and lists known limitations up front, so the agent stops retrying what the app cannot do yet.
 - **CLI and MCP first.** The skills document the actual automation route per app — headless CLI, `<app>-cli mcp` MCP server, unified `craft-ai-mcp --stdio` gateway, or live control channel — with real command IDs and tool names, not generic prompting advice.
