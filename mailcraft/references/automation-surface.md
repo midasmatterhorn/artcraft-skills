@@ -47,7 +47,7 @@ nothing of what it opens to.
 | `list_tasks` | `filter?`, `account?` | yes | To-dos: `active`, `today`, `overdue`, `completed`, `all`. |
 | `status` | — | yes | Whether the mailbox is open; while it opens, every other tool answers "the mailbox is still opening". |
 | `parity` | — | yes | Command coverage of the feature catalogue (267/323 in scope). |
-| `screenshot` | — | yes | The whole window as PNG, **returned as base64 `data`**, nothing written (desktop only). Refused while an opened Encrypted message is on screen. |
+| `screenshot` | — | yes | The whole window as PNG, **returned as base64 `data`**, nothing written (desktop only). Refused while something an Encrypted message opened to is on screen (reading pane, list row or quoted reply). |
 | `click` | `x`/`y` or `kind`+`id`, `count?`, `shift?`, `cmd?` | no | Real pointer input; `kind` is `message\|folder\|event\|contact\|task` from `ui_inspect`. Needs `--allow input`. |
 | `key` | `key`, `shift?`, `alt?`, `cmd?` | no | A key press (desktop only). Needs `--allow input`. |
 | `ui_inspect` | — | yes | Module, tab, dialog, selection, visible items with their rectangles, windows, `beingWritten`, and whether an Encrypted message is on screen. |
@@ -77,9 +77,11 @@ Notable behaviour:
 - `import-pst` reads the file's password from `MAILCRAFT_PST_PASSWORD`; `--dry-run` only reports;
   `--under PATH` places the mail under a local folder.
 - `sync` reads `MAILCRAFT_PASSWORD`, or signs in on the provider's page / takes
-  `MAILCRAFT_ACCESS_TOKEN`; for Microsoft it also pushes and pulls contacts; for Exchange it reads
-  address books; **`sync`, `import`, `import-pst` and `run --save` take the mailbox lock**, so they
-  are refused while the file is open in a window (`crates/engine/src/mailbox_lock.rs`, #2432).
+  `MAILCRAFT_ACCESS_TOKEN`; for Microsoft it also pushes and pulls contacts, and a personal Microsoft
+  account (Outlook.com/Hotmail/Live) kept through Graph sends over Outlook.com SMTP
+  (`smtp-mail.outlook.com:587`, XOAUTH2, `SMTP.Send`); for Exchange it reads address books;
+  **`sync`, `import`, `import-pst` and `run --save` take the mailbox lock**, so they are refused
+  while the file is open in a window (`crates/engine/src/mailbox_lock.rs`, #2432).
 - `detect <address>` answers the usual servers and sign-in; `--offline` skips the DNS lookup. For a
   domain it doesn't know it walks MX → SRV → autoconfig document → Mozilla's ISP list, sending only
   the domain (`crates/net/src/discover.rs`).
@@ -117,7 +119,7 @@ and `apps/mailcraft/src/control_server.rs`.
 | `ui.drag` | `x`, `y`, `toX`, `toY`, `steps?` | Drag (steps 1–100, default 8). |
 | `ui.key` | `key`, `shift?`, `alt?`, `cmd?` | Key press through egui. |
 | `ui.text` | `text` | Typed text into whatever has the keyboard. |
-| `ui.screenshot` | `path?`, `inline?` | PNG of the window; an agent's is answered as base64 `data`. Refused while an opened Encrypted message is on screen. |
+| `ui.screenshot` | `path?`, `inline?` | PNG of the window; an agent's is answered as base64 `data`. Refused while something an Encrypted message opened to is on screen (reading pane, list row or quoted reply). |
 | `ui.resize` | `width`, `height` | Clamped 200–10 000. |
 | `ui.focus` | — | Bring the window to front. |
 | `ui.minimize` | `minimized?` (default true) | Minimise, or come back from the taskbar. |
@@ -184,9 +186,10 @@ params are in the same array, and the groups add up to 115.
 ## Agent gate (`crates/engine/src/agent.rs`)
 
 Six grantable classes — `send`, `delete`, `accounts`, `mailbox`, `settings`, `input` — and three
-outcomes: `safe`, `owner` (a class the owner grants), `never`. The arrays name 340 `safe`, 15 `send`, 14 `delete`, 41 `accounts`,
-57 `mailbox`, 53 `settings` and 88 `never` entries (some are window ids); live `commands --json`
-folds them into **294 safe / 84 owner / 58 never** engine commands.
+outcomes: `safe`, `owner` (a class the owner grants; window-only `leave` questions also report as
+`owner` and are never granted by `--allow`), `never`. The arrays name 337 `safe`, 15 `send`, 14
+`delete`, 41 `accounts`, 4 `mailbox`, 53 `settings` and 88 `never` entries (some are window ids);
+live `commands --json` folds them into **294 safe / 84 owner / 58 never** engine commands.
 
 Classes of the ids in *Engine commands in detail*:
 
@@ -195,9 +198,14 @@ Classes of the ids in *Engine commands in detail*:
   `compose.removeForwardHeaders`, `compose.editQuote`, `compose.removeQuote`, `search.favorite`,
   `search.unfavorite`, `account.setDefault`, `view.columns`, `view.todoList`, `view.olderByMonth`,
   `view.collapseGroup`, `view.expandGroup`, `view.collapseAllGroups`, `view.expandAllGroups`.
-- `settings`: `rules.edit` (also `ui.keepPictures`).
+- `settings`: `rules.edit`, `signature.*` (including `signature.html`, `signature.picture.*`),
+  and `ui.keepPictures`; `ui.signatureFile`/`ui.chooseSignatureFile` are `never`.
+- `accounts`: `account.edit` (`askToKeepInStep`), `account.davSet`/`account.davOff`,
+  `ui.allowSync` (accepts `"decline": true`), `account.add`/`remove`, account permissions and the
+  shared-mailbox/calendar account commands.
 - `never`: `mail.decryptAgain`, `account.setSigning`, `account.setEncryption`, and the host-only
   `sync.ewsDirectoryRequest`/`sync.applyEwsDirectory`, `sync.imapFetchRequest`/`sync.applyImapFetch`,
+  `sync.davRequest`/`sync.applyDav`/`sync.davChanges`/`sync.applyDavUploaded`,
   `sync.zimbraRequest`/`sync.applyZimbra`/`sync.zimbraFetchRequest`.
 
 Runtime rules that override the list:
@@ -248,10 +256,17 @@ senders, most messages first, up to 500: address, name, message and unread count
 message, how it can be unsubscribed from (`oneClick`/`mail`/`page`) and whether the newest carries
 a sender warning; `more` counts senders past the 500.
 
-Accounts (`crates/engine/src/cmd/senders.rs`): `account.senderAddresses {"id"}` lists an IMAP
-account's own address and the other addresses it may send from (each with a signature name);
-`account.setSenderAddresses {"id", "addresses": [{"email", "displayName"?, "signature"?}]}` replaces
-them, at most 50 and never the account's own address.
+Accounts (`crates/engine/src/cmd/senders.rs`, `crates/engine/src/cmd/account.rs`):
+`account.senderAddresses {"id"}` lists an IMAP account's own address and the other addresses it may
+send from (each with a signature name); `account.setSenderAddresses {"id", "addresses": [{"email",
+"displayName"?, "signature"?}]}` replaces them, at most 50 and never the account's own address.
+`account.edit` also takes `askToKeepInStep` (bool; re-enables the question to keep tasks, rules,
+automatic replies and categories in step with Outlook; shared mailboxes refuse and follow their
+owner), and `ui.allowSync {"account", "confirmed": true, "decline": true}` records the owner's no
+without opening Microsoft's page. A personal Microsoft account (`graph_send::sends_by_smtp`) sends
+over `smtp-mail.outlook.com:587` with XOAUTH2 `SMTP.Send`; `535 5.7.139`/SmtpClientAuthentication
+disabled holds its Outbox with `SMTP_SENDING_OFF`, never falling back to Graph, while meeting mail
+still goes through Graph (`crates/net/src/graph/mail/smtp_send.rs`).
 
 Printing (`crates/engine/src/cmd/file.rs`): `file.print` (Mod+P) and `file.saveAsPdf`, both
 `{"what"?, "ids"?, "from"?, "to"?, "style"?, "path"?, "paper"?, "labels"?}`, writing a PDF or
@@ -273,18 +288,52 @@ View and search: `view.columns {"enabled"?, "items"?}` (message-list columns);
 Sync, host-only (`never`, never an agent's): `sync.ewsDirectoryRequest`/`sync.applyEwsDirectory`
 (Exchange address books, two-way), `sync.imapFetchRequest`/`sync.applyImapFetch` (whole messages for
 an IMAP offline window), `sync.zimbraRequest`/`sync.applyZimbra`/`sync.zimbraFetchRequest` (Zimbra,
-switched off).
+switched off), and the DAV sync commands below.
 
-Reading options and the signature editor: `ui.showFormattingMarks`, `ui.showBcc`, `ui.showCc`,
-`ui.keepPictures`, `ui.startView` (see the grouped list above).
+Signatures and reading options: `signature.html {"name"?, "html": string | null}` (class `settings`,
+≤64 KB) keeps an HTML signature; embedded Base64 PNG/JPEG/GIF/WebP pictures (up to 32, 10 MB each,
+40 MB total) become inline `cid:` parts in HTML drafts and outgoing mail, while plain-text messages
+leave them out and keep the signature text (including a picture-only signature's description).
+`signature.set`, `signature.remove`, `signature.rename`, `signature.defaults`,
+`signature.picture.add`/`set`/`remove`, `signature.layout`, `signature.details`, `signature.open`,
+`signature.save` and `signature.close` are class `settings`; `ui.signatureFile` and
+`ui.chooseSignatureFile` are `never`. Reading options: `ui.showFormattingMarks`, `ui.showBcc`,
+`ui.showCc`, `ui.keepPictures`, `ui.startView` (see the grouped list above).
 
-## Switched-off surfaces (not user-facing)
+## Calendar and contacts servers (CalDAV/CardDAV preview)
 
-- **CalDAV/CardDAV**: `account.davSet`/`account.davOff` and
-  `sync.davRequest`/`sync.applyDav`/`sync.davChanges`/`sync.applyDavUploaded` keep calendars and
-  contacts in step only with `MAILCRAFT_DAV=1`, read-only (nothing is sent up), host-only, with no
-  window surface; documents cache in `<mailbox file>.dav/` (`crates/engine/src/cmd/dav_sync.rs`,
-  `crates/net/src/dav.rs`, `crates/model/src/dav_server.rs`).
-- **Zimbra**: `AccountKind::Zimbra` (server in `Account::zimbra`, `crates/zimbra/`) is kept in step
-  only with `MAILCRAFT_ZIMBRA=1`; off, the account opens and shows its mail but syncs nothing, and
-  File › Info says so (`crates/model/src/mailbox.rs` `needs_switch`).
+`account.davSet {"id", "calendarHomes"?, "contactHomes"?, "username"?, "trusted"?,
+"separatePassword"?}` and `account.davOff {"id"}` (class `accounts`, File › Info › Calendars and
+Contacts) attach CalDAV calendars (IMAP, JMAP or Exchange-kind accounts, at most 8 homes) and CardDAV
+address books (an IMAP account's contacts) to an account. Settings are text-checked only (https, no
+user name in an address, not Microsoft's or Google's); nothing is sent until set up. A server
+password is never a setting: the window holds it per origin, and an Exchange, OAuth or bearer-JMAP
+mail secret never goes to a DAV server (`crates/engine/src/cmd/dav_account.rs`,
+`crates/model/src/dav_server.rs`, `crates/ui-egui/src/dav_settings.rs`).
+
+The preview is on in the desktop app unless it is started with `MAILCRAFT_DAV=0`, and off in
+`mailcraft-cli`/headless MCP where `account.davSet` is disabled (`mcp --connect` uses the window's
+session). `MAILCRAFT_DAV=1` sets `Session::dav_writes_on()` but writing is not built; every host
+command is `never` for agents (`crates/engine/src/session.rs` `switch_dav`).
+
+- `sync.davRequest {"account"?, "skip"?, "relist"?, "contacts"?: bool}` — asks what a host should
+  read: calendar homes/collections, or an account's address books with `"contacts": true` (one read
+  in the last 15 minutes is passed over unless `account` names it). Answers `{"ask": DavAsk}` or
+  `{"ask": null}`.
+- `sync.applyDav {"result": DavDownload}` — takes in calendars or address books and their changed
+  or gone resources; refused if settings changed since; answers include `messages` as well as
+  `added`/`updated`/`removed`/`calendars`/`skipped`/`problem`/`wait`.
+- `sync.davChanges {"account"?}` and `sync.applyDavUploaded {"result": DavUploaded}` — not built:
+  they refuse (`crates/engine/src/cmd/dav_sync.rs`, `crates/engine/src/cmd/dav_contacts.rs`).
+
+Documents returned by servers are cached in `<mailbox file>.dav/` (expendable; address-book cards
+under its `cards/` subfolder, `crates/engine/src/{dav_raw,dav_cards}.rs`). Google's calendars and
+contacts are not read this way, contact groups are not shown, iCloud needs an app-specific password,
+and the preview has not been tried against a real iCloud account; a meeting accepted from mail may
+show twice (`docs/gaps.md` gap 5).
+
+## Zimbra (switched off)
+
+`AccountKind::Zimbra` (server in `Account::zimbra`, `crates/zimbra/`) is kept in step only with
+`MAILCRAFT_ZIMBRA=1`; off, the account opens and shows its mail but syncs nothing, and File › Info
+says so (`crates/model/src/mailbox.rs` `needs_switch`).

@@ -2,7 +2,7 @@
 
 Read this when you need the exact method, tool or flag names, or the per-family command split.
 
-Surface summary: **251 engine command ids**, **16 control methods** (+`auth`; the open-window agent
+Surface summary: **257 engine command ids**, **16 control methods** (+`auth`; the open-window agent
 link adds `agent.folders`), **23 MCP tools**, **17 serve methods**, **10 CLI subcommands**, **63/64
 live menu items**. Of the 64 menu items, 21 are headless-reachable engine commands, 4 partial, 39 no
 (33 window-only, 5 OS-only, 1 engine-gap).
@@ -40,7 +40,8 @@ connection closes (`apps/texturecraft/src/control_server.rs`).
 `mediumLight`, `light`), `accent` (`copper`, `coral`, `blue`, `violet`, `green`, `amber`, `pink`),
 `system_title_bar`, `project_open_limit_gib` (1..=u32::MAX, default 8), `reserved_cores`,
 `save_ram_percent`, `work_threads`, `undo_history_steps`, `cache_budget_mib`, `rotation_speed`,
-`zoom_speed`, `wheel_speed`, `gpu_raytracing`, `show_world_axes`, `libraries`, `live_preview_baking`.
+`zoom_speed`, `zoom_inverse`, `zoom_axis` (`"vertical"` default or `"horizontal"`),
+`wheel_speed`, `gpu_raytracing`, `show_world_axes`, `libraries`, `live_preview_baking`.
 The `prefs` value replaces the whole prefs object and omitted fields take their defaults
 (`crates/ui-egui/src/state.rs`), so send every pref you need to keep.
 
@@ -60,7 +61,7 @@ usable (the suite AI-MCP flag relaxes only that case); `--bridge <port>` drives 
 |---|---|---|
 | `session_inspect` | | the whole session as JSON |
 | `command_list` | `{filter?}` | id, label, menu, shortcut, params, enabled |
-| `command_run` | `{id, params?}` | refuses `file.*` (except `file.close`, `file.removeUnused`, `file.reimportMesh` without `path`), `resource.status`/`update`/`relink`, and any `path`/`dir`, at top level or in `files` |
+| `command_run` | `{id, params?}` | refuses `file.*` (except `file.close`, `file.removeUnused`, `file.reimportMesh` without `path`), `resource.status`/`update`/`relink`, `project.autosaves`/`project.autosave.discard`, and any `path`/`dir`, at top level or in `files` |
 | `command_batch` | `{steps: [{id, params?}]}` | stops at first error, ≤256 steps; `{completed, results, failed}` |
 | `project_new` | `{mesh?, resolution?, name?, template?}` | 9 built-ins incl. `udim_plane`; templates by name or label |
 | `project_open` | `{path}` | `.tcraft` or a mesh file, below the read root |
@@ -123,10 +124,10 @@ Read-root flags alias `--automation-read-root` / `--automation-write-root`. `bak
 without `-o` requires `--in-place`; a mesh input requires `-o`. `--version` prints
 `texturecraft-cli <version> (<sha> <date>)`.
 
-## Engine command families (251 ids)
+## Engine command families (257 ids)
 
-`camera` 36, `layer` 34, `effect` 26, `tool` 21, `textureSet` 18, `bake` 18, `mask` 16, `file` 14,
-`viewport` 12, `material` 10, `resource` 9, `brush` 8, `project` 6, `export` 6, `swatch` 3, `path` 3,
+`camera` 36, `layer` 34, `effect` 26, `tool` 23, `textureSet` 18, `bake` 18, `mask` 16, `file` 14,
+`viewport` 14, `material` 10, `resource` 9, `brush` 8, `project` 8, `export` 6, `swatch` 3, `path` 3,
 `folder` 3, `edit` 3, `view` 1, `text` 1, `filter` 1, `display` 1, `alpha` 1. Discover the live set
 with `texturecraft-cli commands --filter <text>` rather than hard-coding ids.
 
@@ -141,7 +142,8 @@ with `texturecraft-cli commands --filter <text>` rather than hard-coding ids.
 | Material links | `material.link.map`, `material.link.resolution` |
 | Masks / folders | `mask.add.bitmap`, `mask.add.heightCombination`, `mask.copy`, `mask.paste`, `mask.export`, `mask.smart.create`, `folder.contents.set`, `folder.contents.reset`, `folder.randomizeSeeds` |
 | Brushes / swatches | `brush.preset.store`, `brush.preset.rename`, `brush.preset.delete`, `brush.preset.export`, `swatch.add`, `swatch.list`, `swatch.remove` |
-| Files / projects / resources | `file.changeMesh`, `file.importPbrFolder`, `file.scanPbrFolder`, `project.rename`, `resource.export`, `resource.relink`, `resource.rename`, `resource.status`, `resource.update` |
+| Files / projects / resources | `file.changeMesh`, `file.importPbrFolder`, `file.scanPbrFolder`, `project.rename`, `project.autosaves`, `project.autosave.discard`, `resource.export`, `resource.relink`, `resource.rename`, `resource.status`, `resource.update` |
+| Clone / quick mask | `tool.clone.relative`, `tool.clone.absolute`, `viewport.quickMask.toggleEdit`, `viewport.quickMask.clear` |
 | Export / path | `export.preview`, `path.corner` |
 
 ## Behaviour notes
@@ -150,8 +152,12 @@ with `texturecraft-cli commands --filter <text>` rather than hard-coding ids.
 |---|---|
 | `bake.autoRebake` | Records one auto-rebake map per set; the app re-bakes it in Bake mode, headless runs never do. |
 | `bake.settings` / `bake.run` | Settings can be grouped with `bake.sync` and copied with `bake.copy`; bent normals are tangent-space (format 3+). |
+| `bake.settings` multi-set | `ts` takes `[indices]`; `exactTargets: true` skips sync propagation and clamps omitted distances per set after a unit change; `outputSizeLinked`, `positionOneAxis` and `invertMaps` are booleans. |
 | `bake.preview` | Fed by `ui.bake.start`/`ui.bake.cancel`; app/control-channel only. |
 | `file.reimportMesh` | `preserveStrokes` defaults to false; `file.changeMesh` defaults to true. |
+| `project.autosaves` / `project.autosave.discard` | List/discard autosave copies (`{dir?}` / `{path, dir?, ifVersion?}`), no project needed; refused through automation, usable in the app or a trusted local CLI `run`. |
+| `tool.clone.relative` / `.absolute` | Relative keeps a source offset across strokes; absolute starts each stroke at the selected source. |
+| `viewport.quickMask.*` | `toggleEdit` starts a quick mask if needed and toggles editing; `clear` stops editing, discards coverage and disables the mask. |
 | `textureSet.meshMap.import` | Desktop-only and refused through `command_run` (host paths). |
 | `mcp` | Plain `mcp` follows the open window by `agent-connection.json`; `--headless` and `--when-closed` select a windowless session; `agent_folders` reports the confinement roots; `--bridge` is deprecated. |
 | Control channel | `ui.reset` resets the interface; `agent.folders` exists in agent scope; `ui.inspect` reports `titleBar` and `shaderCompile`. |

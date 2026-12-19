@@ -1,7 +1,7 @@
-# NoteCraft engine commands — 73 ids in 22 namespaces
+# NoteCraft engine commands — 74 ids in 22 namespaces
 
 Companion to `SKILL.md`. Generated from `docs/commands.md`, which a test keeps in step with
-`crates/engine/src/commands.rs`; `notecraft-cli commands` prints the same 73 ids.
+`crates/engine/src/commands.rs`; `notecraft-cli commands` prints the same 74 ids.
 
 Every front end — the window, `notecraft-cli run`, the control channel's `engine.execute`
 and the MCP `execute` tool — dispatches these ids. Parameters are `key=value` on the CLI and
@@ -39,7 +39,7 @@ adds, moves, renames, colours or recycles nodes and therefore changes the notebo
 | `node.renumber` | path | Renumber the pages of a section or page ten apart, keeping their order (changes the tree). |
 | `node.move_down` | path | Move a page down among its siblings (changes the tree). |
 | `node.color` | path, color | Colour a notebook, section group or section (changes the tree). |
-| `node.delete` | path | Move a page, section or group into its notebook's recycle bin (changes the tree). |
+| `node.delete` | path | Recycle a page, section or group into its notebook's recycle bin, or permanently delete inside a protected section; optional `disposition=recycle|permanent` refuses a different outcome (changes the tree). |
 | `node.title` | path, title | Rename the title of a node (changes the tree). |
 
 ## `section`
@@ -147,12 +147,13 @@ adds, moves, renames, colours or recycles nodes and therefore changes the notebo
 | Command | Required params | What it does |
 |---|---|---|
 | `ink.draw_with_touch` | on | Choose whether a finger draws. |
+| `ink.pencil_case` | — | Keep the pencil case: what is in it, whether it is out, where it stands. All params optional: `items` (contents in order, `pen=<kind:#rrggbb:tenths>\|eraser=<id>\|command=<id>` joined by `\|`; empty for none), `shown` (true/false), `place` (`x,y,vertical\|horizontal,left\|right\|top\|bottom\|none,open\|folded`; empty to place it afresh), `auto_fold` (true to fold after a tool is chosen). |
 
 ## `ocr`
 
 | Command | Required params | What it does |
 |---|---|---|
-| `ocr.refresh` | path | Read the text and boxes of the pictures and handwriting in a page. |
+| `ocr.refresh` | path | Read the text and boxes of the pictures and handwriting in a page. A picture or drawing that cannot be read does not stop the others: the rest are read and kept, and the error names each one that failed. |
 | `ocr.text` | path, picture | Give the printed text of a picture in a page. |
 
 ## `alt`

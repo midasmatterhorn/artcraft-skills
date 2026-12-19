@@ -72,6 +72,14 @@ paragraph links and Linked Notes, and `read-only`. Unknown keys are preserved.
 version restore — and locking fails on a page whose head cannot hold the line; unlock with
 `page.read_only locked=false` (`crates/store/src/page.rs`).
 
+## Text-style keys
+
+A notebook may carry its own text-style configuration in its `_node.toml`: `style_preset` (a
+preset id) and `style_overrides` (the encoded style set). The global equivalents live in the
+settings file (`style_preset`, `style_overrides`, and the saved list under `style_presets`).
+Write neither by hand; the Edit Styles dialog owns them (`crates/model/src/styles.rs`,
+`crates/store/src/settings.rs`, `crates/store/src/ops.rs`).
+
 ## Embedded content in the body
 
 * Equations: `<span class="math">$ E = mc^2 $</span>`; Markdown uses `$…$` and `$$…$$`.

@@ -83,10 +83,10 @@ session so the skills are discovered.
 ## The CLI is a separate download
 
 The ArtCraft Launcher installs `<App>.app` only — never `<app>-cli` on your `PATH`. Every app publishes
-its headless CLI as a separate GitHub release asset, `<app>-cli-<ver>-macos-universal.zip`. Eleven apps also
+its headless CLI as a separate GitHub release asset, `<app>-cli-<ver>-macos-universal.zip`. Twelve apps also
 put a copy inside the bundle at `/Applications/<App>.app/Contents/MacOS/` — `photocraft`, `lightcraft`,
-`designcraft`, `figcraft`, `vectorcraft`, `wordcraft`, `anicraft`, `craft-anything`, `solidcraft`,
-`texturecraft` and `materialcraft`; the other 9 do not, so *command not found* means
+`designcraft`, `figcraft`, `vectorcraft`, `wordcraft`, `cadcraft`, `anicraft`, `craft-anything`, `solidcraft`,
+`texturecraft` and `materialcraft`; the other 8 do not, so *command not found* means
 "not installed yet". Download the zip, verify it against `SHA256SUMS.txt`, `install -m 0755` it into
 `~/.local/bin` and put that directory on `PATH` — never `sudo`, never unzip into `/Applications`:
 
@@ -111,7 +111,7 @@ executable (invoked as `<cli> mcp`), and can register one `ArtCraft` MCP server 
 Desktop, Claude Code, Cursor and LM Studio (restarting Claude Desktop on macOS/Windows without
 starting a script host). Apps without a `-cli` binary beside their app executable are omitted from
 `apps.json`, so installing an app's separate CLI (above) is still required for headless CLI/MCP use
-on the 9 apps that do not bundle it.
+on the 8 apps that do not bundle it.
 
 With the same switch on, a plain `<cli> mcp` (no `--control`, port or token) drives the **open
 window** through the suite's agents channel: the window publishes `agent-connection.json` in its
@@ -188,18 +188,23 @@ Authentication differs per app — check the app's SKILL.md before connecting:
   `--control-token <64-hex>` (or `--control-token-file <path>`) at launch, else
   `VECTORCRAFT_CONTROL_TOKEN` / `VECTORCRAFT_CONTROL_TOKEN_FILE`, else the app generates one and
   prints it to stderr; every connection must send `auth` (or the `auth.challenge` handshake) before
-  any other method. Plain `vectorcraft-cli mcp` needs no port or token: with the launcher's agents
-  switch on it discovers the open window through `agent-connection.json`, signs in with the
-  challenge handshake and is confined to the agent folders; `--connect` still works but is
-  deprecated.
+  any other method. Plain `vectorcraft-cli mcp` needs no port or token: consent is Preferences › AI
+  Integrations › "Let AI agents use this window" (off by default), or the launcher switch with the
+  `AI-MCP` flag on; with consent it discovers the open window through `agent-connection.json`, signs
+  in with the challenge handshake and is confined to the agent folders, and without it plain `mcp`
+  runs headless; `--connect` still works but is deprecated.
 - **FigCraft**: a `--control` window writes a per-launch token to an owner-only file
   (`<settings>/control/<port>.token`, override with `FIGCRAFT_CONTROL_DIR`); the connection's first
   request must carry `"token"` (or the `auth.challenge` proof) and `FIGCRAFT_CONTROL_TOKEN` (at least
   32 characters) is the fallback. The launcher's agents switch is a **separate** channel: a
   persistent owner-only `<settings>/agent-control.token` published with its port in
   `agent-connection.json`, challenge handshake, 1 MiB/8 MiB caps, agent-folder confinement, and a
-  19th control method `agent.folders`. A `--control` window has no agents channel; `figcraft-cli mcp
-  --attach PORT` is deprecated.
+  19th control method `agent.folders`. Consent is primarily Preferences › AI agents… › Let AI agents
+  use this window (off by default), or the launcher switch with `AI-MCP`. Plain `figcraft-cli mcp` now
+  requires both `--automation-read-root` and `--automation-write-root` on every route except the
+  deprecated `--attach`, picks its route at start, and the window refuses a call unless its agent
+  folders lie inside the roots (no headless fallback). A `--control` window has no agents channel;
+  `figcraft-cli mcp --attach PORT` is deprecated.
 - **WordCraft**: the app writes a control key file for the port (`control-key.local-<port>`,
   mode 0600, deleted on exit) in its settings folder; the MCP bridge reads it, or
   `WORDCRAFT_CONTROL_KEY`. The channel has **29 methods** (adds `ui.quit`) and accepts one `auth` per
@@ -216,7 +221,10 @@ Authentication differs per app — check the app's SKILL.md before connecting:
   `cadcraft-control-<port>.token` (`%LOCALAPPDATA%` on Windows; `$XDG_RUNTIME_DIR`, else
   `~/.cache` elsewhere) — the app prints the path at startup; connections also enforce a short
   pre-auth line-length cap before the first authenticated request (send a short request like `ping`
-  first).
+  first). The bundle ships `cadcraft-cli` beside the app, and plain `cadcraft-cli mcp` drives the open
+  window through `agent-connection.json` with the challenge handshake, confined to the Options › AI
+  Agents folders (`agent_folders` tool); `--headless` needs both automation roots, `--when-closed`
+  applies, and `--connect` is deprecated.
 - **FilmCraft**: the listener only opens when `FILMCRAFT_CONTROL_TOKEN` holds 64 hex characters at
   launch; every request carries the same `"token"`.
 - **GridCraft**: the first line of a connection must authenticate with the app's token — pass
@@ -245,8 +253,9 @@ Authentication differs per app — check the app's SKILL.md before connecting:
   (post a node activation or a batch to the desktop intent queue), and `control/current.port` is
   written atomically with 0600/0700 permissions. The app ID is `io.tangencylabs.solidcraft` (it was
   `ai.storyteller.solidcraft`), so a Flatpak update offers to replace the old app and keeps settings.
-  `solidcraft-cli mcp` lists **9 core tools** by default (`screenshot` joined), 35 with `--all-tools`, and `--step-mode`
-  adds a `delta` to `execute`/`call_command`/`batch`.
+  `solidcraft-cli mcp` lists **10 core tools** by default (including the TypeScript `run_script`
+  program tool), 36 with `--all-tools`, and `--step-mode` adds a `delta` to
+  `execute`/`call_command`/`batch`.
 - **MailCraft** (community app): a control *key* file, `<settings>/control-key.local-<port>` —
   named after the control port in every packaging, Flatpak included (#1199) — in the app's
   settings folder (macOS `~/Library/Application Support/MailCraft`, Windows `%APPDATA%\MailCraft`,

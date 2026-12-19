@@ -7,7 +7,7 @@ Agent setup guide (single source of truth for installing with an agent): https:/
 Raw AGENTS.md: https://raw.githubusercontent.com/midasmatterhorn/artcraft-skills/main/AGENTS.md
 Human README: https://github.com/midasmatterhorn/artcraft-skills/blob/main/README.md
 skills.sh listing: https://skills.sh/midasmatterhorn/artcraft-skills
-Latest release: v3.3.0 (2026-12-15)
+Latest release: v3.4.0 (2026-12-19)
 
 ## What it is
 
@@ -34,7 +34,7 @@ Every ArtCraft app exposes a real automation surface; the `artcraft` router pick
 - MCP server: every app's CLI serves the app's tools over stdio as `<app>-cli mcp` (for example `photocraft-cli mcp`, `solidcraft-cli mcp --headless`, `notecraft-cli mcp`). Some apps require `--automation-read-root` and `--automation-write-root`; see each `SKILL.md`.
 - Unified MCP gateway: ArtCraft Launcher 0.20+ ships `craft-ai-mcp --stdio`, which exposes every installed app with a `-cli` binary and can register one `ArtCraft` MCP server entry in Claude Desktop, Claude Code, Cursor and LM Studio.
 - Live control channel: a loopback JSON-lines channel with per-app token/key authentication drives an open window for UI state, dialogs and screenshots. Per-app auth rules are in AGENTS.md.
-- CLI downloads: the launcher installs the GUI app only; every app's headless CLI is a separate GitHub release asset, and 11 apps also ship a copy inside the app bundle. Exact assets, checksums and PATH steps are in AGENTS.md and each `SKILL.md`.
+- CLI downloads: the launcher installs the GUI app only; every app's headless CLI is a separate GitHub release asset, and 12 apps also ship a copy inside the app bundle. Exact assets, checksums and PATH steps are in AGENTS.md and each `SKILL.md`.
 - Example registration: `claude mcp add gridcraft -- gridcraft-cli mcp`; example MCP client config: `{"mcpServers":{"notecraft":{"command":"notecraft-cli","args":["mcp"]}}}`.
 
 ## Skills
