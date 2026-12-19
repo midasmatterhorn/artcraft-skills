@@ -6,6 +6,10 @@
 ![Skills](https://img.shields.io/badge/skills-21-blue)
 [![Last commit](https://img.shields.io/github/last-commit/midasmatterhorn/artcraft-skills)](https://github.com/midasmatterhorn/artcraft-skills/commits)
 
+<p align="center">
+  <img src="assets/app-logos-marquee.svg" alt="The twenty apps scrolling past: PhotoCraft, LightCraft, VectorCraft, FigCraft, DesignCraft, WordCraft, DeckCraft, Craft Anything, AniCraft, GridCraft, PdfCraft, EffectCraft, FilmCraft, SoundCraft, CADCraft, MaterialCraft, NoteCraft, SolidCraft, TextureCraft and MailCraft" width="100%">
+</p>
+
 **ArtCraft Skills** (`artcraft-skills`) is the complete set of **20 app skills plus the `artcraft` router** for the open-source **ArtCraft creative suite**: PhotoCraft (PSD image editing), LightCraft (photo library and raw), VectorCraft (vector illustration), FigCraft (interface design), DesignCraft (page layout), WordCraft (DOCX documents), DeckCraft (PPTX slides), GridCraft (XLSX spreadsheets), PdfCraft (PDF), EffectCraft (motion graphics), FilmCraft (video), SoundCraft (audio), CADCraft (DXF/DWG), AniCraft (2D animation), Craft Anything (software study and rebuild), TextureCraft (3D texture painting), MaterialCraft (PBR materials), SolidCraft (parametric 3D CAD), NoteCraft (notes) and MailCraft (mail, calendar and contacts).
 
 Each app skill teaches an AI coding agent — Claude Code, OpenAI Codex, Cursor, Gemini CLI, OpenCode, ChatGPT desktop, Devin, CommandCode, ZCode or Google Antigravity — how to drive one app through its **headless CLI, MCP server or local control channel**, what that app can really do, and what it still cannot. The `artcraft` router picks the right app skill when the app isn't named. No blind GUI automation, no guessed flags, no invented commands.
@@ -69,10 +73,6 @@ The launcher installs `<App>.app` only — every app publishes its headless CLI 
 ## The skills
 
 One skill per app across the whole Craft App Suite — the same tools the [ArtCraft Launcher](https://github.com/storytold/craft-launcher) installs — plus the `artcraft` router that picks between them:
-
-<p align="center">
-  <img src="assets/app-logos-marquee.svg" alt="The twenty apps scrolling past: PhotoCraft, LightCraft, VectorCraft, FigCraft, DesignCraft, WordCraft, DeckCraft, Craft Anything, AniCraft, GridCraft, PdfCraft, EffectCraft, FilmCraft, SoundCraft, CADCraft, MaterialCraft, NoteCraft, SolidCraft, TextureCraft and MailCraft" width="100%">
-</p>
 
 | App | What it's for | Skill | Skill based on | GitHub |
 |---|---|---|---|---|
