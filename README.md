@@ -12,7 +12,7 @@ Each app skill teaches an AI coding agent — Claude Code, OpenAI Codex, Cursor,
 
 ArtCraft is the open-source, clean-room creative suite from the [`storytold`](https://github.com/storytold) organization — thirteen pure-Rust apps covering image editing, photo raw development, vector illustration, interface design, page layout, word processing, presentations, spreadsheets, PDF work, motion graphics, video editing, audio and 2D CAD, AniCraft (2D vector animation studio) and Craft Anything (ArtCraft's own "see how software works, rebuild it with AI" workbench) — all installable via the [ArtCraft Launcher](https://github.com/storytold/craft-launcher). Five more ship in the same launcher: TextureCraft (3D texture painting) and MaterialCraft (node-based procedural materials and PBR map export) from storytold, SolidCraft (Tangency Labs' parametric 3D CAD), and the community apps MailCraft (UCS Care Group's mail, calendar and contacts app) and NoteCraft (AlienTech's notes and canvas pages).
 
-Current release: **v3.4.0** (2026-12-19). Each app skill is pinned to the app release and commit it describes; the apps are early alpha and move fast.
+Current release: **v3.3.1** (2026-12-19). Each app skill is pinned to the app release and commit it describes; the apps are early alpha and move fast.
 
 **Contents:** [Quickstart](#quickstart) · [CLI and MCP](#use-the-cli-and-mcp-servers) · [The skills](#the-skills) · [Install](#install) · [FAQ](#faq) · [What makes this collection different](#what-makes-this-collection-different) · [For AI assistants](#for-ai-assistants) · [Related](#related) · [License](#license)
 
@@ -98,7 +98,7 @@ One skill per app across the whole Craft App Suite — the same tools the [ArtCr
 | <img src="assets/icons/mailcraft.png" width="32" alt="MailCraft icon — mail, calendar and contacts; the mailcraft agent skill" align="absmiddle">&nbsp;**[MailCraft](https://mailcraft.work)** | Mail, calendar, contacts and tasks | [`mailcraft`](mailcraft) | 0.18.0&nbsp;@&nbsp;`b7136c8` | [GitHub](https://github.com/UCSLabs/mailcraft) |
 | <img src="assets/icons/notecraft.png" width="32" alt="NoteCraft icon — notes and canvas pages; the notecraft agent skill" align="absmiddle">&nbsp;**[NoteCraft](https://github.com/AlienTechSoftware/notecraft)** | Notes, notebooks and canvas pages | [`notecraft`](notecraft) | 0.0.38&nbsp;@&nbsp;`17cf153` | [GitHub](https://github.com/AlienTechSoftware/notecraft) |
 
-*Skill based on* names the app release and commit each app skill describes; the apps are early-alpha and move fast, so each app `SKILL.md` opens with a `Matches <AppName> <version>.` line to compare with your installed build. The `artcraft` router tracks the collection release (currently v3.4.0).
+*Skill based on* names the app release and commit each app skill describes; the apps are early-alpha and move fast, so each app `SKILL.md` opens with a `Matches <AppName> <version>.` line to compare with your installed build. The `artcraft` router tracks the collection release (currently v3.3.1).
 
 Each skill directory contains:
 
@@ -302,7 +302,7 @@ The repo is maintained by [@midasmatterhorn](https://github.com/midasmatterhorn)
 ## What makes this collection different
 
 - **Complete suite coverage.** One skill for every app in the ArtCraft Launcher — 20 app skills, including the three apps from outside storytold (SolidCraft, MailCraft, NoteCraft), plus the `artcraft` router that picks between them — not a subset of the most popular ones.
-- **Pinned to real releases.** Every skill names the app version and commit it was written against (see [The skills](#the-skills)), and the collection is refreshed as the apps ship (current release v3.4.0, 2026-12-19).
+- **Pinned to real releases.** Every skill names the app version and commit it was written against (see [The skills](#the-skills)), and the collection is refreshed as the apps ship (current release v3.3.1, 2026-12-19).
 - **Honest about alpha software.** Each `SKILL.md` separates implemented, partial and not-implemented capabilities and lists known limitations up front, so the agent stops retrying what the app cannot do yet.
 - **CLI and MCP first.** The skills document the actual automation route per app — headless CLI, `<app>-cli mcp` MCP server, unified `craft-ai-mcp --stdio` gateway, or live control channel — with real command IDs and tool names, not generic prompting advice.
 - **Portable and free.** Plain `agentskills.io` `SKILL.md` files with `agents/openai.yaml` sidecars, installable for 10+ agent runtimes and one command via `npx skills add`; MIT licensed and clean-room documentation.

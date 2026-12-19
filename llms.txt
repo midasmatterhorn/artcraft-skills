@@ -7,7 +7,7 @@ Agent setup guide (single source of truth for installing with an agent): https:/
 Raw AGENTS.md: https://raw.githubusercontent.com/midasmatterhorn/artcraft-skills/main/AGENTS.md
 Human README: https://github.com/midasmatterhorn/artcraft-skills/blob/main/README.md
 skills.sh listing: https://skills.sh/midasmatterhorn/artcraft-skills
-Latest release: v3.4.0 (2026-12-19)
+Latest release: v3.3.1 (2026-12-19)
 
 ## What it is
 
